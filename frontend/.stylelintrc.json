@@ -1,0 +1,25 @@
+{
+	"//": "项目根级 stylelint 配置 — 主要目的是让任何 stylelint 实例 (IDE 扩展 / CLI / LSP) 都把 Tailwind 与 PostCSS 的自定义 at-rule 视为合法, 不再报 'Unexpected unknown at-rule' 错误.",
+	"rules": {
+		"at-rule-no-unknown": [
+			true,
+			{
+				"ignoreAtRules": [
+					"tailwind",
+					"apply",
+					"layer",
+					"variants",
+					"responsive",
+					"screen",
+					"config",
+					"theme",
+					"source",
+					"utility",
+					"custom-variant",
+					"plugin",
+					"reference"
+				]
+			}
+		]
+	}
+}

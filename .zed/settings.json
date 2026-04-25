@@ -1,0 +1,27 @@
+{
+  // Zed 项目级设置
+  // 主要用途: 让 CSS Language Server (vscode-css-language-server)
+  // 不再把 @tailwind / @apply / @layer / @screen / @variants 等
+  // Tailwind / PostCSS 指令报为 "Unknown at rule".
+  "lsp": {
+    "vscode-css-language-server": {
+      "settings": {
+        "css": {
+          "lint": {
+            "unknownAtRules": "ignore",
+          },
+        },
+        "scss": {
+          "lint": {
+            "unknownAtRules": "ignore",
+          },
+        },
+        "less": {
+          "lint": {
+            "unknownAtRules": "ignore",
+          },
+        },
+      },
+    },
+  },
+}

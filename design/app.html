@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>ztools — design exploration</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="styles.css" />
+        <style>
+            html,
+            body {
+                margin: 0;
+                padding: 0;
+                height: 100%;
+                background: #1a1a1d;
+            }
+            body {
+                font-family: "Inter", system-ui, sans-serif;
+            }
+
+            /* Stage shell */
+            .stage {
+                position: fixed;
+                inset: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                overflow: hidden;
+                padding: 28px;
+                background: radial-gradient(
+                    circle at 50% 0%,
+                    #232328 0%,
+                    #0e0e10 80%
+                );
+            }
+            .canvas {
+                width: 1280px;
+                height: 820px;
+                border-radius: 10px;
+                overflow: hidden;
+                box-shadow:
+                    0 40px 80px rgba(0, 0, 0, 0.45),
+                    0 0 0 1px rgba(255, 255, 255, 0.06);
+                background: var(--bg-app, #fff);
+                position: relative;
+            }
+            .canvas[data-theme="light"] {
+                box-shadow:
+                    0 40px 80px rgba(0, 0, 0, 0.25),
+                    0 0 0 1px rgba(0, 0, 0, 0.06);
+            }
+
+            /* Variant chip + screen nav rail (outside canvas, on the dark stage) */
+            .stage-bar {
+                position: fixed;
+                top: 16px;
+                left: 50%;
+                transform: translateX(-50%);
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                background: rgba(20, 20, 24, 0.8);
+                backdrop-filter: blur(8px);
+                border: 1px solid rgba(255, 255, 255, 0.08);
+                border-radius: 999px;
+                padding: 4px;
+                color: #ddd;
+                font-family: "Inter", sans-serif;
+                font-size: 12px;
+                z-index: 200;
+            }
+            .stage-bar .grp {
+                display: flex;
+                gap: 2px;
+                padding: 0 4px;
+            }
+            .stage-bar .b {
+                appearance: none;
+                border: 0;
+                background: transparent;
+                color: #aaa;
+                font: inherit;
+                font-size: 11.5px;
+                font-weight: 500;
+                padding: 6px 10px;
+                border-radius: 999px;
+                cursor: pointer;
+            }
+            .stage-bar .b:hover {
+                color: #fff;
+                background: rgba(255, 255, 255, 0.05);
+            }
+            .stage-bar .b.on {
+                color: #fff;
+                background: rgba(255, 255, 255, 0.1);
+            }
+            .stage-bar .sep {
+                width: 1px;
+                height: 14px;
+                background: rgba(255, 255, 255, 0.12);
+            }
+            .stage-bar .label {
+                padding: 0 6px;
+                color: #8a8a92;
+                font-size: 10.5px;
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+            }
+
+            /* Caption above canvas */
+            .caption {
+                position: fixed;
+                bottom: 16px;
+                left: 50%;
+                transform: translateX(-50%);
+                color: #6e6e76;
+                font-size: 11px;
+                letter-spacing: 0.04em;
+                font-family: "JetBrains Mono", monospace;
+                z-index: 200;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="stage-bar" id="bar">
+            <span class="label">Layout</span>
+            <div class="grp" data-group="variant">
+                <button type="button" class="b on" data-v="a">
+                    A · Three-pane
+                </button>
+                <button type="button" class="b" data-v="b">
+                    B · Tabs + Grid
+                </button>
+                <button type="button" class="b" data-v="c">
+                    C · Palette + Canvas
+                </button>
+            </div>
+            <span class="sep"></span>
+            <span class="label">Screen</span>
+            <div class="grp" data-group="screen">
+                <button type="button" class="b on" data-s="home">Home</button>
+                <button type="button" class="b" data-s="json">JSON</button>
+                <button type="button" class="b" data-s="ports">Ports</button>
+                <button type="button" class="b" data-s="proc">Process</button>
+                <button type="button" class="b" data-s="docker">Docker</button>
+                <button type="button" class="b" data-s="settings">
+                    Settings
+                </button>
+                <button type="button" class="b" data-s="palette">⌘K</button>
+            </div>
+            <span class="sep"></span>
+            <span class="label">Theme</span>
+            <div class="grp" data-group="theme">
+                <button type="button" class="b" data-t="light">Light</button>
+                <button type="button" class="b on" data-t="dark">Dark</button>
+            </div>
+        </div>
+
+        <div class="stage">
+            <div
+                class="canvas"
+                id="canvas"
+                data-theme="dark"
+                data-accent="indigo"
+            >
+                <div id="root" style="width: 100%; height: 100%"></div>
+            </div>
+        </div>
+
+        <div class="caption" id="cap">A · home · dark · indigo</div>
+
+        <!-- React + Babel -->
+        <script
+            src="https://unpkg.com/react@18.3.1/umd/react.development.js"
+            integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L"
+            crossorigin="anonymous"
+        ></script>
+        <script
+            src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"
+            integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm"
+            crossorigin="anonymous"
+        ></script>
+        <script
+            src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js"
+            integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y"
+            crossorigin="anonymous"
+        ></script>
+
+        <script src="data.js"></script>
+        <script type="text/babel" src="icons.jsx"></script>
+        <script type="text/babel" src="shared-ui.jsx"></script>
+        <script type="text/babel" src="tweaks-panel.jsx"></script>
+        <script type="text/babel" src="variant-a-three-pane.jsx"></script>
+        <script type="text/babel" src="variant-b-grid-tabs.jsx"></script>
+        <script type="text/babel" src="variant-c-palette-canvas.jsx"></script>
+
+        <script type="text/babel">
+            const { useState, useEffect } = React;
+
+            const TWEAKS_DEFAULTS = /*EDITMODE-BEGIN*/ {
+                variant: "a",
+                screen: "proc",
+                theme: "light",
+                accent: "indigo",
+            }; /*EDITMODE-END*/
+
+            function App() {
+                const [t, setTweak] = useTweaks(TWEAKS_DEFAULTS);
+                // Wrap so callers can pass a partial-object form: setT({ screen: 'json' })
+                const setT = React.useCallback(
+                    (edits) => {
+                        Object.entries(edits).forEach(([k, v]) =>
+                            setTweak(k, v),
+                        );
+                    },
+                    [setTweak],
+                );
+
+                // Apply theme + accent to the canvas
+                useEffect(() => {
+                    const c = document.getElementById("canvas");
+                    c.setAttribute("data-theme", t.theme);
+                    c.setAttribute("data-accent", t.accent);
+                }, [t.theme, t.accent]);
+
+                // Sync top stage bar
+                useEffect(() => {
+                    document
+                        .querySelectorAll('[data-group="variant"] .b')
+                        .forEach((b) =>
+                            b.classList.toggle("on", b.dataset.v === t.variant),
+                        );
+                    document
+                        .querySelectorAll('[data-group="screen"] .b')
+                        .forEach((b) =>
+                            b.classList.toggle("on", b.dataset.s === t.screen),
+                        );
+                    document
+                        .querySelectorAll('[data-group="theme"] .b')
+                        .forEach((b) =>
+                            b.classList.toggle("on", b.dataset.t === t.theme),
+                        );
+                    document.getElementById("cap").textContent =
+                        `${t.variant.toUpperCase()} · ${t.screen} · ${t.theme} · ${t.accent}`;
+                }, [t]);
+
+                // Wire stage bar buttons
+                useEffect(() => {
+                    const handler = (e) => {
+                        const b = e.target.closest(".b");
+                        if (!b) return;
+                        if (b.dataset.v) setT({ variant: b.dataset.v });
+                        else if (b.dataset.s) setT({ screen: b.dataset.s });
+                        else if (b.dataset.t) setT({ theme: b.dataset.t });
+                    };
+                    const bar = document.getElementById("bar");
+                    bar.addEventListener("click", handler);
+                    return () => bar.removeEventListener("click", handler);
+                }, [setT]);
+
+                let Variant;
+                if (t.variant === "a") Variant = window.VariantA;
+                else if (t.variant === "b") Variant = window.VariantB;
+                else Variant = window.VariantC;
+
+                return (
+                    <>
+                        <Variant screen={t.screen} accent={t.accent} />
+                        <TweaksPanel title="Tweaks">
+                            <TweakSection title="Layout">
+                                <TweakRadio
+                                    label="Variant"
+                                    value={t.variant}
+                                    options={[
+                                        {
+                                            value: "a",
+                                            label: "A · Three-pane (Zed/IDE)",
+                                        },
+                                        {
+                                            value: "b",
+                                            label: "B · Tabs + Grid launcher",
+                                        },
+                                        {
+                                            value: "c",
+                                            label: "C · Palette + Canvas",
+                                        },
+                                    ]}
+                                    onChange={(v) => setT({ variant: v })}
+                                />
+                            </TweakSection>
+                            <TweakSection title="Screen">
+                                <TweakSelect
+                                    label="Show"
+                                    value={t.screen}
+                                    options={[
+                                        {
+                                            value: "home",
+                                            label: "Home / launcher",
+                                        },
+                                        {
+                                            value: "json",
+                                            label: "JSON formatter",
+                                        },
+                                        {
+                                            value: "ports",
+                                            label: "Port viewer",
+                                        },
+                                        {
+                                            value: "proc",
+                                            label: "Process explorer",
+                                        },
+                                        {
+                                            value: "docker",
+                                            label: "Docker converter",
+                                        },
+                                        {
+                                            value: "settings",
+                                            label: "Settings",
+                                        },
+                                        {
+                                            value: "palette",
+                                            label: "Command palette",
+                                        },
+                                    ]}
+                                    onChange={(v) => setT({ screen: v })}
+                                />
+                            </TweakSection>
+                            <TweakSection title="Theme">
+                                <TweakRadio
+                                    label="Mode"
+                                    value={t.theme}
+                                    options={[
+                                        { value: "light", label: "Light" },
+                                        { value: "dark", label: "Dark" },
+                                    ]}
+                                    onChange={(v) => setT({ theme: v })}
+                                />
+                                <TweakRadio
+                                    label="Accent"
+                                    value={t.accent}
+                                    options={[
+                                        { value: "indigo", label: "Indigo" },
+                                        { value: "emerald", label: "Emerald" },
+                                        { value: "amber", label: "Amber" },
+                                        { value: "rose", label: "Rose" },
+                                        { value: "mono", label: "Mono" },
+                                    ]}
+                                    onChange={(v) => setT({ accent: v })}
+                                />
+                            </TweakSection>
+                        </TweaksPanel>
+                    </>
+                );
+            }
+
+            ReactDOM.createRoot(document.getElementById("root")).render(
+                <App />,
+            );
+        </script>
+    </body>
+</html>

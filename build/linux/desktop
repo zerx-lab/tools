@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=My Product
+Comment=A ztool application
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/ztool.exe %u
+Terminal=false
+Type=Application
+Icon=ztool.exe
+Categories=Utility;
+StartupWMClass=ztool.exe
+
+ 

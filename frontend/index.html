@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+    <head>
+        <meta charset="UTF-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+        />
+        <meta name="color-scheme" content="dark light" />
+        <meta name="theme-color" content="#0c0c0e" />
+
+        <title>ztool</title>
+
+        <!--
+			初始内联样式 (FOUC 防御):
+			- 在 React 与 globals.css 加载前先填充背景色, 避免出现白屏闪烁
+			- 主题切换由 src/stores/themeStore.ts 在 store 初始化时执行
+			  (会读取 localStorage / 系统偏好后立即更新 [data-theme])
+		-->
+        <style>
+            html,
+            body,
+            #root {
+                margin: 0;
+                padding: 0;
+                height: 100%;
+                width: 100%;
+                background: #0c0c0e;
+                color: #ededf0;
+                font-family:
+                    "Inter",
+                    -apple-system,
+                    BlinkMacSystemFont,
+                    "Segoe UI",
+                    Roboto,
+                    sans-serif;
+                overflow: hidden;
+            }
+
+            html[data-theme="light"],
+            html[data-theme="light"] body,
+            html[data-theme="light"] #root {
+                background: #ffffff;
+                color: #0b0b0c;
+            }
+
+            /* 简易 loading 占位 (在 React 渲染前可见) */
+            .boot-loader {
+                position: fixed;
+                inset: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #6e6e76;
+                font-size: 12px;
+                letter-spacing: 0.04em;
+            }
+            .boot-loader::after {
+                content: "";
+                display: inline-block;
+                width: 6px;
+                height: 6px;
+                margin-left: 8px;
+                border-radius: 50%;
+                background: currentColor;
+                animation: boot-pulse 1s ease-in-out infinite;
+            }
+            @keyframes boot-pulse {
+                0%,
+                100% {
+                    opacity: 0.3;
+                }
+                50% {
+                    opacity: 1;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div id="root">
+            <div class="boot-loader">ztool 启动中</div>
+        </div>
+
+        <noscript>
+            <div
+                style="
+                    position: fixed;
+                    inset: 0;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    color: #ededf0;
+                    font-size: 14px;
+                "
+            >
+                需要启用 JavaScript 才能运行 ztool。
+            </div>
+        </noscript>
+
+        <script type="module" src="/src/main.tsx"></script>
+    </body>
+</html>
