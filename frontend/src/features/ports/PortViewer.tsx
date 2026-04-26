@@ -7,7 +7,7 @@ import {
 	Square as StopIcon,
 	ExternalLink,
 } from "lucide-react";
-import { Button, Chip, Input, Label } from "../../components/ui";
+import { Button, Chip, Input, Label, confirmDialog } from "../../components/ui";
 import { cn } from "../../lib/cn";
 import {
 	useConnections,
@@ -124,15 +124,22 @@ export const PortViewer = () => {
 	// ── 结束进程 ─────────────────────────────────────────────────────
 	const handleKill = useCallback(async () => {
 		if (!selected || !selected.pid) return;
-		const ok = window.confirm(
-			t('portViewer.confirmKill', { proc: selected.proc || t('common.unknown'), pid: selected.pid }),
-		);
+		const ok = await confirmDialog({
+			title: t('portViewer.confirmKillTitle'),
+			message: t('portViewer.confirmKill', {
+				proc: selected.proc || t('common.unknown'),
+				pid: selected.pid,
+			}),
+			variant: "danger",
+			confirmText: t('portViewer.killProcess'),
+			cancelText: t('common.cancel'),
+		});
 		if (!ok) return;
 		setKilling(true);
 		await killProcess(selected.pid);
 		setKilling(false);
 		refresh();
-	}, [selected, refresh]);
+	}, [selected, refresh, t]);
 
 	return (
 		<div className="flex flex-1 flex-col min-h-0 bg-bg-app">

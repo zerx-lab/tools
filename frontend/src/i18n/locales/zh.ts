@@ -90,6 +90,24 @@ const zh = {
       report: "报告问题",
       reportDesc: "发现 Bug 或有功能建议？欢迎反馈",
     },
+    hotkey: {
+      title: "快捷启动",
+      label: "全局快捷键",
+      desc: "在任何地方按下此快捷键来显示/隐藏主窗口",
+      current: "当前快捷键",
+      change: "修改",
+      recording: "正在录制...",
+      recordingDesc: "请按下新的快捷键组合",
+      cancel: "取消",
+      save: "保存",
+      reset: "恢复默认",
+      resetTitle: "恢复为默认快捷键 Ctrl+Shift+Space",
+      saved: "快捷键已保存",
+      failed: "快捷键注册失败，请尝试其他组合",
+      conflict: "该快捷键已被系统占用，请换一个",
+      needModifier: "需要至少一个修饰键 (Ctrl / Shift / Alt)",
+      pressEscToCancel: "按 Esc 取消录制",
+    },
   },
 
   /* ══════════════════════════════════════════════════════
@@ -1364,6 +1382,7 @@ const zh = {
     refreshInterval: "刷新间隔",
     killProcess: "结束进程",
     confirmKill: "确定要结束进程 {{name}}（PID: {{pid}}）吗？",
+    confirmKillTitle: "结束进程",
   },
 
   /* ─── 端口查看器 ─── */
@@ -1386,6 +1405,9 @@ const zh = {
       timeWait: "等待超时",
     },
     refreshInterval: "刷新间隔",
+    killProcess: "结束进程",
+    confirmKill: "确定要结束端口 {{proc}}（PID: {{pid}}）的进程吗？",
+    confirmKillTitle: "结束进程",
   },
 } as const;
 

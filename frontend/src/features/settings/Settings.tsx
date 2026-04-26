@@ -1,5 +1,7 @@
-import { Monitor, Moon, Sun, RotateCcw, GitBranch, ExternalLink, Languages } from "lucide-react";
+import { Fragment, useEffect, useState } from "react";
+import { Monitor, Moon, Sun, RotateCcw, GitBranch, ExternalLink, Languages, Keyboard } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { GetHotkey, SetHotkey, ResetHotkey } from "../../../bindings/changeme/hotkeyservice.js";
 import { cn } from "../../lib/cn";
 import { useSettingsStore, type ThemePreference, type Language } from "../../stores/settingsStore";
 import { useThemeStore } from "../../stores/themeStore";
@@ -50,6 +52,9 @@ export const SettingsPage = () => {
 
 				{/* ─── 语言 ─── */}
 				<LanguageSection />
+
+				{/* ─── 快捷启动 ─── */}
+				<HotkeySection />
 
 				{/* ─── 布局 ─── */}
 				<LayoutSection />
@@ -363,6 +368,261 @@ const LayoutSection = () => {
 					</Button>
 				</div>
 			</SettingRow>
+		</SettingsSection>
+	);
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   快捷启动区块
+   ═══════════════════════════════════════════════════════════════ */
+
+type HotkeyState = {
+	modifiers: string[];
+	key: string;
+	display: string;
+};
+
+const normalizeKeyName = (key: string): string => {
+	if (key === " ") return "space";
+	if (key === "Enter") return "return";
+	if (key === "Escape") return "escape";
+	if (key === "Tab") return "tab";
+	if (key === "Delete" || key === "Backspace") return "delete";
+	if (key === "ArrowLeft") return "left";
+	if (key === "ArrowRight") return "right";
+	if (key === "ArrowUp") return "up";
+	if (key === "ArrowDown") return "down";
+	if (/^F\d{1,2}$/.test(key)) return key.toLowerCase();
+	return key.toLowerCase();
+};
+
+const buildLocalDisplay = (mods: string[], key: string): string => {
+	const modLabels: Record<string, string> = {
+		ctrl: "Ctrl",
+		shift: "Shift",
+		alt: "Alt",
+		cmd: "⌘",
+	};
+	const parts = mods.map((m) => modLabels[m] ?? m.toUpperCase());
+	const keyLabel =
+		key === "space"
+			? "Space"
+			: key === "return"
+				? "Enter"
+				: key === "escape"
+					? "Esc"
+					: key === "tab"
+						? "Tab"
+						: key === "delete"
+							? "Del"
+							: key.toUpperCase();
+	return [...parts, keyLabel].join("+");
+};
+
+/* ─── 键盘按键徽章 ─── */
+const KeyComboDisplay = ({ display }: { display: string }) => {
+	const parts = display.split("+");
+	return (
+		<div className="flex items-center gap-1 flex-wrap">
+			{parts.map((part, i) => (
+				<Fragment key={i}>
+					{i > 0 && (
+						<span className="text-fg-subtle text-[9px] select-none">+</span>
+					)}
+					<kbd
+						className={cn(
+							"inline-flex items-center justify-center",
+							"px-1.5 py-0.5 rounded text-[10.5px] font-mono font-medium",
+							"bg-bg-raised border border-border text-fg",
+							"shadow-[0_1px_0_rgba(0,0,0,0.25)]",
+							"select-none min-w-[22px]",
+						)}
+					>
+						{part}
+					</kbd>
+				</Fragment>
+			))}
+		</div>
+	);
+};
+
+const HotkeySection = () => {
+	const { t } = useTranslation();
+	const [config, setConfig] = useState<HotkeyState | null>(null);
+	const [isRecording, setIsRecording] = useState(false);
+	const [pending, setPending] = useState<HotkeyState | null>(null);
+	const [status, setStatus] = useState<"idle" | "saved" | "error">("idle");
+	const [errorMsg, setErrorMsg] = useState("");
+
+	// 初始化加载当前快捷键配置
+	useEffect(() => {
+		GetHotkey().then((cfg) => {
+			setConfig({ modifiers: cfg.modifiers, key: cfg.key, display: cfg.display });
+		});
+	}, []);
+
+	// 录制模式：全局 keydown 监听（capture 阶段，阻止其他处理）
+	useEffect(() => {
+		if (!isRecording) return;
+
+		const handler = (e: KeyboardEvent) => {
+			e.preventDefault();
+			e.stopImmediatePropagation();
+
+			const isPureModifier = ["Control", "Shift", "Alt", "Meta"].includes(e.key);
+
+			// ESC 且无其他修饰键 → 取消录制
+			if (e.key === "Escape" && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+				setIsRecording(false);
+				setPending(null);
+				return;
+			}
+
+			if (isPureModifier) return;
+
+			const mods: string[] = [];
+			if (e.ctrlKey) mods.push("ctrl");
+			if (e.metaKey) mods.push("cmd");
+			if (e.shiftKey) mods.push("shift");
+			if (e.altKey) mods.push("alt");
+
+			// 必须有至少一个修饰键
+			if (mods.length === 0) return;
+
+			const key = normalizeKeyName(e.key);
+			const display = buildLocalDisplay(mods, key);
+			setPending({ modifiers: mods, key, display });
+		};
+
+		window.addEventListener("keydown", handler, true);
+		return () => window.removeEventListener("keydown", handler, true);
+	}, [isRecording]);
+
+	const handleSave = async () => {
+		if (!pending) return;
+		try {
+			await SetHotkey(pending.modifiers, pending.key);
+			const fresh = await GetHotkey();
+			setConfig({ modifiers: fresh.modifiers, key: fresh.key, display: fresh.display });
+			setIsRecording(false);
+			setPending(null);
+			setStatus("saved");
+			setTimeout(() => setStatus("idle"), 2000);
+		} catch {
+			setStatus("error");
+			setErrorMsg(t("settings.hotkey.failed"));
+			setTimeout(() => setStatus("idle"), 3000);
+		}
+	};
+
+	const handleReset = async () => {
+		try {
+			await ResetHotkey();
+			const fresh = await GetHotkey();
+			setConfig({ modifiers: fresh.modifiers, key: fresh.key, display: fresh.display });
+			setStatus("saved");
+			setTimeout(() => setStatus("idle"), 2000);
+		} catch {
+			setStatus("error");
+			setErrorMsg(t("settings.hotkey.failed"));
+			setTimeout(() => setStatus("idle"), 3000);
+		}
+	};
+
+	const handleCancelRecording = () => {
+		setIsRecording(false);
+		setPending(null);
+	};
+
+	const handleStartRecording = () => {
+		setPending(null);
+		setStatus("idle");
+		setIsRecording(true);
+	};
+
+	return (
+		<SettingsSection title={t("settings.hotkey.title")}>
+			<SettingRow
+				label={t("settings.hotkey.label")}
+				desc={
+					isRecording
+						? t("settings.hotkey.pressEscToCancel")
+						: t("settings.hotkey.desc")
+				}
+			>
+				{isRecording ? (
+					/* ── 录制态 ── */
+					<div className="flex items-center gap-2">
+						{/* 录制中的键位预览 */}
+						<div
+							className={cn(
+								"flex items-center justify-center",
+								"px-2.5 py-1 rounded-md border min-w-[120px] h-[26px]",
+								pending
+									? "bg-bg-surface border-accent/50"
+									: "bg-bg-raised border-border border-dashed",
+							)}
+						>
+							{pending ? (
+								<KeyComboDisplay display={pending.display} />
+							) : (
+								<span className="text-[10.5px] text-fg-subtle animate-pulse font-mono">
+									{t("settings.hotkey.recording")}
+								</span>
+							)}
+						</div>
+						<Button
+							size="sm"
+							variant="primary"
+							onClick={handleSave}
+							disabled={!pending}
+						>
+							{t("settings.hotkey.save")}
+						</Button>
+						<Button size="sm" variant="ghost" onClick={handleCancelRecording}>
+							{t("settings.hotkey.cancel")}
+						</Button>
+					</div>
+				) : (
+					/* ── 展示态 ── */
+					<div className="flex items-center gap-2">
+						{config ? (
+							<KeyComboDisplay display={config.display} />
+						) : (
+							<div className="h-[22px] w-[100px] rounded bg-bg-raised animate-pulse" />
+						)}
+						<Button
+							size="sm"
+							variant="ghost"
+							leftIcon={<Keyboard size={11} strokeWidth={1.5} />}
+							onClick={handleStartRecording}
+						>
+							{t("settings.hotkey.change")}
+						</Button>
+						<Button
+							size="sm"
+							variant="ghost"
+							leftIcon={<RotateCcw size={11} strokeWidth={1.5} />}
+							onClick={handleReset}
+							title={t("settings.hotkey.resetTitle")}
+						>
+							{t("settings.hotkey.reset")}
+						</Button>
+					</div>
+				)}
+			</SettingRow>
+
+			{/* 状态反馈行 */}
+			{status !== "idle" && (
+				<div
+					className={cn(
+						"px-4 py-2 text-[11px] leading-snug",
+						status === "saved" ? "text-green-500" : "text-red-400",
+					)}
+				>
+					{status === "saved" ? t("settings.hotkey.saved") : errorMsg}
+				</div>
+			)}
 		</SettingsSection>
 	);
 };

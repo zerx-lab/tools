@@ -90,6 +90,24 @@ const en = {
       report: "Report an Issue",
       reportDesc: "Found a bug or have a feature request? Feedback welcome",
     },
+    hotkey: {
+      title: "Quick Launch",
+      label: "Global Shortcut",
+      desc: "Press this shortcut anywhere to show/hide the main window",
+      current: "Current shortcut",
+      change: "Change",
+      recording: "Recording...",
+      recordingDesc: "Press the new key combination",
+      cancel: "Cancel",
+      save: "Save",
+      reset: "Reset to Default",
+      resetTitle: "Reset to default Ctrl+Shift+Space",
+      saved: "Shortcut saved",
+      failed: "Shortcut registration failed, please try another combination",
+      conflict: "This shortcut is already used by the system",
+      needModifier: "At least one modifier key is required (Ctrl / Shift / Alt)",
+      pressEscToCancel: "Press Esc to cancel recording",
+    },
   },
 
   /* ══════════════════════════════════════════════════════
@@ -1364,6 +1382,7 @@ const en = {
     refreshInterval: "Refresh Interval",
     killProcess: "Kill Process",
     confirmKill: "Are you sure you want to kill {{name}} (PID: {{pid}})?",
+    confirmKillTitle: "Kill Process",
   },
 
   /* ─── Port Viewer ─── */
@@ -1386,6 +1405,9 @@ const en = {
       timeWait: "TIME_WAIT",
     },
     refreshInterval: "Refresh Interval",
+    killProcess: "Kill Process",
+    confirmKill: "Are you sure you want to kill the process on {{proc}} (PID: {{pid}})?",
+    confirmKillTitle: "Kill Process",
   },
 } as const;
 

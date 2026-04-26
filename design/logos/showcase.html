@@ -1,0 +1,1469 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>ZTools — Logo Design Concepts 2026</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,100..900&family=JetBrains+Mono:wght@400;500;700&display=swap"
+            rel="stylesheet"
+        />
+        <style>
+            *,
+            *::before,
+            *::after {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            :root {
+                --bg: #07070a;
+                --surface: #0d0d10;
+                --surface-2: #111115;
+                --border: #1c1c21;
+                --border-soft: #151518;
+                --fg: #ededf0;
+                --fg-muted: #9f9fa8;
+                --fg-sub: #6a6a74;
+                --fg-faint: #43434e;
+                --accent: #6366f1;
+                --accent-lt: #818cf8;
+                --accent-dk: #4338ca;
+                --accent-pal: #c7d2fe;
+                --accent-soft: rgba(99, 102, 241, 0.13);
+                --r: 14px;
+            }
+
+            body {
+                background: var(--bg);
+                color: var(--fg);
+                font-family:
+                    "Inter",
+                    system-ui,
+                    -apple-system,
+                    sans-serif;
+                min-height: 100vh;
+                padding: 60px 56px 88px;
+                -webkit-font-smoothing: antialiased;
+                -moz-osx-font-smoothing: grayscale;
+            }
+
+            /* ─── Header ─── */
+            .hdr {
+                max-width: 640px;
+                margin-bottom: 64px;
+            }
+            .hdr-eye {
+                font-size: 10.5px;
+                font-weight: 600;
+                letter-spacing: 0.16em;
+                text-transform: uppercase;
+                color: var(--accent);
+                margin-bottom: 16px;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .hdr-eye::before {
+                content: "";
+                display: inline-block;
+                width: 20px;
+                height: 1.5px;
+                background: var(--accent);
+                border-radius: 2px;
+            }
+            .hdr-h1 {
+                font-size: 36px;
+                font-weight: 800;
+                letter-spacing: -0.035em;
+                line-height: 1.08;
+                color: var(--fg);
+                margin-bottom: 14px;
+            }
+            .hdr-h1 em {
+                font-style: normal;
+                background: linear-gradient(
+                    110deg,
+                    var(--accent-lt) 0%,
+                    var(--accent) 60%,
+                    var(--accent-dk) 100%
+                );
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+                background-clip: text;
+            }
+            .hdr-sub {
+                font-size: 14px;
+                color: var(--fg-sub);
+                line-height: 1.75;
+            }
+
+            /* ─── Divider ─── */
+            .divider {
+                height: 1px;
+                background: var(--border);
+                margin: 0 0 44px;
+            }
+
+            /* ─── Section label ─── */
+            .sec-label {
+                font-size: 10.5px;
+                font-weight: 600;
+                letter-spacing: 0.12em;
+                text-transform: uppercase;
+                color: var(--fg-faint);
+                margin-bottom: 16px;
+            }
+
+            /* ─── Palette ─── */
+            .palette-row {
+                display: flex;
+                gap: 10px;
+                flex-wrap: wrap;
+                margin-bottom: 56px;
+            }
+            .chip {
+                display: flex;
+                flex-direction: column;
+                gap: 7px;
+            }
+            .swatch {
+                width: 56px;
+                height: 38px;
+                border-radius: 9px;
+                border: 1px solid rgba(255, 255, 255, 0.06);
+            }
+            .chip-hex {
+                font-size: 10px;
+                font-family: "JetBrains Mono", monospace;
+                color: var(--fg-faint);
+                letter-spacing: 0.02em;
+            }
+
+            /* ─── Grid ─── */
+            .grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 18px;
+            }
+
+            /* ─── Card ─── */
+            .card {
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: var(--r);
+                overflow: hidden;
+                transition:
+                    border-color 0.18s,
+                    box-shadow 0.18s;
+            }
+            .card:hover {
+                border-color: rgba(99, 102, 241, 0.38);
+                box-shadow:
+                    0 0 0 1px rgba(99, 102, 241, 0.1),
+                    0 8px 32px rgba(0, 0, 0, 0.35);
+            }
+            .card.wide {
+                grid-column: 1 / -1;
+            }
+
+            /* ─── Canvas ─── */
+            .canvas {
+                background: #090909;
+                border-bottom: 1px solid var(--border-soft);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 48px 36px;
+                min-height: 210px;
+                gap: 32px;
+                flex-wrap: wrap;
+                position: relative;
+                overflow: hidden;
+            }
+            .canvas::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                background: radial-gradient(
+                    ellipse 60% 50% at 50% 50%,
+                    rgba(99, 102, 241, 0.04) 0%,
+                    transparent 70%
+                );
+                pointer-events: none;
+            }
+            .canvas.dark-purple {
+                background: linear-gradient(145deg, #0d0a22 0%, #090914 100%);
+            }
+            .canvas.wm-canvas {
+                flex-direction: column;
+                padding: 40px 44px;
+                min-height: 230px;
+                gap: 30px;
+            }
+
+            /* ─── Info ─── */
+            .info {
+                padding: 22px 26px;
+            }
+            .badge {
+                display: inline-flex;
+                align-items: center;
+                font-size: 10px;
+                font-weight: 600;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: var(--fg-faint);
+                background: rgba(255, 255, 255, 0.04);
+                border: 1px solid rgba(255, 255, 255, 0.07);
+                border-radius: 5px;
+                padding: 3px 8px;
+                margin-bottom: 9px;
+            }
+            .cname {
+                font-size: 16px;
+                font-weight: 700;
+                color: var(--fg);
+                letter-spacing: -0.02em;
+                margin-bottom: 8px;
+            }
+            .cdesc {
+                font-size: 12.5px;
+                color: var(--fg-sub);
+                line-height: 1.7;
+            }
+            .cdesc strong {
+                color: var(--accent-lt);
+                font-weight: 600;
+            }
+            .tags {
+                display: flex;
+                gap: 6px;
+                flex-wrap: wrap;
+                margin-top: 13px;
+            }
+            .tag {
+                font-size: 10.5px;
+                font-weight: 500;
+                color: var(--accent-lt);
+                background: var(--accent-soft);
+                border: 1px solid rgba(99, 102, 241, 0.22);
+                padding: 3px 9px;
+                border-radius: 20px;
+                letter-spacing: 0.01em;
+            }
+            .tag.primary {
+                background: rgba(99, 102, 241, 0.22);
+                border-color: rgba(99, 102, 241, 0.45);
+                color: #a5b4fc;
+            }
+
+            /* ─── Size strip (Concept A) ─── */
+            .size-strip {
+                display: flex;
+                align-items: flex-end;
+                gap: 22px;
+            }
+            .si {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 9px;
+            }
+            .si-label {
+                font-size: 10px;
+                font-family: "JetBrains Mono", monospace;
+                color: var(--fg-faint);
+            }
+
+            /* ─── Wordmark ─── */
+            .wm-primary {
+                display: flex;
+                align-items: baseline;
+                font-family: "Inter", sans-serif;
+                letter-spacing: -0.05em;
+                line-height: 1;
+            }
+            .wm-z {
+                font-size: 62px;
+                font-weight: 900;
+                color: var(--accent);
+            }
+            .wm-tools {
+                font-size: 62px;
+                font-weight: 200;
+                color: var(--fg);
+            }
+            .wm-lockup {
+                display: flex;
+                align-items: center;
+                gap: 13px;
+            }
+            .wm-text {
+                display: flex;
+                flex-direction: column;
+                gap: 3px;
+            }
+            .wm-name {
+                font-size: 18px;
+                font-weight: 700;
+                color: var(--fg);
+                letter-spacing: -0.025em;
+            }
+            .wm-tagline {
+                font-size: 10px;
+                font-family: "JetBrains Mono", monospace;
+                color: var(--fg-faint);
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+            }
+
+            /* ─── Cursor blink ─── */
+            @keyframes blink {
+                0%,
+                100% {
+                    opacity: 0.9;
+                }
+                50% {
+                    opacity: 0;
+                }
+            }
+            .blink {
+                animation: blink 1.15s step-start infinite;
+            }
+
+            /* ─── Footer ─── */
+            footer {
+                margin-top: 60px;
+                padding-top: 22px;
+                border-top: 1px solid var(--border);
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+            footer span {
+                font-size: 11px;
+                font-family: "JetBrains Mono", monospace;
+                color: var(--fg-faint);
+            }
+            footer a {
+                color: var(--fg-faint);
+                text-decoration: none;
+            }
+            footer a:hover {
+                color: var(--accent-lt);
+            }
+        </style>
+    </head>
+    <body>
+        <!-- ══════════════════ HEADER ══════════════════ -->
+        <header class="hdr">
+            <p class="hdr-eye">Brand Identity · 2026 Design System</p>
+            <h1 class="hdr-h1"><em>ZTools</em><br />Logo Design Concepts</h1>
+            <p class="hdr-sub">
+                五套面向 2026
+                设计趋势的品牌标识方案。涵盖纯几何图标、开发者终端风格、
+                多层纵深感、Bento
+                像素网格与字标排版，可按使用场景灵活选择与组合。
+            </p>
+        </header>
+
+        <div class="divider"></div>
+
+        <!-- ══════════════════ PALETTE ══════════════════ -->
+        <p class="sec-label">Brand Palette</p>
+        <div class="palette-row">
+            <div class="chip">
+                <div class="swatch" style="background: #6366f1"></div>
+                <div class="chip-hex">#6366F1</div>
+            </div>
+            <div class="chip">
+                <div class="swatch" style="background: #818cf8"></div>
+                <div class="chip-hex">#818CF8</div>
+            </div>
+            <div class="chip">
+                <div class="swatch" style="background: #4338ca"></div>
+                <div class="chip-hex">#4338CA</div>
+            </div>
+            <div class="chip">
+                <div
+                    class="swatch"
+                    style="
+                        background: #c7d2fe;
+                        border-color: rgba(0, 0, 0, 0.1);
+                    "
+                ></div>
+                <div class="chip-hex">#C7D2FE</div>
+            </div>
+            <div class="chip">
+                <div
+                    class="swatch"
+                    style="
+                        background: #ededf0;
+                        border-color: rgba(0, 0, 0, 0.1);
+                    "
+                ></div>
+                <div class="chip-hex">#EDEDF0</div>
+            </div>
+            <div class="chip">
+                <div class="swatch" style="background: #0c0c0e"></div>
+                <div class="chip-hex">#0C0C0E</div>
+            </div>
+        </div>
+
+        <!-- ══════════════════ GRID ══════════════════ -->
+        <p class="sec-label" style="margin-bottom: 18px">Logo Concepts</p>
+
+        <div class="grid">
+            <!-- ══ A: GLYPH ══ -->
+            <div class="card">
+                <div class="canvas">
+                    <div class="size-strip">
+                        <!-- 24px -->
+                        <div class="si">
+                            <svg
+                                width="24"
+                                height="24"
+                                viewBox="0 0 100 100"
+                                xmlns="http://www.w3.org/2000/svg"
+                                role="img"
+                                aria-label="ZTools Icon 24px"
+                            >
+                                <title>ZTools — Concept A (24px)</title>
+                                <defs>
+                                    <linearGradient
+                                        id="ga-24"
+                                        x1="0"
+                                        y1="0"
+                                        x2="100"
+                                        y2="100"
+                                        gradientUnits="userSpaceOnUse"
+                                    >
+                                        <stop
+                                            offset="0%"
+                                            stop-color="#c7d2fe"
+                                        />
+                                        <stop
+                                            offset="100%"
+                                            stop-color="#4338ca"
+                                        />
+                                    </linearGradient>
+                                </defs>
+                                <rect
+                                    width="100"
+                                    height="100"
+                                    rx="22"
+                                    fill="#0c0c0e"
+                                />
+                                <path
+                                    d="M22,24L78,24L22,76L78,76"
+                                    fill="none"
+                                    stroke="url(#ga-24)"
+                                    stroke-width="13"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                />
+                            </svg>
+                            <span class="si-label">24</span>
+                        </div>
+
+                        <!-- 40px -->
+                        <div class="si">
+                            <svg
+                                width="40"
+                                height="40"
+                                viewBox="0 0 100 100"
+                                xmlns="http://www.w3.org/2000/svg"
+                                role="img"
+                                aria-label="ZTools Icon 40px"
+                            >
+                                <title>ZTools — Concept A (40px)</title>
+                                <defs>
+                                    <linearGradient
+                                        id="ga-40"
+                                        x1="0"
+                                        y1="0"
+                                        x2="100"
+                                        y2="100"
+                                        gradientUnits="userSpaceOnUse"
+                                    >
+                                        <stop
+                                            offset="0%"
+                                            stop-color="#c7d2fe"
+                                        />
+                                        <stop
+                                            offset="100%"
+                                            stop-color="#4338ca"
+                                        />
+                                    </linearGradient>
+                                </defs>
+                                <rect
+                                    width="100"
+                                    height="100"
+                                    rx="22"
+                                    fill="#0c0c0e"
+                                />
+                                <rect
+                                    x="1"
+                                    y="1"
+                                    width="98"
+                                    height="98"
+                                    rx="21"
+                                    fill="none"
+                                    stroke="#252528"
+                                    stroke-width="1"
+                                />
+                                <path
+                                    d="M22,24L78,24L22,76L78,76"
+                                    fill="none"
+                                    stroke="url(#ga-40)"
+                                    stroke-width="13"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                />
+                            </svg>
+                            <span class="si-label">40</span>
+                        </div>
+
+                        <!-- 64px -->
+                        <div class="si">
+                            <svg
+                                width="64"
+                                height="64"
+                                viewBox="0 0 100 100"
+                                xmlns="http://www.w3.org/2000/svg"
+                                role="img"
+                                aria-label="ZTools Icon 64px"
+                            >
+                                <title>ZTools — Concept A (64px)</title>
+                                <defs>
+                                    <linearGradient
+                                        id="ga-64"
+                                        x1="0"
+                                        y1="0"
+                                        x2="100"
+                                        y2="100"
+                                        gradientUnits="userSpaceOnUse"
+                                    >
+                                        <stop
+                                            offset="0%"
+                                            stop-color="#c7d2fe"
+                                        />
+                                        <stop
+                                            offset="100%"
+                                            stop-color="#4338ca"
+                                        />
+                                    </linearGradient>
+                                </defs>
+                                <rect
+                                    width="100"
+                                    height="100"
+                                    rx="22"
+                                    fill="#0c0c0e"
+                                />
+                                <rect
+                                    x="1"
+                                    y="1"
+                                    width="98"
+                                    height="98"
+                                    rx="21"
+                                    fill="none"
+                                    stroke="#252528"
+                                    stroke-width="1"
+                                />
+                                <path
+                                    d="M22,24L78,24L22,76L78,76"
+                                    fill="none"
+                                    stroke="url(#ga-64)"
+                                    stroke-width="13"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                />
+                            </svg>
+                            <span class="si-label">64</span>
+                        </div>
+
+                        <!-- 120px -->
+                        <div class="si">
+                            <svg
+                                width="120"
+                                height="120"
+                                viewBox="0 0 100 100"
+                                xmlns="http://www.w3.org/2000/svg"
+                                role="img"
+                                aria-label="ZTools Icon 120px"
+                            >
+                                <title>ZTools — Concept A (120px)</title>
+                                <defs>
+                                    <linearGradient
+                                        id="ga-120"
+                                        x1="0"
+                                        y1="0"
+                                        x2="100"
+                                        y2="100"
+                                        gradientUnits="userSpaceOnUse"
+                                    >
+                                        <stop
+                                            offset="0%"
+                                            stop-color="#c7d2fe"
+                                        />
+                                        <stop
+                                            offset="100%"
+                                            stop-color="#4338ca"
+                                        />
+                                    </linearGradient>
+                                </defs>
+                                <rect
+                                    width="100"
+                                    height="100"
+                                    rx="22"
+                                    fill="#0c0c0e"
+                                />
+                                <rect
+                                    x="1"
+                                    y="1"
+                                    width="98"
+                                    height="98"
+                                    rx="21"
+                                    fill="none"
+                                    stroke="#252528"
+                                    stroke-width="1"
+                                />
+                                <path
+                                    d="M22,24L78,24L22,76L78,76"
+                                    fill="none"
+                                    stroke="url(#ga-120)"
+                                    stroke-width="13"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                />
+                            </svg>
+                            <span class="si-label">120</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="info">
+                    <span class="badge">Concept A</span>
+                    <h2 class="cname">Glyph — Pure Geometric</h2>
+                    <p class="cdesc">
+                        三段折线构成 Z
+                        字符，浅紫蓝→深靛蓝渐变描边，深色圆角方形底板。 参考
+                        Linear / Vercel 极简图标哲学，24&nbsp;px 到 1024&nbsp;px
+                        各档均清晰可识。
+                        <strong>推荐主选方案。</strong>
+                    </p>
+                    <div class="tags">
+                        <span class="tag primary">Primary</span>
+                        <span class="tag">Gradient Stroke</span>
+                        <span class="tag">Scalable</span>
+                        <span class="tag">App Icon</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══ B: TERMINAL ══ -->
+            <div class="card">
+                <div class="canvas">
+                    <svg
+                        width="196"
+                        height="128"
+                        viewBox="0 0 196 128"
+                        xmlns="http://www.w3.org/2000/svg"
+                        role="img"
+                        aria-label="ZTools Terminal Icon"
+                    >
+                        <title>ZTools — Concept B: Terminal</title>
+                        <defs>
+                            <linearGradient
+                                id="gb-bg"
+                                x1="0"
+                                y1="0"
+                                x2="196"
+                                y2="128"
+                                gradientUnits="userSpaceOnUse"
+                            >
+                                <stop offset="0%" stop-color="#0d0d20" />
+                                <stop offset="100%" stop-color="#08080f" />
+                            </linearGradient>
+                        </defs>
+                        <!-- Window shell -->
+                        <rect
+                            width="196"
+                            height="128"
+                            rx="12"
+                            fill="url(#gb-bg)"
+                        />
+                        <rect
+                            x=".5"
+                            y=".5"
+                            width="195"
+                            height="127"
+                            rx="11.5"
+                            fill="none"
+                            stroke="#22223a"
+                            stroke-width="1"
+                        />
+                        <!-- Title bar -->
+                        <rect
+                            x="0"
+                            y="0"
+                            width="196"
+                            height="30"
+                            rx="12"
+                            fill="#0e0e28"
+                        />
+                        <rect
+                            x="0"
+                            y="17"
+                            width="196"
+                            height="13"
+                            fill="#0e0e28"
+                        />
+                        <!-- Traffic lights -->
+                        <circle
+                            cx="18"
+                            cy="15"
+                            r="5"
+                            fill="#ff5f56"
+                            opacity=".85"
+                        />
+                        <circle
+                            cx="34"
+                            cy="15"
+                            r="5"
+                            fill="#febc2e"
+                            opacity=".85"
+                        />
+                        <circle
+                            cx="50"
+                            cy="15"
+                            r="5"
+                            fill="#28c840"
+                            opacity=".85"
+                        />
+                        <!-- Window title -->
+                        <text
+                            x="98"
+                            y="19.5"
+                            font-family="'JetBrains Mono',monospace"
+                            font-size="8"
+                            fill="#3a3a5c"
+                            text-anchor="middle"
+                        >
+                            ztool — developer toolkit
+                        </text>
+                        <!-- Divider line -->
+                        <line
+                            x1="0"
+                            y1="30"
+                            x2="196"
+                            y2="30"
+                            stroke="#1a1a32"
+                            stroke-width="1"
+                        />
+                        <!-- Prompt character -->
+                        <text
+                            x="16"
+                            y="93"
+                            font-family="'JetBrains Mono',monospace"
+                            font-size="20"
+                            fill="#6366f1"
+                            font-weight="700"
+                        >
+                            ›
+                        </text>
+                        <!-- Z glyph -->
+                        <path
+                            d="M44,56L132,56L44,100L132,100"
+                            fill="none"
+                            stroke="#ededf0"
+                            stroke-width="10"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                        <!-- Cursor (blinks) -->
+                        <rect
+                            x="138"
+                            y="95"
+                            width="12"
+                            height="5"
+                            rx="1.5"
+                            fill="#6366f1"
+                            opacity=".9"
+                            class="blink"
+                        />
+                    </svg>
+                </div>
+                <div class="info">
+                    <span class="badge">Concept B</span>
+                    <h2 class="cname">Terminal — Dev Context</h2>
+                    <p class="cdesc">
+                        拟终端窗口造型：macOS 交通灯三点、分隔线、靛蓝 ›
+                        提示符与闪烁光标， Z
+                        以白色描边呈现。强调「开发者工具」身份， 在 macOS /
+                        Linux 桌面环境中具有极高辨识度。
+                    </p>
+                    <div class="tags">
+                        <span class="tag">Developer</span>
+                        <span class="tag">Terminal</span>
+                        <span class="tag">Contextual Icon</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══ C: LAYERED DEPTH ══ -->
+            <div class="card">
+                <div class="canvas">
+                    <svg
+                        width="130"
+                        height="130"
+                        viewBox="0 0 100 100"
+                        xmlns="http://www.w3.org/2000/svg"
+                        role="img"
+                        aria-label="ZTools Layered Icon"
+                    >
+                        <title>ZTools — Concept C: Layered Depth</title>
+                        <rect width="100" height="100" rx="22" fill="#0c0c0e" />
+                        <rect
+                            x="1"
+                            y="1"
+                            width="98"
+                            height="98"
+                            rx="21"
+                            fill="none"
+                            stroke="#252528"
+                            stroke-width="1"
+                        />
+                        <!-- Layer 3 — back, deepest offset, faintest -->
+                        <path
+                            d="M30,32L86,32L30,82L86,82"
+                            fill="none"
+                            stroke="#2d28a8"
+                            stroke-width="12"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            opacity=".28"
+                        />
+                        <!-- Layer 2 — mid -->
+                        <path
+                            d="M26,28L82,28L26,78L82,78"
+                            fill="none"
+                            stroke="#4f46e5"
+                            stroke-width="12"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            opacity=".56"
+                        />
+                        <!-- Layer 1 — front, brightest -->
+                        <path
+                            d="M22,24L78,24L22,74L78,74"
+                            fill="none"
+                            stroke="#818cf8"
+                            stroke-width="12"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
+                    </svg>
+                </div>
+                <div class="info">
+                    <span class="badge">Concept C</span>
+                    <h2 class="cname">Depth — Layered 3D</h2>
+                    <p class="cdesc">
+                        三层 Z 字标按 +8 / +4 / 0
+                        偏移叠加，从深靛蓝至浅紫蓝形成空间纵深感。 契合
+                        2026「多图层动效」设计趋势， 适合用作 App
+                        启动动画第一帧或品牌过场动态。
+                    </p>
+                    <div class="tags">
+                        <span class="tag">Layered</span>
+                        <span class="tag">3D Depth</span>
+                        <span class="tag">Motion-Ready</span>
+                        <span class="tag">2026 Trend</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══ D: BENTO GRID ══ -->
+            <div class="card">
+                <div class="canvas dark-purple">
+                    <svg
+                        width="130"
+                        height="130"
+                        viewBox="0 0 100 100"
+                        xmlns="http://www.w3.org/2000/svg"
+                        role="img"
+                        aria-label="ZTools Bento Grid Icon"
+                    >
+                        <title>ZTools — Concept D: Bento Grid</title>
+                        <defs>
+                            <!-- Gradient for lit cells -->
+                            <linearGradient
+                                id="gd-cell"
+                                x1="0"
+                                y1="0"
+                                x2="1"
+                                y2="1"
+                            >
+                                <stop offset="0%" stop-color="#818cf8" />
+                                <stop offset="100%" stop-color="#4f46e5" />
+                            </linearGradient>
+                            <!-- Subtle glow behind grid -->
+                            <radialGradient
+                                id="gd-glow"
+                                cx="50%"
+                                cy="50%"
+                                r="50%"
+                            >
+                                <stop
+                                    offset="0%"
+                                    stop-color="#6366f1"
+                                    stop-opacity=".18"
+                                />
+                                <stop
+                                    offset="100%"
+                                    stop-color="#6366f1"
+                                    stop-opacity="0"
+                                />
+                            </radialGradient>
+                        </defs>
+                        <rect width="100" height="100" rx="22" fill="#0c0c12" />
+                        <rect
+                            x="1"
+                            y="1"
+                            width="98"
+                            height="98"
+                            rx="21"
+                            fill="none"
+                            stroke="#25253a"
+                            stroke-width="1"
+                        />
+                        <!-- Soft glow -->
+                        <rect
+                            width="100"
+                            height="100"
+                            rx="22"
+                            fill="url(#gd-glow)"
+                        />
+
+                        <!--
+          6 cols × 5 rows pixel-Z grid
+          Cell: 14×14, step: 16 (14 + 2px gap)
+          Col x offsets: 3, 19, 35, 51, 67, 83
+          Row y offsets: 11, 27, 43, 59, 75
+          Z pattern:
+            Row 0: [0,1,2,3,4,5]   top bar
+            Row 1: [3,4,5]         diagonal right
+            Row 2: [1,2,3]         diagonal mid
+            Row 3: [0,1,2]         diagonal left
+            Row 4: [0,1,2,3,4,5]   bottom bar
+        -->
+
+                        <!-- DIM CELLS (show the grid skeleton) -->
+                        <!-- Row 1: cols 0,1,2 -->
+                        <rect
+                            x="3"
+                            y="27"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="#1a1a28"
+                        />
+                        <rect
+                            x="19"
+                            y="27"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="#1a1a28"
+                        />
+                        <rect
+                            x="35"
+                            y="27"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="#1a1a28"
+                        />
+                        <!-- Row 2: cols 0,4,5 -->
+                        <rect
+                            x="3"
+                            y="43"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="#1a1a28"
+                        />
+                        <rect
+                            x="67"
+                            y="43"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="#1a1a28"
+                        />
+                        <rect
+                            x="83"
+                            y="43"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="#1a1a28"
+                        />
+                        <!-- Row 3: cols 3,4,5 -->
+                        <rect
+                            x="51"
+                            y="59"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="#1a1a28"
+                        />
+                        <rect
+                            x="67"
+                            y="59"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="#1a1a28"
+                        />
+                        <rect
+                            x="83"
+                            y="59"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="#1a1a28"
+                        />
+
+                        <!-- LIT CELLS -->
+                        <!-- Row 0: all 6 -->
+                        <rect
+                            x="3"
+                            y="11"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="url(#gd-cell)"
+                        />
+                        <rect
+                            x="19"
+                            y="11"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="url(#gd-cell)"
+                        />
+                        <rect
+                            x="35"
+                            y="11"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="url(#gd-cell)"
+                        />
+                        <rect
+                            x="51"
+                            y="11"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="url(#gd-cell)"
+                        />
+                        <rect
+                            x="67"
+                            y="11"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="url(#gd-cell)"
+                        />
+                        <rect
+                            x="83"
+                            y="11"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="url(#gd-cell)"
+                        />
+                        <!-- Row 1: cols 3,4,5 -->
+                        <rect
+                            x="51"
+                            y="27"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="url(#gd-cell)"
+                        />
+                        <rect
+                            x="67"
+                            y="27"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="url(#gd-cell)"
+                        />
+                        <rect
+                            x="83"
+                            y="27"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="url(#gd-cell)"
+                        />
+                        <!-- Row 2: cols 1,2,3 -->
+                        <rect
+                            x="19"
+                            y="43"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="url(#gd-cell)"
+                        />
+                        <rect
+                            x="35"
+                            y="43"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="url(#gd-cell)"
+                        />
+                        <rect
+                            x="51"
+                            y="43"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="url(#gd-cell)"
+                        />
+                        <!-- Row 3: cols 0,1,2 -->
+                        <rect
+                            x="3"
+                            y="59"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="url(#gd-cell)"
+                        />
+                        <rect
+                            x="19"
+                            y="59"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="url(#gd-cell)"
+                        />
+                        <rect
+                            x="35"
+                            y="59"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="url(#gd-cell)"
+                        />
+                        <!-- Row 4: all 6 -->
+                        <rect
+                            x="3"
+                            y="75"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="url(#gd-cell)"
+                        />
+                        <rect
+                            x="19"
+                            y="75"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="url(#gd-cell)"
+                        />
+                        <rect
+                            x="35"
+                            y="75"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="url(#gd-cell)"
+                        />
+                        <rect
+                            x="51"
+                            y="75"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="url(#gd-cell)"
+                        />
+                        <rect
+                            x="67"
+                            y="75"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="url(#gd-cell)"
+                        />
+                        <rect
+                            x="83"
+                            y="75"
+                            width="14"
+                            height="14"
+                            rx="3"
+                            fill="url(#gd-cell)"
+                        />
+                    </svg>
+                </div>
+                <div class="info">
+                    <span class="badge">Concept D</span>
+                    <h2 class="cname">Bento Grid — Pixel Modular</h2>
+                    <p class="cdesc">
+                        6&thinsp;×&thinsp;5 像素网格构成 Z
+                        字形，已填充格子以靛青渐变高亮， 空格显示暗色底板，形成
+                        Bento Box 模块感。 契合 2026 最强势的「Bento
+                        UI」设计浪潮，同时呼应像素艺术审美回潮。
+                    </p>
+                    <div class="tags">
+                        <span class="tag">Bento Grid</span>
+                        <span class="tag">Pixel Art</span>
+                        <span class="tag">Modular</span>
+                        <span class="tag">2026 Trend</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ══ E: WORDMARK ══ -->
+            <div class="card wide">
+                <div class="canvas wm-canvas">
+                    <!-- Primary wordmark -->
+                    <div class="wm-primary">
+                        <span class="wm-z">Z</span>
+                        <span class="wm-tools">Tools</span>
+                    </div>
+
+                    <!-- Brand lockup row -->
+                    <div class="wm-lockup">
+                        <!-- Icon (Concept A at 38px) -->
+                        <svg
+                            width="38"
+                            height="38"
+                            viewBox="0 0 100 100"
+                            xmlns="http://www.w3.org/2000/svg"
+                            role="img"
+                            aria-label="ZTools Icon"
+                        >
+                            <title>ZTools Icon</title>
+                            <defs>
+                                <linearGradient
+                                    id="ge-ico"
+                                    x1="0"
+                                    y1="0"
+                                    x2="100"
+                                    y2="100"
+                                    gradientUnits="userSpaceOnUse"
+                                >
+                                    <stop offset="0%" stop-color="#c7d2fe" />
+                                    <stop offset="100%" stop-color="#4338ca" />
+                                </linearGradient>
+                            </defs>
+                            <rect
+                                width="100"
+                                height="100"
+                                rx="22"
+                                fill="#0c0c0e"
+                            />
+                            <rect
+                                x="1"
+                                y="1"
+                                width="98"
+                                height="98"
+                                rx="21"
+                                fill="none"
+                                stroke="#252528"
+                                stroke-width="1"
+                            />
+                            <path
+                                d="M22,24L78,24L22,76L78,76"
+                                fill="none"
+                                stroke="url(#ge-ico)"
+                                stroke-width="13"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            />
+                        </svg>
+                        <!-- Text -->
+                        <div class="wm-text">
+                            <span class="wm-name">ZTools</span>
+                            <span class="wm-tagline">Developer Toolkit</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="info">
+                    <span class="badge">Concept E</span>
+                    <h2 class="cname">Wordmark — Typography Lockup</h2>
+                    <p class="cdesc">
+                        主字标：Inter 900 重「Z」（靛青）+ 200
+                        细「Tools」（白），字重对比悬殊制造强烈视觉冲击—— 这是
+                        2026
+                        <strong>可变字体排版（Variable Font）</strong
+                        >趋势的核心手法。 副锁版：图标 + 品牌名 +
+                        副标题行，适用于 README 封面、网站
+                        Header、营销物料等横版场景。
+                    </p>
+                    <div class="tags">
+                        <span class="tag">Wordmark</span>
+                        <span class="tag">Variable Weight</span>
+                        <span class="tag">Typography</span>
+                        <span class="tag">Brand Lockup</span>
+                        <span class="tag">Marketing</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- /grid -->
+
+        <!-- ══════════════════ TREND NOTES ══════════════════ -->
+        <div
+            style="
+                margin-top: 40px;
+                padding: 24px 28px;
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: var(--r);
+            "
+        >
+            <p class="sec-label" style="margin-bottom: 14px">
+                2026 Design Trends Reference
+            </p>
+            <div
+                style="
+                    display: grid;
+                    grid-template-columns: repeat(
+                        auto-fill,
+                        minmax(200px, 1fr)
+                    );
+                    gap: 12px 28px;
+                "
+            >
+                <div>
+                    <div
+                        style="
+                            font-size: 11.5px;
+                            font-weight: 600;
+                            color: var(--accent-lt);
+                            margin-bottom: 4px;
+                        "
+                    >
+                        A &nbsp;极简几何 (Geometric Minimal)
+                    </div>
+                    <div
+                        style="
+                            font-size: 12px;
+                            color: var(--fg-faint);
+                            line-height: 1.6;
+                        "
+                    >
+                        单描边、单一渐变、去除所有装饰，强调比例与负空间。
+                    </div>
+                </div>
+                <div>
+                    <div
+                        style="
+                            font-size: 11.5px;
+                            font-weight: 600;
+                            color: var(--accent-lt);
+                            margin-bottom: 4px;
+                        "
+                    >
+                        B &nbsp;情境化图标 (Contextual Icon)
+                    </div>
+                    <div
+                        style="
+                            font-size: 12px;
+                            color: var(--fg-faint);
+                            line-height: 1.6;
+                        "
+                    >
+                        图标本身即传达产品用途，无需文字辅助即可理解功能类别。
+                    </div>
+                </div>
+                <div>
+                    <div
+                        style="
+                            font-size: 11.5px;
+                            font-weight: 600;
+                            color: var(--accent-lt);
+                            margin-bottom: 4px;
+                        "
+                    >
+                        C &nbsp;图层深度 (Layered Depth)
+                    </div>
+                    <div
+                        style="
+                            font-size: 12px;
+                            color: var(--fg-faint);
+                            line-height: 1.6;
+                        "
+                    >
+                        多图层错位叠加，暗示维度与运动，为静态 Logo 注入动感。
+                    </div>
+                </div>
+                <div>
+                    <div
+                        style="
+                            font-size: 11.5px;
+                            font-weight: 600;
+                            color: var(--accent-lt);
+                            margin-bottom: 4px;
+                        "
+                    >
+                        D &nbsp;Bento 网格 (Bento Grid)
+                    </div>
+                    <div
+                        style="
+                            font-size: 12px;
+                            color: var(--fg-faint);
+                            line-height: 1.6;
+                        "
+                    >
+                        模块化方格构图，体现「多工具集合」产品属性，呼应 Bento
+                        UI 设计语言。
+                    </div>
+                </div>
+                <div>
+                    <div
+                        style="
+                            font-size: 11.5px;
+                            font-weight: 600;
+                            color: var(--accent-lt);
+                            margin-bottom: 4px;
+                        "
+                    >
+                        E &nbsp;可变字重 (Variable Weight)
+                    </div>
+                    <div
+                        style="
+                            font-size: 12px;
+                            color: var(--fg-faint);
+                            line-height: 1.6;
+                        "
+                    >
+                        900 vs 200 字重对比，Variable Font
+                        精髓——以字型重量制造视觉层级。
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════ FOOTER ══════════════════ -->
+        <footer>
+            <span>ZTools Brand Identity &nbsp;·&nbsp; 2026 Design System</span>
+            <span
+                >Accent&nbsp;<a href="#">oklch(0.62&nbsp;0.19&nbsp;265)</a
+                >&nbsp;·&nbsp;Inter&nbsp;·&nbsp;JetBrains&nbsp;Mono</span
+            >
+        </footer>
+    </body>
+</html>

@@ -1,3 +1,6 @@
+# Windows resource syso (platform-specific binary, generated locally by wails3 generate syso)
+*.syso
+
 .task
 bin
 frontend/dist
@@ -10,6 +13,10 @@ build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
 /node_modules/
 /package.json
 /package-lock.json
+
+# Icon generation tool (temporary node_modules, keep scripts)
+build/__icongen/node_modules/
+build/__icongen/package-lock.json
 
 # Windows 保留设备名 — 在 *nix 容器中可能被误生成为普通文件
 # 一旦被 git 索引会导致 "short read while indexing nul" 错误

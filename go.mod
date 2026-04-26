@@ -5,6 +5,7 @@ go 1.25
 require (
 	github.com/shirou/gopsutil/v3 v3.24.5
 	github.com/wailsapp/wails/v3 v3.0.0-alpha.78
+	golang.design/x/hotkey v0.4.1
 )
 
 require (

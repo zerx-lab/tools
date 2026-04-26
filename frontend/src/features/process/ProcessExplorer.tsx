@@ -16,6 +16,7 @@ import {
 	Label,
 	Sparkline,
 	Stat,
+	confirmDialog,
 } from "../../components/ui";
 import { cn } from "../../lib/cn";
 import {
@@ -164,15 +165,22 @@ export const ProcessExplorer = () => {
 	// ── 结束进程 ─────────────────────────────────────────────────────
 	const handleKill = useCallback(async () => {
 		if (!selected) return;
-		const ok = window.confirm(
-			t('processExplorer.confirmKill', { name: selected.name, pid: selected.pid }),
-		);
+		const ok = await confirmDialog({
+			title: t('processExplorer.confirmKillTitle'),
+			message: t('processExplorer.confirmKill', {
+				name: selected.name,
+				pid: selected.pid,
+			}),
+			variant: "danger",
+			confirmText: t('processExplorer.killProcess'),
+			cancelText: t('common.cancel'),
+		});
 		if (!ok) return;
 		setKilling(true);
 		await killProcess(selected.pid);
 		setKilling(false);
 		refresh();
-	}, [selected, refresh]);
+	}, [selected, refresh, t]);
 
 	return (
 		<div className="flex flex-1 flex-col min-h-0 bg-bg-app">

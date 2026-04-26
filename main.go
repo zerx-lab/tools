@@ -4,82 +4,107 @@ import (
 	"embed"
 	_ "embed"
 	"log"
+	"runtime"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
+	"github.com/wailsapp/wails/v3/pkg/events"
+	"github.com/wailsapp/wails/v3/pkg/icons"
 )
 
-// Wails 使用 Go 的 `embed` 包将前端文件嵌入到二进制中。
-// frontend/dist 目录下的所有文件会被嵌入并通过资源服务器对外暴露。
-// 详见: https://pkg.go.dev/embed
-//
 //go:embed all:frontend/dist
 var assets embed.FS
 
-// main 应用入口
-//
-// 关键配置说明:
-//   - Frameless: true 移除原生窗口边框 (无标题栏, 无原生最小化/最大化/关闭按钮)
-//     由前端 src/components/layout/TitleBar.tsx 渲染自定义 titlebar
-//   - 拖拽: 通过 CSS 属性 `--wails-draggable: drag` 标记可拖动区域
-//     具体实现见 frontend/src/styles/globals.css 中的 .wails-drag 工具类
-//   - Mac 使用 HiddenInset 风格保留原生交通灯按钮 (符合 macOS 习惯)
-//     Windows / Linux 使用纯 frameless + 自绘 titlebar
-//   - 初始尺寸 1280x820 与设计稿一致, 最小尺寸防止 UI 错位
+//go:embed build/appicon.png
+var appIcon []byte
+
 func main() {
+	// 全局快捷键服务（先于 app 初始化，以便注册为 Wails Service）
+	hs := newHotkeyService()
+
 	app := application.New(application.Options{
 		Name:        "ztool",
 		Description: "ztool — 桌面工具集 (Wails3 + React + TypeScript)",
+		Icon:        appIcon,
 		Services: []application.Service{
 			application.NewService(&GreetService{}),
 			application.NewService(&SystemService{}),
+			application.NewService(hs),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
 		},
 		Mac: application.MacOptions{
-			ApplicationShouldTerminateAfterLastWindowClosed: true,
+			// 关闭主窗口后不退出，改为驻留系统托盘
+			ApplicationShouldTerminateAfterLastWindowClosed: false,
 		},
 	})
 
-	app.Window.NewWithOptions(application.WebviewWindowOptions{
+	// ─── 主窗口 ──────────────────────────────────────────────────────────────
+	window := app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Name:  "main",
 		Title: "ztool",
 
-		// 初始尺寸 — 与设计稿一致 (1280x820)
-		Width:  1280,
-		Height: 820,
-
-		// 最小尺寸 — 保障侧边栏 + 主区 + 详情面板的最小可用宽度
+		Width:     1280,
+		Height:    820,
 		MinWidth:  960,
 		MinHeight: 600,
 
-		// frameless: 移除原生窗口装饰, 使用前端自绘 titlebar
-		Frameless: true,
-
-		// 初始位置 — 屏幕居中
-		InitialPosition: application.WindowCentered,
-
-		// 背景色 — 与 dark 主题 --bg-app (#0c0c0e) 对齐, 避免初始化时闪白
+		Frameless:        true,
+		InitialPosition:  application.WindowCentered,
 		BackgroundColour: application.NewRGB(12, 12, 14),
 
-		// macOS 特定配置
-		// HiddenInset 模式保留交通灯按钮但隐藏原生 titlebar 内容,
-		// 与前端 titlebar 共存; InvisibleTitleBarHeight 给交通灯让出空间
 		Mac: application.MacWindow{
 			InvisibleTitleBarHeight: 36,
 			Backdrop:                application.MacBackdropTranslucent,
 			TitleBar:                application.MacTitleBarHiddenInset,
 		},
-
-		// Windows 特定配置
-		// DisableFramelessWindowDecorations=false 保留 Aero Shadow 与圆角
-		// (Windows 11 自动应用圆角, Windows 10 仅保留阴影)
 		Windows: application.WindowsWindow{
 			DisableFramelessWindowDecorations: false,
 			DisableIcon:                       true,
 		},
 
 		URL: "/",
+	})
+
+	// 关闭按钮 → 隐藏窗口而非退出（系统托盘驻留）
+	window.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
+		window.Hide()
+		e.Cancel()
+	})
+
+	// 将窗口引用传入快捷键服务，并启动监听
+	hs.setWindow(window)
+	hs.start()
+
+	// ─── 系统托盘 ─────────────────────────────────────────────────────────────
+	tray := app.SystemTray.New()
+
+	// 设置系统托盘图标
+	if runtime.GOOS == "darwin" {
+		tray.SetTemplateIcon(icons.SystrayMacTemplate)
+	} else {
+		tray.SetIcon(appIcon)
+	}
+
+	// 托盘菜单
+	trayMenu := app.NewMenu()
+	trayMenu.Add("Show ZTools").OnClick(func(ctx *application.Context) {
+		window.Show()
+	})
+	trayMenu.AddSeparator()
+	trayMenu.Add("Quit").OnClick(func(ctx *application.Context) {
+		hs.stop()
+		app.Quit()
+	})
+	tray.SetMenu(trayMenu)
+
+	// 点击托盘图标切换窗口显隐
+	tray.OnClick(func() {
+		if window.IsVisible() {
+			window.Hide()
+		} else {
+			window.Show()
+		}
 	})
 
 	if err := app.Run(); err != nil {

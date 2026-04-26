@@ -27,3 +27,14 @@ export type {
 	BarProps,
 	StatProps,
 } from "./data-viz";
+
+export {
+	ConfirmDialog,
+	confirmDialog,
+	useConfirmDialog,
+} from "./ConfirmDialog";
+export type {
+	ConfirmDialogProps,
+	ConfirmDialogOptions,
+	ConfirmVariant,
+} from "./ConfirmDialog";

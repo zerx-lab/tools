@@ -57,6 +57,53 @@ export class ConnectionInfo {
 }
 
 /**
+ * HotkeyConfig 全局快捷键配置
+ */
+export class HotkeyConfig {
+    /**
+     * e.g. ["ctrl","shift"]
+     */
+    "modifiers": string[];
+
+    /**
+     * e.g. "space"
+     */
+    "key": string;
+
+    /**
+     * e.g. "Ctrl+Shift+Space"
+     */
+    "display": string;
+
+    /** Creates a new HotkeyConfig instance. */
+    constructor($$source: Partial<HotkeyConfig> = {}) {
+        if (!("modifiers" in $$source)) {
+            this["modifiers"] = [];
+        }
+        if (!("key" in $$source)) {
+            this["key"] = "";
+        }
+        if (!("display" in $$source)) {
+            this["display"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new HotkeyConfig instance from a string or object.
+     */
+    static createFrom($$source: any = {}): HotkeyConfig {
+        const $$createField0_0 = $$createType0;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("modifiers" in $$parsedSource) {
+            $$parsedSource["modifiers"] = $$createField0_0($$parsedSource["modifiers"]);
+        }
+        return new HotkeyConfig($$parsedSource as Partial<HotkeyConfig>);
+    }
+}
+
+/**
  * ProcessInfo 单个进程快照
  * 
  * 字段说明:
@@ -124,3 +171,6 @@ export class ProcessInfo {
         return new ProcessInfo($$parsedSource as Partial<ProcessInfo>);
     }
 }
+
+// Private type creation functions
+const $$createType0 = $Create.Array($Create.Any);
