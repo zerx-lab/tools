@@ -176,6 +176,7 @@ export const XmlFormatter = () => {
 							onChange={setInput}
 							placeholder="在此粘贴 XML…"
 							aria-label="XML 输入"
+							language="xml"
 						/>
 					</Panel>
 				}
@@ -209,6 +210,7 @@ export const XmlFormatter = () => {
 								value={result.output}
 								whitespace={mode === "format" ? "pre" : "pre-wrap"}
 								emptyText="(等待输入)"
+								language="xml"
 							/>
 						) : (
 							<ErrorPane message={result.error ?? "未知错误"} />

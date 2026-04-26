@@ -128,7 +128,7 @@ const TabItem = forwardRef<HTMLButtonElement, TabItemProps>(
 			}
 		};
 
-		const handleClose = (e: React.MouseEvent<HTMLButtonElement>) => {
+		const handleClose = (e: React.MouseEvent<HTMLElement>) => {
 			e.stopPropagation();
 			onClose(tab.id);
 		};
@@ -196,24 +196,31 @@ const TabItem = forwardRef<HTMLButtonElement, TabItemProps>(
 					/>
 				)}
 
-				{/* 关闭按钮 (仅 closable) */}
+				{/* 关闭按钮 (仅 closable) — 使用 div[role=button] 避免 button 嵌套 button 的 DOM 违规 */}
 				{tab.closable ? (
-					<button
-						type="button"
+					<div
+						role="button"
 						tabIndex={-1}
 						aria-label={`关闭 ${tab.title}`}
 						onClick={handleClose}
+						onKeyDown={(e) => {
+							if (e.key === "Enter" || e.key === " ") {
+								e.preventDefault();
+								e.stopPropagation();
+								onClose(tab.id);
+							}
+						}}
 						className={cn(
 							"inline-flex size-4 shrink-0 items-center justify-center",
 							"rounded-xs text-fg-faint border-0 bg-transparent p-0",
-							"transition-all duration-100",
+							"transition-all duration-100 cursor-pointer",
 							/* 默认隐藏, hover tab 或激活时显示 */
 							active ? "opacity-100" : "opacity-0 group-hover:opacity-100",
 							"hover:bg-bg-active hover:text-fg",
 						)}
 					>
 						<X size={11} strokeWidth={2} />
-					</button>
+					</div>
 				) : (
 					/* 占位, 保持视觉宽度对齐 */
 					<span className="size-4 shrink-0" aria-hidden="true" />

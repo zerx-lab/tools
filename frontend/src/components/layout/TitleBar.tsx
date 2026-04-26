@@ -34,7 +34,7 @@ export interface TitleBarProps {
 }
 
 export const TitleBar = ({
-	title = "ztool",
+	title = "ZTools",
 	subtitle,
 	className,
 }: TitleBarProps) => {
@@ -88,22 +88,10 @@ export const TitleBar = ({
 				className="wails-drag flex h-full flex-1 items-center gap-2 px-3"
 				onDoubleClick={handleDragDoubleClick}
 			>
-				{/* Logo */}
-				<span
-					className={cn(
-						"inline-flex size-4 shrink-0 items-center justify-center",
-						"rounded-[3px] bg-fg text-bg-app",
-						"font-mono text-[9px] font-bold tracking-tighter",
-					)}
-					aria-hidden="true"
-				>
-					z
-				</span>
-
 				{/* 标题 */}
-				<span className="text-xs font-medium tracking-snug text-fg">
-					{title}
-				</span>
+					<span className="text-xs font-medium tracking-snug text-fg">
+						{title}
+					</span>
 
 				{/* 子标题 (面包屑) */}
 				{subtitle && (

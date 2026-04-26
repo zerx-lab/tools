@@ -5,7 +5,7 @@ import {
 	Panel,
 	StatusBadge,
 } from "../../components/layout";
-import { Button, Input } from "../../components/ui";
+import { CodeEditor, Button, Input } from "../../components/ui";
 import { cn } from "../../lib/cn";
 import { copyToClipboard } from "../../lib/toolkit";
 import { parseJwt, formatJwt, verifyJwtHS256, type JwtParts } from "./lib";
@@ -385,17 +385,14 @@ const JwtSegment = ({
 			</div>
 
 			{/* 主体 */}
-			<pre
-				className={cn(
-					"scrollbar-thin m-0 h-full w-full overflow-auto",
-					"bg-bg-code text-fg",
-					"font-mono text-[12.5px] leading-[1.6]",
-					"px-3 py-2",
-					wrap ? "whitespace-pre-wrap break-all" : "whitespace-pre",
-				)}
-			>
-				{value || <span className="text-fg-faint">(空)</span>}
-			</pre>
+			<CodeEditor
+				value={value}
+				readOnly
+				language={lang === "JSON" ? "json" : undefined}
+				placeholder="(空)"
+				wordWrap={wrap}
+				className="h-full w-full"
+			/>
 		</div>
 	);
 };

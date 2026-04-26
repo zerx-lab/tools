@@ -180,6 +180,7 @@ export const SqlPrettify = () => {
 							onChange={setInput}
 							placeholder="在此粘贴 SQL 语句…"
 							aria-label="SQL 输入"
+							language="sql"
 						/>
 					</Panel>
 				}
@@ -213,6 +214,7 @@ export const SqlPrettify = () => {
 								value={result.output}
 								whitespace={mode === "prettify" ? "pre" : "pre-wrap"}
 								emptyText="(等待输入)"
+								language="sql"
 							/>
 						) : (
 							<ErrorPane message={result.error ?? "未知错误"} />

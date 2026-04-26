@@ -151,6 +151,7 @@ export const Markdown = () => {
 						<CodeArea
 							value={input}
 							onChange={setInput}
+							language="markdown"
 							placeholder="在此输入 Markdown…"
 							aria-label="Markdown 输入"
 						/>

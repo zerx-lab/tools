@@ -194,6 +194,7 @@ export const JsonToml = () => {
 						<CodeArea
 							value={input}
 							onChange={setInput}
+							language={direction === "encode" ? "json" : undefined}
 							placeholder={
 								direction === "encode"
 									? "在此粘贴 JSON (顶层必须是对象)…"
@@ -231,6 +232,7 @@ export const JsonToml = () => {
 						{result.ok ? (
 							<CodeView
 								value={result.output}
+								language={direction === "encode" ? undefined : "json"}
 								whitespace="pre-wrap"
 								emptyText="(等待输入)"
 							/>

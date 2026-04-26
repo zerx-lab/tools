@@ -3,6 +3,7 @@ import {
 	Home,
 	FileJson,
 	Cpu,
+	Settings,
 	Network,
 	Code2,
 	Hash,
@@ -994,6 +995,22 @@ register({
 	group: "system",
 	live: true,
 	component: page(() => import("../features/ports/PortViewer"), "PortViewer"),
+});
+
+/* ─── 设置 (隐藏, 仅通过侧边栏底部按钮打开) ─── */
+
+register({
+	id: "settings",
+	name: "设置",
+	desc: "应用设置与偏好",
+	icon: Settings,
+	group: "general",
+	hidden: true,
+	showInHome: false,
+	component: page(
+		() => import("../features/settings/Settings"),
+		"SettingsPage",
+	),
 });
 
 /* ═══════════════════════════════════════════════════════════════

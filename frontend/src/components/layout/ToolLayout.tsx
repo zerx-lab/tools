@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
-import { Chip } from "../ui";
+import { Chip, CodeEditor, type CodeLang } from "../ui";
 
 /**
  * ToolLayout — 通用工具页面布局
@@ -221,6 +221,8 @@ export interface CodeAreaProps {
 	onChange?: (value: string) => void;
 	placeholder?: string;
 	readOnly?: boolean;
+	/** 语法高亮语言 */
+	language?: CodeLang;
 	spellCheck?: boolean;
 	className?: string;
 	"aria-label"?: string;
@@ -230,29 +232,20 @@ export const CodeArea = ({
 	value,
 	onChange,
 	placeholder,
-	readOnly,
-	spellCheck = false,
+	readOnly = false,
+	language,
 	className,
 	"aria-label": ariaLabel,
 }: CodeAreaProps) => {
 	return (
-		<textarea
+		<CodeEditor
 			value={value}
-			onChange={(e) => onChange?.(e.target.value)}
+			onChange={onChange}
 			readOnly={readOnly}
-			spellCheck={spellCheck}
-			aria-label={ariaLabel}
-			className={cn(
-				"scrollbar-thin h-full w-full resize-none",
-				"bg-bg-code text-fg",
-				"font-mono text-[12.5px] leading-[1.6]",
-				"px-3 py-2",
-				"border-0 outline-none",
-				"placeholder:text-fg-faint",
-				readOnly && "cursor-default",
-				className,
-			)}
+			language={language}
 			placeholder={placeholder}
+			aria-label={ariaLabel}
+			className={cn("h-full w-full", className)}
 		/>
 	);
 };
@@ -266,6 +259,8 @@ CodeArea.displayName = "CodeArea";
 export interface CodeViewProps {
 	value: string;
 	emptyText?: string;
+	/** 语法高亮语言 */
+	language?: CodeLang;
 	className?: string;
 	whitespace?: "pre" | "pre-wrap";
 }
@@ -273,22 +268,19 @@ export interface CodeViewProps {
 export const CodeView = ({
 	value,
 	emptyText = "(空)",
+	language,
 	className,
 	whitespace = "pre",
 }: CodeViewProps) => {
 	return (
-		<pre
-			className={cn(
-				"scrollbar-thin h-full w-full overflow-auto",
-				"bg-bg-code text-fg",
-				"font-mono text-[12.5px] leading-[1.6]",
-				"m-0 px-3 py-2",
-				whitespace === "pre" ? "whitespace-pre" : "whitespace-pre-wrap break-words",
-				className,
-			)}
-		>
-			{value || <span className="text-fg-faint">{emptyText}</span>}
-		</pre>
+		<CodeEditor
+			value={value}
+			readOnly
+			language={language}
+			placeholder={emptyText}
+			wordWrap={whitespace === "pre-wrap"}
+			className={cn("h-full w-full", className)}
+		/>
 	);
 };
 

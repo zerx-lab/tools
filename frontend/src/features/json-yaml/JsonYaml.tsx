@@ -193,6 +193,7 @@ export const JsonYaml = () => {
 						<CodeArea
 							value={input}
 							onChange={setInput}
+							language={direction === "encode" ? "json" : "yaml"}
 							placeholder={
 								direction === "encode"
 									? "在此粘贴 JSON…"
@@ -230,6 +231,7 @@ export const JsonYaml = () => {
 						{result.ok ? (
 							<CodeView
 								value={result.output}
+								language={direction === "encode" ? "yaml" : "json"}
 								whitespace="pre-wrap"
 								emptyText="(等待输入)"
 							/>

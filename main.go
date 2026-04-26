@@ -31,6 +31,7 @@ func main() {
 		Description: "ztool — 桌面工具集 (Wails3 + React + TypeScript)",
 		Services: []application.Service{
 			application.NewService(&GreetService{}),
+			application.NewService(&SystemService{}),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),

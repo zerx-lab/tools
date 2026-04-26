@@ -190,15 +190,16 @@ export const HtmlEntities = () => {
 						}
 					>
 						<CodeArea
-							value={input}
-							onChange={setInput}
-							placeholder={
-								direction === "encode"
-									? "在此输入需要转义的 HTML 文本…"
-									: "在此粘贴含 HTML 实体的字符串 (支持 &amp; &#NN; &#xNN;)…"
-							}
-							aria-label="HTML 实体输入"
-						/>
+								value={input}
+								onChange={setInput}
+								language={direction === "decode" ? "html" : undefined}
+								placeholder={
+									direction === "encode"
+										? "在此输入需要转义的 HTML 文本…"
+										: "在此粘贴含 HTML 实体的字符串 (支持 &amp; &#NN; &#xNN;)…"
+								}
+								aria-label="HTML 实体输入"
+							/>
 					</Panel>
 				}
 				right={
@@ -228,10 +229,11 @@ export const HtmlEntities = () => {
 					>
 						{result.ok ? (
 							<CodeView
-								value={result.output}
-								whitespace="pre-wrap"
-								emptyText="(等待输入)"
-							/>
+									value={result.output}
+									language={direction === "encode" ? "html" : undefined}
+									whitespace="pre-wrap"
+									emptyText="(等待输入)"
+								/>
 						) : (
 							<ErrorPane message={result.error ?? "未知错误"} />
 						)}

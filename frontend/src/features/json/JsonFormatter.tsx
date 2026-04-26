@@ -7,7 +7,7 @@ import {
 	AlertCircle,
 	FileJson,
 } from "lucide-react";
-import { Button, Chip } from "../../components/ui";
+import { Button, Chip, CodeEditor } from "../../components/ui";
 import { cn } from "../../lib/cn";
 
 /**
@@ -227,20 +227,14 @@ export const JsonFormatter = () => {
 					}
 					className="border-r border-border"
 				>
-					<textarea
-						value={input}
-						onChange={(e) => setInput(e.target.value)}
-						spellCheck={false}
-						className={cn(
-							"scrollbar-thin h-full w-full resize-none",
-							"bg-bg-code text-fg",
-							"font-mono text-[12.5px] leading-[1.6]",
-							"px-3 py-2",
-							"border-0 outline-none",
-							"placeholder:text-fg-faint",
-						)}
-						placeholder="在此粘贴 JSON 数据…"
-					/>
+					<CodeEditor
+							value={input}
+							onChange={setInput}
+							language="json"
+							placeholder="在此粘贴 JSON 数据…"
+							aria-label="JSON 输入"
+							className="h-full w-full"
+						/>
 				</EditorPanel>
 
 				{/* 输出区 */}
@@ -281,17 +275,13 @@ export const JsonFormatter = () => {
 					}
 				>
 					{result.ok ? (
-						<pre
-							className={cn(
-								"scrollbar-thin h-full w-full overflow-auto",
-								"bg-bg-code text-fg",
-								"font-mono text-[12.5px] leading-[1.6]",
-								"m-0 px-3 py-2",
-								"whitespace-pre",
-							)}
-						>
-							{result.output || <span className="text-fg-faint">(空)</span>}
-						</pre>
+						<CodeEditor
+							value={result.output}
+							readOnly
+							language="json"
+							placeholder="(空)"
+							className="h-full w-full"
+						/>
 					) : (
 						<div
 							className={cn(

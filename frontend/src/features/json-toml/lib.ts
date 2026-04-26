@@ -2,13 +2,13 @@
  * json-toml/lib.ts — JSON ↔ TOML 互转
  *
  * 设计要点:
- * - 使用 @iarna/toml 包做序列化与解析
+ * - 使用 smol-toml 包做序列化与解析 (纯浏览器兼容, 零 Node.js 依赖)
  * - TOML 顶层必须是对象 (规范要求), 传非对象 / 数组 / null 时抛错
  * - tomlToJson 解析失败时由库抛 Error, 不再额外包裹
  * - 保持 tomlToJson(jsonToToml(x)) 在常见对象结构上语义等价
  */
 
-import TOML from "@iarna/toml";
+import { parse, stringify } from "smol-toml";
 
 /* ═══════════════════════════════════════════════════════════════
    工具
@@ -44,8 +44,7 @@ export const jsonToToml = (value: unknown): string => {
 			"jsonToToml 输入必须是普通对象 (TOML 规范要求顶层为表)",
 		);
 	}
-	// @iarna/toml 的 stringify 接受 JsonMap, 这里用类型断言桥接
-	return TOML.stringify(value as unknown as TOML.JsonMap);
+	return stringify(value as Record<string, unknown>);
 };
 
 /* ═══════════════════════════════════════════════════════════════
@@ -66,5 +65,5 @@ export const tomlToJson = (toml: string): unknown => {
 		throw new TypeError("tomlToJson 输入必须是字符串");
 	}
 	if (toml.trim().length === 0) return {};
-	return TOML.parse(toml);
+	return parse(toml);
 };

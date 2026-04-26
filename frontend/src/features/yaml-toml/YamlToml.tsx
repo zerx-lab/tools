@@ -191,6 +191,7 @@ export const YamlToml = () => {
 						<CodeArea
 							value={input}
 							onChange={setInput}
+							language={direction === "encode" ? "yaml" : undefined}
 							placeholder={
 								direction === "encode"
 									? "在此粘贴 YAML (顶层必须是映射)…"
@@ -228,6 +229,7 @@ export const YamlToml = () => {
 						{result.ok ? (
 							<CodeView
 								value={result.output}
+								language={direction === "encode" ? undefined : "yaml"}
 								whitespace="pre-wrap"
 								emptyText="(等待输入)"
 							/>

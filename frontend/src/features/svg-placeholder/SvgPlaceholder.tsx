@@ -5,6 +5,7 @@ import {
 	Panel,
 	StatusBadge,
 	FormRow,
+	CodeView,
 } from "../../components/layout";
 import { Button, Input } from "../../components/ui";
 import { cn } from "../../lib/cn";
@@ -272,16 +273,14 @@ export const SvgPlaceholder = () => {
 										{svg.length} 字符
 									</span>
 								</div>
-								<pre
-									className={cn(
-										"scrollbar-thin max-h-[200px] overflow-auto",
-										"rounded-sm border border-border bg-bg-code",
-										"px-3 py-2 font-mono text-[11.5px] text-fg",
-										"whitespace-pre-wrap break-all select-all",
-									)}
-								>
-									{svg || "(空)"}
-								</pre>
+								<div className="h-[200px] rounded-sm border border-border overflow-hidden">
+									<CodeView
+										value={svg}
+										language="xml"
+										emptyText="(空)"
+										whitespace="pre-wrap"
+									/>
+								</div>
 							</div>
 
 							{/* dataURL */}

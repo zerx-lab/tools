@@ -46,3 +46,6 @@ export type {
 	SectionProps,
 	StatusBadgeProps,
 } from "./ToolLayout";
+
+/* CodeLang 类型 (透传自 ui/CodeEditor) */
+export type { CodeLang } from "../ui";

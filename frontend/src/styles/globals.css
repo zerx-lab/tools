@@ -231,3 +231,52 @@
 	background: var(--accent-soft);
 	color: var(--fg);
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   CodeMirror 6 全局集成样式
+   - 确保编辑器内容允许文本选择
+   - webkit 滚动条风格与 .scrollbar-thin 对齐
+   - 修正编辑器高度撑满父容器
+   ═══════════════════════════════════════════════════════════════ */
+
+/* 允许 CM 编辑器内容选择文本 */
+.cm-editor,
+.cm-content,
+.cm-line,
+.cm-scroller {
+	user-select: text;
+	-webkit-user-select: text;
+}
+
+/* cm-scroller webkit 细滚动条 */
+.cm-scroller::-webkit-scrollbar {
+	width: 10px;
+	height: 10px;
+}
+
+.cm-scroller::-webkit-scrollbar-thumb {
+	background: var(--border-strong);
+	border-radius: 999px;
+	border: 2px solid transparent;
+	background-clip: padding-box;
+}
+
+.cm-scroller::-webkit-scrollbar-thumb:hover {
+	background: var(--fg-faint);
+	background-clip: padding-box;
+	border: 2px solid transparent;
+}
+
+.cm-scroller::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+/* 编辑器根容器撑满父容器 */
+.cm-editor {
+	height: 100%;
+}
+
+/* 取消 CodeMirror 默认边框 */
+.cm-editor.cm-focused {
+	outline: none;
+}

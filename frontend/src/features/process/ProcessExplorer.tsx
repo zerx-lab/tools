@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
 	Cpu,
 	Search as SearchIcon,
@@ -17,39 +17,106 @@ import {
 	Stat,
 } from "../../components/ui";
 import { cn } from "../../lib/cn";
+import {
+	useProcesses,
+	inferKind,
+	formatCreateTime,
+	killProcess,
+	type ProcessInfo,
+	type ProcessKind,
+} from "../../lib/useSystemService";
 
 /**
  * ProcessExplorer — 进程查看器
  *
+ * 数据来源: Wails3 Go 后端 SystemService.GetProcesses()
+ *   通过 useProcesses hook 每 2s 轮询一次.
+ *   首次采样 CPU% 为 0 (gopsutil 需要两次采样才能计算 delta),
+ *   第二次起 CPU% 反映实际近期占用.
+ *
  * 设计要点:
  * - 顶部工具栏: 面包屑 + 实时指示 + 搜索框 + 视图切换 (树/平铺) + 刷新
- * - KPI 区: CPU / 内存 / 网络 / 磁盘 四个指标卡, 同步 mock 抖动
+ * - KPI 区: CPU / 内存 四个指标卡 + 滚动 sparkline (24 个采样点)
  * - 主体: 左侧进程表 (PID/Name/User/CPU/Mem/Status), 右侧详情面板
  * - 进程表支持:
  *   - 行点击 → 选中并切换右侧详情
  *   - tree 视图下子进程缩进 + └─ 前缀
  *   - service / gui 等类别使用 chip 标记
  *   - CPU / 内存 列显示数值 + 横向占用条
- *
- * 数据来源:
- * - 当前为静态 mock + 1.5s 抖动模拟实时变化
- * - 后续接入 Wails Go 服务做真实进程枚举 (gopsutil 等)
  */
+
+/* ═══════════════════════════════════════════════════════════════
+   内部 ProcessRow 类型 (UI 层使用, 从 ProcessInfo 派生)
+   ═══════════════════════════════════════════════════════════════ */
+
+interface ProcessRow {
+	pid: number;
+	name: string;
+	user: string;
+	cpu: number;
+	mem: number;
+	status: "running" | "sleeping" | string;
+	kind: ProcessKind;
+	cmd: string;
+	parent?: number;
+	threads: number;
+	createMs: number;
+}
+
+/** 将 ProcessInfo[] 转换为 ProcessRow[], 推断 kind */
+function toRows(infos: ProcessInfo[], view: "tree" | "flat"): ProcessRow[] {
+	const pidSet = new Set(infos.map((p) => p.pid));
+	return infos.map((p): ProcessRow => {
+		const kind = inferKind(p, pidSet);
+		return {
+			pid: p.pid,
+			name: p.name || `[${p.pid}]`,
+			user: p.user,
+			cpu: p.cpu,
+			mem: p.mem,
+			status: p.status || "running",
+			// flat 视图下子进程视为顶层
+			kind: view === "flat" && kind === "child" ? "proc" : kind,
+			cmd: p.cmd,
+			parent: p.ppid > 1 ? p.ppid : undefined,
+			threads: p.threads,
+			createMs: p.createMs,
+		};
+	});
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   主组件
+   ═══════════════════════════════════════════════════════════════ */
+
 export const ProcessExplorer = () => {
 	const [view, setView] = useState<"tree" | "flat">("tree");
 	const [query, setQuery] = useState("");
-	const [selectedPid, setSelectedPid] = useState<number>(7220);
-	const [tick, setTick] = useState(0);
+	const [selectedPid, setSelectedPid] = useState<number | null>(null);
+	const [killing, setKilling] = useState(false);
 
-	// 1.5s 抖动 — 模拟实时采样
+	const { processes: rawProcesses, loading, error, refresh } = useProcesses(2000);
+
+	// ── 滚动历史 (24 个采样点, 驱动 KPI sparkline) ──────────────────
+	const cpuHistory = useRef<number[]>(new Array(24).fill(0));
+	const memHistory = useRef<number[]>(new Array(24).fill(0));
+
+	// 每次进程数据更新时追加一个采样点
 	useEffect(() => {
-		const timer = window.setInterval(() => setTick((t) => t + 1), 1500);
-		return () => window.clearInterval(timer);
-	}, []);
+		if (!rawProcesses.length) return;
+		const totalCpu = Math.min(
+			100,
+			rawProcesses.reduce((s, p) => s + p.cpu, 0),
+		);
+		const totalMem = rawProcesses.reduce((s, p) => s + p.mem, 0);
+		cpuHistory.current = [...cpuHistory.current.slice(-23), totalCpu];
+		memHistory.current = [...memHistory.current.slice(-23), totalMem / 1024]; // GB
+	}, [rawProcesses]);
 
-	// 计算 (经过抖动 + 过滤) 的进程列表
-	const processes = useMemo(() => buildProcesses(tick, view), [tick, view]);
+	// ── 构建 ProcessRow[] ────────────────────────────────────────────
+	const processes = useMemo(() => toRows(rawProcesses, view), [rawProcesses, view]);
 
+	// ── 过滤 ─────────────────────────────────────────────────────────
 	const filtered = useMemo(() => {
 		const q = query.trim().toLowerCase();
 		if (!q) return processes;
@@ -62,20 +129,48 @@ export const ProcessExplorer = () => {
 		);
 	}, [processes, query]);
 
-	const selected = useMemo(
-		() => processes.find((p) => p.pid === selectedPid) ?? processes[0],
-		[processes, selectedPid],
-	);
+	// ── 选中进程 ─────────────────────────────────────────────────────
+	const selected = useMemo(() => {
+		if (selectedPid !== null) {
+			const found = processes.find((p) => p.pid === selectedPid);
+			if (found) return found;
+		}
+		// 默认选第一个
+		return filtered[0] ?? null;
+	}, [processes, filtered, selectedPid]);
 
-	// KPI 数据 — 简单聚合
+	// ── KPI 聚合 ──────────────────────────────────────────────────────
 	const totals = useMemo(() => {
 		const cpu = processes.reduce((s, p) => s + p.cpu, 0);
 		const mem = processes.reduce((s, p) => s + p.mem, 0);
 		return {
-			cpu: Math.min(99, Math.round(cpu)),
+			cpu: Math.min(9999, Math.round(cpu * 10) / 10),
 			memGb: (mem / 1024).toFixed(1),
 		};
 	}, [processes]);
+
+	// ── 动态 Bar 上限 (适配实际数据量级) ─────────────────────────────
+	const maxCpu = useMemo(
+		() => Math.max(25, Math.ceil(Math.max(...processes.map((p) => p.cpu), 1) / 10) * 10),
+		[processes],
+	);
+	const maxMem = useMemo(
+		() => Math.max(512, Math.ceil(Math.max(...processes.map((p) => p.mem), 1) / 512) * 512),
+		[processes],
+	);
+
+	// ── 结束进程 ─────────────────────────────────────────────────────
+	const handleKill = useCallback(async () => {
+		if (!selected) return;
+		const ok = window.confirm(
+			`确认要结束进程 "${selected.name}" (PID ${selected.pid}) 吗？\n此操作不可撤销。`,
+		);
+		if (!ok) return;
+		setKilling(true);
+		await killProcess(selected.pid);
+		setKilling(false);
+		refresh();
+	}, [selected, refresh]);
 
 	return (
 		<div className="flex flex-1 flex-col min-h-0 bg-bg-app">
@@ -88,8 +183,14 @@ export const ProcessExplorer = () => {
 			>
 				<Breadcrumb items={["系统", "进程查看器"]} />
 				<span className="inline-flex items-center gap-1.5">
-					<span className="inline-block size-1.5 animate-pulse rounded-full bg-ok" />
-					<span className="text-[11px] text-fg-muted">实时 · 1.5s</span>
+					{loading ? (
+						<span className="inline-block size-1.5 rounded-full bg-warn" />
+					) : (
+						<span className="inline-block size-1.5 animate-pulse rounded-full bg-ok" />
+					)}
+					<span className="text-[11px] text-fg-muted">
+						{loading ? "加载中…" : "实时 · 2s"}
+					</span>
 				</span>
 				<div className="flex-1" />
 
@@ -123,10 +224,30 @@ export const ProcessExplorer = () => {
 				<Button variant="default" size="icon-sm" title="过滤" aria-label="过滤">
 					<FilterIcon size={11} strokeWidth={1.5} />
 				</Button>
-				<Button variant="default" size="icon-sm" title="刷新" aria-label="刷新">
-					<RefreshCw size={11} strokeWidth={1.5} />
+				<Button
+					variant="default"
+					size="icon-sm"
+					title="刷新"
+					aria-label="刷新"
+					onClick={refresh}
+				>
+					<RefreshCw size={11} strokeWidth={1.5} className={loading ? "animate-spin" : ""} />
 				</Button>
 			</div>
+
+			{/* ─── 错误条 ─── */}
+			{error && (
+				<div
+					className={cn(
+						"flex items-center gap-2 px-3 py-1.5",
+						"bg-danger/10 border-b border-danger/30",
+						"text-[11px] text-danger",
+					)}
+				>
+					<span className="font-medium">获取进程失败:</span>
+					<span className="truncate">{error}</span>
+				</div>
+			)}
 
 			{/* ─── KPI 区 ─── */}
 			<div className={cn("grid grid-cols-2 lg:grid-cols-4 gap-2", "px-3 pt-3")}>
@@ -134,7 +255,7 @@ export const ProcessExplorer = () => {
 					label="CPU"
 					value={String(totals.cpu)}
 					unit="%"
-					series={MINI_SERIES.cpu}
+					series={cpuHistory.current}
 					seriesClassName="text-accent"
 					statusClassName="bg-ok"
 				/>
@@ -142,23 +263,23 @@ export const ProcessExplorer = () => {
 					label="内存"
 					value={totals.memGb}
 					unit="GB"
-					series={MINI_SERIES.mem}
+					series={memHistory.current}
 					seriesClassName="text-fg-muted"
 					statusClassName="bg-warn"
 				/>
 				<Stat
-					label="网络"
-					value="1.2"
-					unit="MB/s"
-					series={MINI_SERIES.net}
-					seriesClassName="text-accent"
+					label="进程数"
+					value={String(processes.length)}
+					unit="个"
+					series={[]}
+					seriesClassName="text-fg-subtle"
 				/>
 				<Stat
-					label="磁盘"
-					value="3.1"
-					unit="MB/s"
-					series={MINI_SERIES.disk}
-					seriesClassName="text-fg-muted"
+					label="线程数"
+					value={String(processes.reduce((s, p) => s + (p.threads || 0), 0))}
+					unit="条"
+					series={[]}
+					seriesClassName="text-fg-subtle"
 				/>
 			</div>
 
@@ -189,18 +310,36 @@ export const ProcessExplorer = () => {
 								</tr>
 							</thead>
 							<tbody>
-								{filtered.length === 0 && (
+								{/* 加载骨架 */}
+								{loading && processes.length === 0 && (
+									<>
+										{Array.from({ length: 8 }).map((_, i) => (
+											<tr key={i} className="border-b border-border-soft">
+												{Array.from({ length: 6 }).map((_, j) => (
+													<td key={j} className="px-2.5 py-1.5">
+														<div className="h-3 rounded bg-bg-hover animate-pulse" />
+													</td>
+												))}
+											</tr>
+										))}
+									</>
+								)}
+
+								{/* 空状态 */}
+								{!loading && filtered.length === 0 && (
 									<tr>
 										<td
 											colSpan={6}
 											className="py-8 text-center text-[12px] text-fg-subtle"
 										>
-											未找到匹配的进程
+											{query ? "未找到匹配的进程" : "暂无进程数据"}
 										</td>
 									</tr>
 								)}
+
+								{/* 进程行 */}
 								{filtered.map((p) => {
-									const active = p.pid === selectedPid;
+									const active = p.pid === selected?.pid;
 									return (
 										<tr
 											key={p.pid}
@@ -234,37 +373,41 @@ export const ProcessExplorer = () => {
 															service
 														</Chip>
 													)}
-													{p.kind === "gui" && (
+													{p.kind === "system" && (
 														<Chip variant="default" size="sm">
-															gui
+															system
 														</Chip>
 													)}
 												</div>
 											</Td>
 											<Td className="font-mono text-[11px] text-fg-muted">
-												{p.user}
+												{p.user || "—"}
 											</Td>
 											<Td>
 												<div className="flex items-center gap-2">
-													<span className="font-mono text-fg min-w-[36px] text-right">
+													<span className="font-mono text-fg min-w-[40px] text-right">
 														{p.cpu.toFixed(1)}
 													</span>
 													<Bar
 														value={p.cpu}
-														max={25}
+														max={maxCpu}
 														width={60}
-														color={p.cpu > 15 ? "var(--accent)" : "var(--fg)"}
+														color={
+															p.cpu > maxCpu * 0.6
+																? "var(--accent)"
+																: "var(--fg)"
+														}
 													/>
 												</div>
 											</Td>
 											<Td>
 												<div className="flex items-center gap-2">
 													<span className="font-mono text-fg min-w-[52px] text-right">
-														{p.mem} MB
+														{p.mem.toFixed(0)} MB
 													</span>
 													<Bar
 														value={p.mem}
-														max={1500}
+														max={maxMem}
 														width={60}
 														color="var(--fg-muted)"
 													/>
@@ -275,6 +418,11 @@ export const ProcessExplorer = () => {
 													<span className="inline-flex items-center gap-1 text-[11px] text-ok">
 														<span className="inline-block size-1.5 rounded-full bg-ok" />
 														运行
+													</span>
+												) : p.status === "zombie" ? (
+													<span className="inline-flex items-center gap-1 text-[11px] text-danger">
+														<span className="inline-block size-1.5 rounded-full bg-danger" />
+														僵尸
 													</span>
 												) : (
 													<span className="inline-flex items-center gap-1 text-[11px] text-fg-subtle">
@@ -329,19 +477,24 @@ export const ProcessExplorer = () => {
 								{selected.name}
 							</div>
 							<div className="mt-0.5 text-fg-muted">
-								PID {selected.pid} · {selected.user}
+								PID {selected.pid}
+								{selected.user ? ` · ${selected.user}` : ""}
 							</div>
 
 							<div className="mt-3 flex flex-col">
 								<KV
 									k="命令"
 									v={
-										<span className="font-mono text-[11px] break-all">
-											{selected.cmd}
-										</span>
+										selected.cmd ? (
+											<span className="font-mono text-[11px] break-all">
+												{selected.cmd}
+											</span>
+										) : (
+											<span className="text-fg-faint">—</span>
+										)
 									}
 								/>
-								<KV k="用户" v={selected.user} />
+								<KV k="用户" v={selected.user || <span className="text-fg-faint">—</span>} />
 								<KV
 									k="状态"
 									v={
@@ -350,7 +503,11 @@ export const ProcessExplorer = () => {
 											size="sm"
 											dot
 										>
-											{selected.status === "running" ? "running" : "sleeping"}
+											{selected.status === "running"
+												? "running"
+												: selected.status === "zombie"
+													? "zombie"
+													: "sleeping"}
 										</Chip>
 									}
 								/>
@@ -358,29 +515,50 @@ export const ProcessExplorer = () => {
 									k="父进程"
 									v={
 										selected.parent ? (
-											<span className="font-mono">{selected.parent}</span>
+											<button
+												type="button"
+												className="font-mono text-accent hover:underline cursor-pointer"
+												onClick={() =>
+													setSelectedPid(selected.parent!)
+												}
+											>
+												{selected.parent}
+											</button>
 										) : (
 											<span className="text-fg-faint">—</span>
 										)
 									}
 								/>
-								<KV k="启动时间" v="14:32 (2 小时前)" />
-								<KV k="线程" v="24" />
-								<KV k="句柄" v="1,204" />
+								<KV k="启动时间" v={formatCreateTime(selected.createMs)} />
+								<KV
+									k="线程"
+									v={
+										selected.threads > 0 ? (
+											<span className="font-mono">{selected.threads}</span>
+										) : (
+											<span className="text-fg-faint">—</span>
+										)
+									}
+								/>
 							</div>
 
+							{/* CPU/Mem 趋势 (系统总量历史, 非单进程) */}
 							<div className="mt-4">
-								<Label className="mb-1.5">CPU</Label>
+								<Label className="mb-1.5">系统 CPU 趋势</Label>
 								<div className="text-accent">
-									<Sparkline data={MINI_SERIES.cpu} width={280} height={36} />
+									<Sparkline
+										data={cpuHistory.current}
+										width={280}
+										height={36}
+									/>
 								</div>
 							</div>
 
 							<div className="mt-4">
-								<Label className="mb-1.5">内存</Label>
+								<Label className="mb-1.5">系统内存趋势 (GB)</Label>
 								<div className="text-fg-muted">
 									<Sparkline
-										data={MINI_SERIES.mem.map((v) => v * 12)}
+										data={memHistory.current}
 										width={280}
 										height={36}
 									/>
@@ -394,6 +572,8 @@ export const ProcessExplorer = () => {
 									size="sm"
 									leftIcon={<Pause size={11} strokeWidth={1.5} />}
 									className="flex-1"
+									disabled
+									title="暂不支持"
 								>
 									挂起
 								</Button>
@@ -402,14 +582,16 @@ export const ProcessExplorer = () => {
 									size="sm"
 									leftIcon={<StopIcon size={11} strokeWidth={1.5} />}
 									className="flex-1"
+									onClick={handleKill}
+									disabled={killing}
 								>
-									结束进程树
+									{killing ? "终止中…" : "结束进程"}
 								</Button>
 							</div>
 						</div>
 					) : (
 						<div className="flex flex-1 items-center justify-center text-[12px] text-fg-subtle">
-							选择左侧进程查看详情
+							{loading ? "加载中…" : "选择左侧进程查看详情"}
 						</div>
 					)}
 				</aside>
@@ -449,7 +631,7 @@ const Breadcrumb = ({ items }: BreadcrumbProps) => {
 };
 
 /* ═══════════════════════════════════════════════════════════════
-   分段控制器 (与 JsonFormatter 内的实现一致, 此处复制保持组件独立)
+   分段控制器
    ═══════════════════════════════════════════════════════════════ */
 
 interface SegmentedProps {
@@ -491,7 +673,7 @@ const Segmented = ({ options, value, onChange }: SegmentedProps) => {
 };
 
 /* ═══════════════════════════════════════════════════════════════
-   表格 cell helper — 统一 padding / 边框
+   表格 cell helper
    ═══════════════════════════════════════════════════════════════ */
 
 const Th = ({
@@ -544,234 +726,3 @@ const KV = ({ k, v }: KVProps) => (
 		<span className="text-[12px] text-fg break-words">{v}</span>
 	</div>
 );
-
-/* ═══════════════════════════════════════════════════════════════
-   Mock 数据
-   ═══════════════════════════════════════════════════════════════ */
-
-interface ProcessRow {
-	pid: number;
-	name: string;
-	user: string;
-	cpu: number;
-	mem: number;
-	status: "running" | "sleeping";
-	kind: "system" | "gui" | "child" | "service" | "proc";
-	cmd: string;
-	parent?: number;
-}
-
-/**
- * 基础 mock 进程列表
- *
- * 数值通过 tick 抖动模拟实时变化, 但保持相对稳定的排序与父子关系
- */
-const BASE_PROCESSES: ProcessRow[] = [
-	{
-		pid: 412,
-		name: "System",
-		user: "SYSTEM",
-		cpu: 0.8,
-		mem: 240,
-		status: "running",
-		kind: "system",
-		cmd: "ntoskrnl.exe",
-	},
-	{
-		pid: 1280,
-		name: "explorer.exe",
-		user: "li",
-		cpu: 1.2,
-		mem: 186,
-		status: "running",
-		kind: "gui",
-		cmd: "C:\\Windows\\explorer.exe",
-	},
-	{
-		pid: 2408,
-		name: "Code.exe",
-		user: "li",
-		cpu: 12.4,
-		mem: 612,
-		status: "running",
-		kind: "gui",
-		cmd: "C:\\Program Files\\Microsoft VS Code\\Code.exe",
-	},
-	{
-		pid: 2410,
-		name: "code-renderer",
-		user: "li",
-		cpu: 8.1,
-		mem: 188,
-		status: "running",
-		kind: "child",
-		cmd: "--type=renderer",
-		parent: 2408,
-	},
-	{
-		pid: 3012,
-		name: "chrome.exe",
-		user: "li",
-		cpu: 4.7,
-		mem: 1240,
-		status: "running",
-		kind: "gui",
-		cmd: "--profile-directory=Default",
-	},
-	{
-		pid: 3014,
-		name: "chrome.exe",
-		user: "li",
-		cpu: 2.1,
-		mem: 412,
-		status: "running",
-		kind: "child",
-		cmd: "--type=renderer",
-		parent: 3012,
-	},
-	{
-		pid: 3016,
-		name: "chrome.exe",
-		user: "li",
-		cpu: 0.9,
-		mem: 210,
-		status: "running",
-		kind: "child",
-		cmd: "--type=gpu-process",
-		parent: 3012,
-	},
-	{
-		pid: 4522,
-		name: "docker-desktop",
-		user: "li",
-		cpu: 3.2,
-		mem: 520,
-		status: "running",
-		kind: "service",
-		cmd: "DockerDesktop.exe",
-	},
-	{
-		pid: 5110,
-		name: "node.exe",
-		user: "li",
-		cpu: 18.9,
-		mem: 520,
-		status: "running",
-		kind: "proc",
-		cmd: "node server.js --port 3000",
-	},
-	{
-		pid: 5112,
-		name: "npm.exe",
-		user: "li",
-		cpu: 0.2,
-		mem: 88,
-		status: "sleeping",
-		kind: "child",
-		cmd: "npm run dev",
-		parent: 5110,
-	},
-	{
-		pid: 5640,
-		name: "postgres.exe",
-		user: "postgres",
-		cpu: 1.4,
-		mem: 340,
-		status: "running",
-		kind: "service",
-		cmd: "postgres -D C:\\data\\pg",
-	},
-	{
-		pid: 6001,
-		name: "redis-server.exe",
-		user: "li",
-		cpu: 0.4,
-		mem: 42,
-		status: "running",
-		kind: "service",
-		cmd: "--port 6379",
-	},
-	{
-		pid: 7220,
-		name: "python.exe",
-		user: "li",
-		cpu: 22.1,
-		mem: 940,
-		status: "running",
-		kind: "proc",
-		cmd: "python train.py --epochs 30",
-	},
-	{
-		pid: 7224,
-		name: "python.exe",
-		user: "li",
-		cpu: 0.5,
-		mem: 120,
-		status: "running",
-		kind: "child",
-		cmd: "dataloader worker",
-		parent: 7220,
-	},
-	{
-		pid: 9010,
-		name: "OneDrive.exe",
-		user: "li",
-		cpu: 0.3,
-		mem: 160,
-		status: "running",
-		kind: "service",
-		cmd: "OneDrive.exe /background",
-	},
-	{
-		pid: 9340,
-		name: "Slack.exe",
-		user: "li",
-		cpu: 1.8,
-		mem: 480,
-		status: "running",
-		kind: "gui",
-		cmd: "Slack.exe",
-	},
-];
-
-/**
- * 抖动后的进程列表
- *
- * @param tick  当前抖动 tick (用于生成确定性随机)
- * @param view  视图模式 (flat 模式下子进程视为顶层进程)
- */
-const buildProcesses = (tick: number, view: "tree" | "flat"): ProcessRow[] => {
-	const seed = (tick * 9301 + 49297) % 233280;
-	let s = seed;
-	const rand = () => {
-		s = (s * 9301 + 49297) % 233280;
-		return s / 233280;
-	};
-	return BASE_PROCESSES.map((p) => ({
-		...p,
-		cpu: Math.max(0, p.cpu + (rand() - 0.5) * 2.4),
-		mem: Math.max(8, Math.round(p.mem + (rand() - 0.5) * 24)),
-		kind: view === "flat" && p.kind === "child" ? "proc" : p.kind,
-	}));
-};
-
-/**
- * 性能区 sparkline 静态数据
- */
-const MINI_SERIES = {
-	cpu: [
-		12, 18, 22, 19, 28, 34, 41, 38, 32, 28, 24, 30, 38, 44, 52, 48, 41, 36, 33,
-		30, 36, 42, 38, 34,
-	],
-	mem: [
-		48, 49, 49, 50, 51, 51, 52, 52, 53, 53, 54, 54, 55, 55, 56, 56, 57, 57, 58,
-		58, 59, 59, 60, 60,
-	],
-	net: [
-		4, 8, 12, 18, 16, 14, 22, 28, 34, 31, 28, 24, 20, 18, 26, 32, 38, 42, 38,
-		34, 30, 28, 26, 24,
-	],
-	disk: [
-		2, 3, 2, 1, 4, 6, 5, 4, 3, 2, 3, 4, 5, 4, 3, 2, 2, 3, 4, 3, 2, 1, 2, 3,
-	],
-};

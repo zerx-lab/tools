@@ -118,6 +118,7 @@ export const JsonMinify = () => {
 							onChange={setInput}
 							placeholder="在此粘贴 JSON 数据…"
 							aria-label="JSON 输入"
+							language="json"
 						/>
 					</Panel>
 				}
@@ -151,6 +152,7 @@ export const JsonMinify = () => {
 								value={result.output ?? ""}
 								whitespace="pre-wrap"
 								emptyText="(等待输入)"
+								language="json"
 							/>
 						) : (
 							<div className="flex h-full flex-col gap-2 overflow-auto bg-bg-code px-4 py-4 font-mono text-[12px] leading-[1.6] text-err">

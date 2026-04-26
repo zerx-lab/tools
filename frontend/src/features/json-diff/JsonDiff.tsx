@@ -195,6 +195,7 @@ export const JsonDiff = () => {
 							onChange={setLeft}
 							placeholder="左侧 JSON…"
 							aria-label="左侧 JSON"
+							language="json"
 						/>
 					</Panel>
 					<Panel
@@ -211,6 +212,7 @@ export const JsonDiff = () => {
 							onChange={setRight}
 							placeholder="右侧 JSON…"
 							aria-label="右侧 JSON"
+							language="json"
 						/>
 					</Panel>
 				</div>

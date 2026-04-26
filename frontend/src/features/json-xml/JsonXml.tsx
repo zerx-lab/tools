@@ -182,15 +182,16 @@ export const JsonXml = () => {
 						}
 					>
 						<CodeArea
-							value={input}
-							onChange={setInput}
-							placeholder={
-								direction === "encode"
-									? "在此粘贴 JSON…"
-									: "在此粘贴 XML…"
-							}
-							aria-label="输入"
-						/>
+								value={input}
+								onChange={setInput}
+								language={direction === "encode" ? "json" : "xml"}
+								placeholder={
+									direction === "encode"
+										? "在此粘贴 JSON…"
+										: "在此粘贴 XML…"
+								}
+								aria-label="输入"
+							/>
 					</Panel>
 				}
 				right={
@@ -221,6 +222,7 @@ export const JsonXml = () => {
 						{result.ok ? (
 							<CodeView
 								value={result.output}
+								language={direction === "encode" ? "xml" : "json"}
 								whitespace="pre-wrap"
 								emptyText="(等待输入)"
 							/>

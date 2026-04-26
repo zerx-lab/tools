@@ -60,7 +60,7 @@ export const AppShell = () => {
 			)}
 		>
 			{/* ─── 1. 自定义 TitleBar ─── */}
-			<TitleBar title="ztool" subtitle={activeItem?.name} />
+			<TitleBar title="ZTools" subtitle={activeItem?.name} />
 
 			{/*
 			 * ─── 2. Body: Sidebar 全高 + 主区 (TabBar + Content + StatusBar) ───

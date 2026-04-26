@@ -281,10 +281,11 @@ export const MetaTags = () => {
 					}
 				>
 					<CodeView
-						value={html}
-						whitespace="pre-wrap"
-						emptyText="(填写左侧表单后实时生成)"
-					/>
+							value={html}
+							language="html"
+							whitespace="pre-wrap"
+							emptyText="(填写左侧表单后实时生成)"
+						/>
 				</Panel>
 			</div>
 		</ToolLayout>

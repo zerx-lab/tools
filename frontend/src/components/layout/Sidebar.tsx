@@ -10,6 +10,7 @@ import {
 	COLLAPSED_WIDTH,
 	useSidebarStore,
 } from "../../stores/sidebarStore";
+import { useTabsStore } from "../../stores/tabsStore";
 
 /**
  * Sidebar — 侧边栏导航 (支持实时拖拽改宽 + 拖到窄实时折叠 + 折叠态拖回展开)
@@ -370,16 +371,36 @@ const SidebarFooter = ({
 	collapsed,
 	onToggleCollapsed,
 }: SidebarFooterProps) => {
+	const openTab = useTabsStore((s) => s.openTab);
+
+	const handleOpenSettings = () => {
+		openTab("settings");
+	};
+
 	if (collapsed) {
-		/* 折叠态: 仅展开按钮 */
+		/* 折叠态: 设置图标 + 展开按钮 */
 		return (
 			<div
 				className={cn(
-					"flex items-center justify-center",
+					"flex flex-col items-center gap-1",
 					"px-2 py-2",
 					"border-t border-border",
 				)}
 			>
+				<button
+					type="button"
+					onClick={handleOpenSettings}
+					className={cn(
+						"inline-flex h-6 w-6 items-center justify-center",
+						"rounded-xs text-fg-faint",
+						"hover:bg-bg-hover hover:text-fg",
+						"transition-colors duration-100",
+					)}
+					aria-label="打开设置"
+					title="设置 (Ctrl+,)"
+				>
+					<Settings size={12} strokeWidth={1.5} />
+				</button>
 				<button
 					type="button"
 					onClick={onToggleCollapsed}
@@ -418,6 +439,7 @@ const SidebarFooter = ({
 		>
 			<button
 				type="button"
+				onClick={handleOpenSettings}
 				className={cn(
 					"inline-flex items-center gap-1.5 shrink-0",
 					"whitespace-nowrap",

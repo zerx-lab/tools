@@ -17,6 +17,9 @@ export type { InputProps, InputSize } from "./Input";
 export { Kbd } from "./Kbd";
 export type { KbdProps } from "./Kbd";
 
+export { CodeEditor } from "./CodeEditor";
+export type { CodeEditorProps, CodeLang } from "./CodeEditor";
+
 export { Label, Sparkline, Bar, Stat } from "./data-viz";
 export type {
 	LabelProps,
