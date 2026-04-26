@@ -1,80 +1,45 @@
-import { FileJson, Cpu, Network, Home } from "lucide-react";
-import type { MenuGroupDef, MenuItem } from "../types";
-
 /**
- * 菜单分组定义
+ * menu.ts — 兼容性转发层
  *
- * 设计原则:
- * - 分组数量保持精简, 当前仅 general / data / system 三组
- * - general 组用于放置 Home 等无需归类的入口
+ * 历史背景:
+ * - 早期版本中, 侧边栏 / Home / Tab 等组件直接从本文件 import:
+ *     - MENU_GROUPS / MENU_ITEMS  (静态数据)
+ *     - findMenuItem(id)          (按 id 查菜单)
+ *     - getMenuByGroup()          (按分组聚合)
+ *
+ * - 现在工具元数据已迁移到 src/data/toolRegistry.ts,
+ *   由注册表统一管理 (含懒加载组件 + 隐藏标记 + 关键字).
+ *
+ * 设计取舍:
+ * - 不强求一次性把所有 import 改到 toolRegistry, 通过本文件做透明转发,
+ *   老组件继续 import "../data/menu" 即可正常工作
+ * - 同时再导出 toolRegistry 中的新接口 (getAllTools / getHomeTools 等),
+ *   方便已经迁移的组件就近 import
+ *
+ * 新代码请优先 import 自 "../data/toolRegistry":
+ *   - getVisibleTools() : 侧边栏使用
+ *   - getHomeTools()    : Home 网格使用
+ *   - findToolComponent : AppShell 路由使用
+ *   - searchTools()     : 命令面板使用
  */
-export const MENU_GROUPS: MenuGroupDef[] = [
-	{ id: "general", label: "概览" },
-	{ id: "data", label: "数据 & 格式" },
-	{ id: "system", label: "系统 & 进程" },
-];
 
-/**
- * 侧边栏菜单 mock 数据
- *
- * 当前仅 mock 3 个工具 (按需求要求保持精简):
- * - JSON Formatter: 数据格式化
- * - Process Explorer: 进程查看
- * - Port Viewer: 端口查看
- *
- * Home 是一个特殊入口, 不计入 "工具" 数量, 用于落地页 / 启动器
- */
-export const MENU_ITEMS: MenuItem[] = [
-	{
-		id: "home",
-		name: "首页",
-		desc: "工具启动器与最近使用",
-		icon: Home,
-		group: "general",
-	},
-	{
-		id: "json",
-		name: "JSON 格式化",
-		desc: "格式化 · 校验 · 压缩 · 树状视图",
-		icon: FileJson,
-		group: "data",
-	},
-	{
-		id: "process",
-		name: "进程查看器",
-		desc: "CPU · 内存 · 进程树",
-		icon: Cpu,
-		group: "system",
-		live: true,
-	},
-	{
-		id: "ports",
-		name: "端口查看器",
-		desc: "监听端口 · 已建立连接 · PID",
-		icon: Network,
-		group: "system",
-		live: true,
-	},
-];
+export {
+	MENU_GROUPS,
+	MENU_ITEMS,
+	findMenuItem,
+	getMenuByGroup,
+	/* 新接口同样再导出, 方便迁移期间共存 */
+	getAllTools,
+	getVisibleTools,
+	getHomeTools,
+	findTool,
+	findToolComponent,
+	searchTools,
+} from "./toolRegistry";
 
-/**
- * 通过 id 查找菜单项
- */
-export const findMenuItem = (id: string): MenuItem | undefined => {
-	return MENU_ITEMS.find((item) => item.id === id);
-};
-
-/**
- * 按分组聚合的菜单
- *
- * @returns Map<分组 id, MenuItem[]>
- */
-export const getMenuByGroup = (): Array<{
-	group: MenuGroupDef;
-	items: MenuItem[];
-}> => {
-	return MENU_GROUPS.map((group) => ({
-		group,
-		items: MENU_ITEMS.filter((item) => item.group === group.id),
-	})).filter((g) => g.items.length > 0);
-};
+export type {
+	MenuItem,
+	MenuGroup,
+	MenuGroupDef,
+	ToolDef,
+} from "../types";

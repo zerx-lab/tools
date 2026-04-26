@@ -4,3 +4,13 @@ frontend/dist
 frontend/node_modules
 build/linux/appimage/build
 build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
+
+# 兜底: 防止 npm 在错误目录被执行而污染根 (历史上发生过子代理把 @scure/bip39 装到根目录)
+# 仅 frontend/ 是合法的 Node 项目, 根目录不应出现这些文件
+/node_modules/
+/package.json
+/package-lock.json
+
+# Windows 保留设备名 — 在 *nix 容器中可能被误生成为普通文件
+# 一旦被 git 索引会导致 "short read while indexing nul" 错误
+nul

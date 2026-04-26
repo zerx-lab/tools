@@ -14,12 +14,22 @@
     "noEmit": true,
     "jsx": "react-jsx",
 
+    /* Path mapping — 与 vitest.config.ts 的 alias 保持一致 */
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+    },
+
+    /* 类型注入 — 让 vitest globals (describe/it/expect) 全局可用,
+       同时 jest-dom 扩展断言 (toBeInTheDocument 等) 可被 TS 识别 */
+    "types": ["vitest/globals", "@testing-library/jest-dom"],
+
     /* Linting */
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": false,
     "noImplicitAny": false,
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
   },
   "include": ["src", "bindings"],
 }

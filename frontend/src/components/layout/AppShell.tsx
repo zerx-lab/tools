@@ -1,10 +1,13 @@
-import { Suspense, lazy, useMemo } from "react";
+import { Suspense, useMemo } from "react";
 import { TitleBar } from "./TitleBar";
 import { Sidebar } from "./Sidebar";
 import { TabBar } from "./TabBar";
 import { StatusBar } from "./StatusBar";
 import { useTabsStore } from "../../stores/tabsStore";
-import { findMenuItem } from "../../data/menu";
+import {
+	findMenuItem,
+	findToolComponent,
+} from "../../data/toolRegistry";
 import type { ToolId } from "../../types";
 import { cn } from "../../lib/cn";
 
@@ -16,65 +19,28 @@ import { cn } from "../../lib/cn";
  *   1. TitleBar      (h: 36px, 自定义 titlebar, 可拖拽窗口)
  *   2. Body          (flex-1, 横向布局: Sidebar + 主区)
  *      - Sidebar     (212px, 工具菜单, 始终可见)
- *      - Main column (flex-1, 纵向: TabBar + Content)
+ *      - Main column (flex-1, 纵向: TabBar + Content + StatusBar)
  *          - TabBar  (h: 34px, 顶部多 tab)
  *          - Content (flex-1, 渲染当前激活 tab 对应的页面)
- *   3. StatusBar     (h: 22px, 底部状态栏)
+ *          - StatusBar (h: 22px, 底部状态栏)
  *
- * - 通过 zustand 管理 tab 状态:
- *   - 侧边栏点击 → openTab(toolId)
- *   - tab 关闭   → closeTab(toolId)
- *   - tab 切换   → setActive(toolId)
+ * 路由变更说明 (重要):
+ * - 历史版本中, 工具 id → 页面组件的映射写在本文件 PAGE_MAP 常量里,
+ *   每新增一个工具都要修改这里
+ * - 现在改为通过 toolRegistry.findToolComponent(id) 动态查找,
+ *   新工具只需在 toolRegistry.ts 中 register, AppShell 完全无需改动
+ * - 找不到组件时渲染 UnknownTool 兜底, 防御性 UI
  *
- * - 业务页面使用 React.lazy 按需加载, 减少首屏 bundle
- *   (即使页面较小, 保持懒加载模式便于后续扩展)
- *
- * - Content 区使用 keep-mount 策略:
- *   所有已打开 tab 对应的页面会同时挂载 (display 切换可见性),
+ * Content 区使用 keep-mount 策略:
+ * - 所有已打开 tab 对应的页面会同时挂载 (display 切换可见性),
  *   切换 tab 不会触发卸载 → 重新渲染, 保留页面内部状态 (滚动位置/输入内容等)
- *   这是 IDE 风格 tab 体验的核心约定
+ * - 这是 IDE 风格 tab 体验的核心约定
+ *
+ * 性能取舍:
+ * - 工具组件全部 lazy() 懒加载, 首次激活时才会下载对应 chunk
+ * - keep-mount 意味着内存占用与已打开 tab 数线性相关, 但用户主动 close
+ *   即可释放, 符合 IDE 用户预期
  */
-
-/* ═══════════════════════════════════════════════════════════════
-   懒加载业务页面
-   ═══════════════════════════════════════════════════════════════ */
-
-const HomePage = lazy(() =>
-	import("../../features/home/HomePage").then((m) => ({ default: m.HomePage })),
-);
-
-const JsonFormatter = lazy(() =>
-	import("../../features/json/JsonFormatter").then((m) => ({
-		default: m.JsonFormatter,
-	})),
-);
-
-const ProcessExplorer = lazy(() =>
-	import("../../features/process/ProcessExplorer").then((m) => ({
-		default: m.ProcessExplorer,
-	})),
-);
-
-const PortViewer = lazy(() =>
-	import("../../features/ports/PortViewer").then((m) => ({
-		default: m.PortViewer,
-	})),
-);
-
-/* ═══════════════════════════════════════════════════════════════
-   工具 → 页面映射
-   ═══════════════════════════════════════════════════════════════ */
-
-const PAGE_MAP: Record<ToolId, React.ComponentType> = {
-	home: HomePage,
-	json: JsonFormatter,
-	process: ProcessExplorer,
-	ports: PortViewer,
-};
-
-/* ═══════════════════════════════════════════════════════════════
-   AppShell
-   ═══════════════════════════════════════════════════════════════ */
 
 export const AppShell = () => {
 	const tabs = useTabsStore((s) => s.tabs);
@@ -123,7 +89,7 @@ export const AppShell = () => {
 					<div className="relative flex flex-1 min-h-0 min-w-0">
 						<Suspense fallback={<ContentFallback />}>
 							{tabs.map((tab) => {
-								const Page = PAGE_MAP[tab.id];
+								const Page = findToolComponent(tab.id);
 								const visible = tab.id === activeId;
 								return (
 									<div
@@ -192,7 +158,7 @@ const UnknownTool = ({ id }: { id: ToolId }) => {
 			)}
 		>
 			<span className="font-mono text-fg-subtle">[{id}]</span>
-			<span>未知工具, 请检查路由配置</span>
+			<span>未知工具, 请检查 toolRegistry 注册</span>
 		</div>
 	);
 };

@@ -1,6 +1,6 @@
 import { Search, Plus, ArrowUpRight } from "lucide-react";
 import { Button, Chip, Kbd, Label, Stat } from "../../components/ui";
-import { MENU_ITEMS } from "../../data/menu";
+import { getHomeTools } from "../../data/toolRegistry";
 import type { MenuItem, ToolId } from "../../types";
 import { useTabsStore } from "../../stores/tabsStore";
 import { cn } from "../../lib/cn";
@@ -21,8 +21,12 @@ import { cn } from "../../lib/cn";
 export const HomePage = () => {
 	const openTab = useTabsStore((s) => s.openTab);
 
-	// 工具网格内容: 排除 home 自身
-	const tools = MENU_ITEMS.filter((item) => item.id !== "home");
+	/*
+	 * 工具网格内容: 直接消费 toolRegistry 提供的 getHomeTools()
+	 * - getHomeTools 已经过滤 hidden / showInHome === false 的项 (例如 home 自身)
+	 * - 新增工具只需在 toolRegistry.ts 中 register, 此处无需任何改动
+	 */
+	const tools = getHomeTools();
 
 	return (
 		<div
@@ -59,7 +63,7 @@ export const HomePage = () => {
 								"leading-tight",
 							)}
 						>
-							3 个工具 · 一次按键即达
+							{tools.length} 个工具 · 一次按键即达
 						</h1>
 						<p
 							className={cn(

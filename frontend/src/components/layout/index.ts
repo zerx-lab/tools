@@ -21,3 +21,28 @@ export type { StatusBarProps } from "./StatusBar";
 
 export { ResizeHandle } from "./ResizeHandle";
 export type { ResizeHandleProps } from "./ResizeHandle";
+
+/* ─── 通用工具页布局 (ToolLayout 系列) ─── */
+
+export {
+	ToolLayout,
+	Panel,
+	PanelHeader,
+	CodeArea,
+	CodeView,
+	IOSplit,
+	FormRow,
+	Section,
+	StatusBadge,
+} from "./ToolLayout";
+export type {
+	ToolLayoutProps,
+	PanelProps,
+	PanelHeaderProps,
+	CodeAreaProps,
+	CodeViewProps,
+	IOSplitProps,
+	FormRowProps,
+	SectionProps,
+	StatusBadgeProps,
+} from "./ToolLayout";
