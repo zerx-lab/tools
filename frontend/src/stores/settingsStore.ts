@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { useThemeStore } from "./themeStore";
 import type { ThemeMode } from "../types";
+import i18n, { type Language } from "../i18n";
 
 /**
  * 用户主题偏好
@@ -11,6 +12,14 @@ import type { ThemeMode } from "../types";
  */
 export type ThemePreference = "light" | "dark" | "system";
 
+/**
+ * 界面语言偏好
+ *
+ * - "zh" : 简体中文
+ * - "en" : English
+ */
+export type { Language };
+
 const STORAGE_KEY = "ztool.settings.v1";
 
 /* ═══════════════════════════════════════════════════════════════
@@ -19,6 +28,7 @@ const STORAGE_KEY = "ztool.settings.v1";
 
 interface PersistedSettings {
 	themePreference: ThemePreference;
+	language: Language;
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -48,20 +58,25 @@ export const resolveTheme = (pref: ThemePreference): ThemeMode => {
  * 从 localStorage 加载设置, 失败则返回默认值
  */
 const loadSettings = (): PersistedSettings => {
-	if (typeof window === "undefined") return { themePreference: "system" };
+	if (typeof window === "undefined") return { themePreference: "system", language: "zh" };
 	try {
 		const raw = window.localStorage.getItem(STORAGE_KEY);
 		if (raw) {
 			const data = JSON.parse(raw) as Partial<PersistedSettings>;
 			const pref = data.themePreference;
-			if (pref === "light" || pref === "dark" || pref === "system") {
-				return { themePreference: pref };
-			}
+			const lang = data.language;
+			return {
+				themePreference:
+					pref === "light" || pref === "dark" || pref === "system"
+						? pref
+						: "system",
+				language: lang === "zh" || lang === "en" ? lang : "zh",
+			};
 		}
 	} catch {
 		// ignore parse errors
 	}
-	return { themePreference: "system" };
+	return { themePreference: "system", language: "zh" };
 };
 
 /**
@@ -93,18 +108,38 @@ interface SettingsState {
 	 * 3. 持久化到 localStorage
 	 */
 	setThemePreference: (pref: ThemePreference) => void;
+
+	/** 界面语言偏好 (zh / en) */
+	language: Language;
+
+	/**
+	 * 设置界面语言
+	 *
+	 * 副作用:
+	 * 1. 调用 i18n.changeLanguage 立即切换语言
+	 * 2. 持久化到 localStorage
+	 */
+	setLanguage: (lang: Language) => void;
 }
 
 const initial = loadSettings();
 
-export const useSettingsStore = create<SettingsState>((set) => ({
+export const useSettingsStore = create<SettingsState>((set, get) => ({
 	themePreference: initial.themePreference,
 
 	setThemePreference: (pref) => {
 		const theme = resolveTheme(pref);
 		useThemeStore.getState().setTheme(theme);
-		persistSettings({ themePreference: pref });
+		persistSettings({ themePreference: pref, language: get().language });
 		set({ themePreference: pref });
+	},
+
+	language: initial.language,
+
+	setLanguage: (lang) => {
+		i18n.changeLanguage(lang);
+		persistSettings({ themePreference: get().themePreference, language: lang });
+		set({ language: lang });
 	},
 }));
 
@@ -129,4 +164,6 @@ export const useSettingsStore = create<SettingsState>((set) => ({
 if (typeof window !== "undefined") {
 	const theme = resolveTheme(initial.themePreference);
 	useThemeStore.getState().setTheme(theme);
+	// 同步应用存储的语言偏好 (i18n 初始化时已从 localStorage 读取, 此处再次同步确保一致)
+	i18n.changeLanguage(initial.language);
 }

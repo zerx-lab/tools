@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { Button, Chip, CodeEditor } from "../../components/ui";
 import { cn } from "../../lib/cn";
+import { useTranslation } from "react-i18next";
 
 /**
  * JsonFormatter — JSON 格式化工具
@@ -100,6 +101,7 @@ const formatJson = (
 };
 
 export const JsonFormatter = () => {
+	const { t } = useTranslation();
 	const [input, setInput] = useState<string>(SAMPLE_JSON);
 	const [mode, setMode] = useState<ViewMode>("format");
 	const [indent, setIndent] = useState<IndentMode>(2);
@@ -146,16 +148,16 @@ export const JsonFormatter = () => {
 					"border-b border-border bg-bg-surface",
 				)}
 			>
-				<Breadcrumb items={["数据", "JSON 格式化"]} />
+				<Breadcrumb items={[t('groups.data'), t('tools.json.name')]} />
 				<div className="flex-1" />
 
 				{/* 模式切换 */}
 				<Segmented
 					options={[
-						{ label: "格式化", value: "format" },
-						{ label: "压缩", value: "minify" },
-						{ label: "树状", value: "tree" },
-					]}
+							{ label: t('jsonFormatter.modes.format'), value: "format" },
+							{ label: t('jsonFormatter.modes.minify'), value: "minify" },
+							{ label: t('jsonFormatter.modes.tree'), value: "tree" },
+						]}
 					value={mode}
 					onChange={(v) => setMode(v as ViewMode)}
 				/>
@@ -177,17 +179,17 @@ export const JsonFormatter = () => {
 					size="sm"
 					leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 					onClick={handleSample}
-					title="重置为示例数据"
+					title={t('common.sample')}
 				>
-					示例
+					{t('common.sample')}
 				</Button>
 				<Button
 					variant="default"
 					size="sm"
 					onClick={handleClear}
-					title="清空输入"
+					title={t('common.clear')}
 				>
-					清空
+					{t('common.clear')}
 				</Button>
 				<Button
 					variant="default"
@@ -202,15 +204,15 @@ export const JsonFormatter = () => {
 					onClick={handleCopy}
 					disabled={!result.output}
 				>
-					{copied ? "已复制" : "复制"}
+					{copied ? t('common.copied') : t('common.copy')}
 				</Button>
 				<Button
 					variant="primary"
 					size="sm"
 					leftIcon={<Play size={11} strokeWidth={1.5} />}
-					title="运行 (自动)"
+					title={t('common.run')}
 				>
-					运行
+					{t('common.run')}
 				</Button>
 			</div>
 
@@ -231,8 +233,8 @@ export const JsonFormatter = () => {
 							value={input}
 							onChange={setInput}
 							language="json"
-							placeholder="在此粘贴 JSON 数据…"
-							aria-label="JSON 输入"
+							placeholder={t('jsonFormatter.inputPlaceholder')}
+							aria-label={t('jsonFormatter.inputAriaLabel', 'JSON 输入')}
 							className="h-full w-full"
 						/>
 				</EditorPanel>
@@ -250,11 +252,11 @@ export const JsonFormatter = () => {
 										size="sm"
 										leading={<Check size={9} strokeWidth={2} />}
 									>
-										有效
+										{t('common.valid')}
 									</Chip>
 								) : (
 									<Chip variant="default" size="sm">
-										等待输入
+										{t('common.waitingInput')}
 									</Chip>
 								)
 							) : (
@@ -263,7 +265,7 @@ export const JsonFormatter = () => {
 									size="sm"
 									leading={<AlertCircle size={9} strokeWidth={2} />}
 								>
-									解析错误
+									{t('jsonFormatter.error.parse', '解析错误')}
 								</Chip>
 							)}
 							{result.ok && result.output && (
@@ -279,7 +281,7 @@ export const JsonFormatter = () => {
 							value={result.output}
 							readOnly
 							language="json"
-							placeholder="(空)"
+							placeholder={t('common.empty')}
 							className="h-full w-full"
 						/>
 					) : (
@@ -297,7 +299,7 @@ export const JsonFormatter = () => {
 									className="mt-0.5 shrink-0"
 								/>
 								<div className="flex flex-col gap-1">
-									<span className="font-medium">JSON 解析失败</span>
+									<span className="font-medium">{t('jsonFormatter.error.parse')}</span>
 									<span className="text-fg-muted">{result.error}</span>
 								</div>
 							</div>
@@ -308,12 +310,12 @@ export const JsonFormatter = () => {
 								)}
 							>
 								<div className="mb-1 font-sans text-fg-subtle text-[10px] uppercase tracking-[0.08em]">
-									常见问题
+									{t('jsonFormatter.commonIssues', '常见问题')}
 								</div>
 								<ul className="list-disc pl-4 space-y-0.5">
-									<li>检查是否使用了单引号 (JSON 仅支持双引号)</li>
-									<li>检查最后一个属性是否多了逗号</li>
-									<li>检查字符串中的转义字符是否正确</li>
+									<li>{t('jsonFormatter.issue1', '检查是否使用了单引号 (JSON 仅支持双引号)')}</li>
+									<li>{t('jsonFormatter.issue2', '检查最后一个属性是否多了逗号')}</li>
+									<li>{t('jsonFormatter.issue3', '检查字符串中的转义字符是否正确')}</li>
 								</ul>
 							</div>
 						</div>

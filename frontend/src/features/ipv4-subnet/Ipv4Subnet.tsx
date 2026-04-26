@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Check,
 	Copy,
@@ -51,6 +52,7 @@ const runParse = (input: string): ParseResult => {
 };
 
 export const Ipv4Subnet = () => {
+	const { t } = useTranslation();
 	const [input, setInput] = useState<string>(SAMPLE_CIDR);
 	const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
@@ -73,15 +75,15 @@ export const Ipv4Subnet = () => {
 		if (!info) return;
 		const lines = [
 			`CIDR        ${info.cidr}`,
-			`掩码        ${info.mask} (/${info.maskBits})`,
-			`通配符      ${info.wildcard}`,
-			`网络地址    ${info.network}`,
-			`广播地址    ${info.broadcast}`,
-			`首主机      ${info.firstHost}`,
-			`末主机      ${info.lastHost}`,
-			`总地址      ${info.hostCount}`,
-			`可用主机    ${info.usableHosts}`,
-			`私有段      ${info.isPrivate ? "是" : "否"}`,
+			`${t("ipv4Subnet.labels.mask")}        ${info.mask} (/${info.maskBits})`,
+			`${t("ipv4Subnet.labels.wildcardMask")}      ${info.wildcard}`,
+			`${t("ipv4Subnet.labels.network")}    ${info.network}`,
+			`${t("ipv4Subnet.labels.broadcast")}    ${info.broadcast}`,
+			`${t("ipv4Subnet.labels.firstHost")}      ${info.firstHost}`,
+			`${t("ipv4Subnet.labels.lastHost")}      ${info.lastHost}`,
+			`${t("ipv4Subnet.labels.hosts")}      ${info.hostCount}`,
+			`${t("ipv4Subnet.labels.usableHosts", "可用主机")}    ${info.usableHosts}`,
+			`${t("ipv4Subnet.labels.private", "私有段")}      ${info.isPrivate ? t("ipv4Subnet.yes", "是") : t("ipv4Subnet.no", "否")}`,
 		];
 		const ok = await copyToClipboard(lines.join("\n"));
 		if (ok) {
@@ -92,8 +94,8 @@ export const Ipv4Subnet = () => {
 
 	return (
 		<ToolLayout
-			title="IPv4 子网计算"
-			category="网络"
+			title={t("tools.ipv4-subnet.name")}
+			category={t("groups.network")}
 			icon={<Network size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -102,18 +104,18 @@ export const Ipv4Subnet = () => {
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="加载示例 CIDR"
+						title={t("ipv4Subnet.sampleTitle", "加载示例 CIDR")}
 					>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
-						title="清空输入"
+						title={t("ipv4Subnet.clearTitle", "清空输入")}
 					>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button
 						variant="primary"
@@ -128,13 +130,13 @@ export const Ipv4Subnet = () => {
 						onClick={handleCopyAll}
 						disabled={!info}
 					>
-						{copiedKey === "all" ? "已复制" : "复制全部"}
+						{copiedKey === "all" ? t("common.copied", "已复制") : t("ipv4Subnet.copyAll", "复制全部")}
 					</Button>
 				</>
 			}
 			footer={
 				<span>
-					RFC 1918 私有段: 10/8 · 172.16/12 · 192.168/16; 127/8 视为回环段; /31 用于 RFC 3021 点对点链路
+					{t("ipv4Subnet.footer", "RFC 1918 私有段: 10/8 · 172.16/12 · 192.168/16; 127/8 视为回环段; /31 用于 RFC 3021 点对点链路")}
 				</span>
 			}
 		>
@@ -145,20 +147,20 @@ export const Ipv4Subnet = () => {
 					result.ok ? (
 						info ? (
 							<div className="flex items-center gap-1.5">
-								<StatusBadge state="ok">有效</StatusBadge>
+								<StatusBadge state="ok">{t("common.valid")}</StatusBadge>
 								{info.isPrivate && (
 									<Chip variant="accent" size="sm">
-										私有段
+										{t("ipv4Subnet.private", "私有段")}
 									</Chip>
 								)}
 							</div>
 						) : (
 							<Chip variant="default" size="sm">
-								等待输入
+								{t("common.waitingInput")}
 							</Chip>
 						)
 					) : (
-						<StatusBadge state="err">解析错误</StatusBadge>
+						<StatusBadge state="err">{t("ipv4Subnet.parseError", "解析错误")}</StatusBadge>
 					)
 				}
 			>
@@ -176,9 +178,9 @@ export const Ipv4Subnet = () => {
 							mono
 							value={input}
 							onChange={(e) => setInput(e.target.value)}
-							placeholder="例如 192.168.1.10/24 或 10.0.0.0/8"
+							placeholder={t("ipv4Subnet.inputPlaceholder")}
 							className="flex-1"
-							aria-label="CIDR 输入"
+							aria-label={t("ipv4Subnet.inputPlaceholder")}
 						/>
 					</div>
 
@@ -196,63 +198,63 @@ export const Ipv4Subnet = () => {
 
 					{info && (
 						<div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-							<Section title="网络范围">
+							<Section title={t("ipv4Subnet.networkRange", "网络范围")}>
 								<FieldRow
-									label="网络地址"
+									label={t("ipv4Subnet.labels.network")}
 									value={info.network}
 									copied={copiedKey === "network"}
 									onCopy={() => handleCopyOne("network", info.network)}
 								/>
 								<FieldRow
-									label="广播地址"
+									label={t("ipv4Subnet.labels.broadcast")}
 									value={info.broadcast}
 									copied={copiedKey === "broadcast"}
 									onCopy={() => handleCopyOne("broadcast", info.broadcast)}
 								/>
 								<FieldRow
-									label="首主机"
+									label={t("ipv4Subnet.labels.firstHost")}
 									value={info.firstHost}
 									copied={copiedKey === "firstHost"}
 									onCopy={() => handleCopyOne("firstHost", info.firstHost)}
 								/>
 								<FieldRow
-									label="末主机"
+									label={t("ipv4Subnet.labels.lastHost")}
 									value={info.lastHost}
 									copied={copiedKey === "lastHost"}
 									onCopy={() => handleCopyOne("lastHost", info.lastHost)}
 								/>
 							</Section>
 
-							<Section title="掩码">
+							<Section title={t("ipv4Subnet.maskSection", "掩码")}>
 								<FieldRow
-									label="子网掩码"
+									label={t("ipv4Subnet.labels.mask")}
 									value={info.mask}
 									copied={copiedKey === "mask"}
 									onCopy={() => handleCopyOne("mask", info.mask)}
 								/>
 								<FieldRow
-									label="掩码位数"
+									label={t("ipv4Subnet.labels.prefix")}
 									value={`/${info.maskBits}`}
 									copied={copiedKey === "bits"}
 									onCopy={() => handleCopyOne("bits", String(info.maskBits))}
 								/>
 								<FieldRow
-									label="通配符掩码"
+									label={t("ipv4Subnet.labels.wildcardMask")}
 									value={info.wildcard}
 									copied={copiedKey === "wildcard"}
 									onCopy={() => handleCopyOne("wildcard", info.wildcard)}
 								/>
 								<FieldRow
-									label="主机地址"
+									label={t("ipv4Subnet.labels.hostAddr", "主机地址")}
 									value={info.address}
 									copied={copiedKey === "address"}
 									onCopy={() => handleCopyOne("address", info.address)}
 								/>
 							</Section>
 
-							<Section title="主机数">
+							<Section title={t("ipv4Subnet.labels.hosts")}>
 								<FieldRow
-									label="总地址"
+									label={t("ipv4Subnet.totalAddr", "总地址")}
 									value={info.hostCount.toLocaleString("en-US")}
 									copied={copiedKey === "hostCount"}
 									onCopy={() =>
@@ -260,7 +262,7 @@ export const Ipv4Subnet = () => {
 									}
 								/>
 								<FieldRow
-									label="可用主机"
+									label={t("ipv4Subnet.labels.usableHosts", "可用主机")}
 									value={info.usableHosts.toLocaleString("en-US")}
 									copied={copiedKey === "usableHosts"}
 									onCopy={() =>
@@ -268,8 +270,12 @@ export const Ipv4Subnet = () => {
 									}
 								/>
 								<FieldRow
-									label="私有段"
-									value={info.isPrivate ? "是 (RFC 1918 / 回环)" : "否 (公网)"}
+									label={t("ipv4Subnet.labels.private", "私有段")}
+									value={
+										info.isPrivate
+											? t("ipv4Subnet.isPrivateYes", "是 (RFC 1918 / 回环)")
+											: t("ipv4Subnet.isPrivateNo", "否 (公网)")
+									}
 									copied={copiedKey === "isPrivate"}
 									onCopy={() =>
 										handleCopyOne(
@@ -280,9 +286,9 @@ export const Ipv4Subnet = () => {
 								/>
 							</Section>
 
-							<Section title="二进制对齐">
+							<Section title={t("ipv4Subnet.binaryAlign", "二进制对齐")}>
 								<FieldRow
-									label="主机"
+									label={t("ipv4Subnet.labels.hostAddr", "主机")}
 									value={info.binary.address}
 									mono
 									copied={copiedKey === "binAddr"}
@@ -291,14 +297,14 @@ export const Ipv4Subnet = () => {
 									}
 								/>
 								<FieldRow
-									label="掩码"
+									label={t("ipv4Subnet.labels.mask")}
 									value={info.binary.mask}
 									mono
 									copied={copiedKey === "binMask"}
 									onCopy={() => handleCopyOne("binMask", info.binary.mask)}
 								/>
 								<FieldRow
-									label="网络"
+									label={t("ipv4Subnet.labels.network")}
 									value={info.binary.network}
 									mono
 									copied={copiedKey === "binNet"}
@@ -307,7 +313,7 @@ export const Ipv4Subnet = () => {
 									}
 								/>
 								<FieldRow
-									label="广播"
+									label={t("ipv4Subnet.labels.broadcast")}
 									value={info.binary.broadcast}
 									mono
 									copied={copiedKey === "binBcast"}
@@ -339,6 +345,7 @@ interface FieldRowProps {
 }
 
 const FieldRow = ({ label, value, mono = true, copied, onCopy }: FieldRowProps) => {
+	const { t } = useTranslation();
 	return (
 		<div className="flex items-center gap-2 border-b border-border-soft py-1.5 last:border-b-0">
 			<span className="text-[11px] text-fg-subtle uppercase tracking-[0.06em] shrink-0 w-20">
@@ -358,14 +365,14 @@ const FieldRow = ({ label, value, mono = true, copied, onCopy }: FieldRowProps) 
 				onClick={onCopy}
 				disabled={!value}
 				className="inline-flex items-center gap-1 h-[20px] px-1.5 rounded-xs text-fg-muted hover:text-fg hover:bg-bg-hover text-[10.5px] disabled:opacity-50 disabled:pointer-events-none transition-colors duration-100"
-				title={`复制 ${label}`}
+				title={`${t("common.copy")} ${label}`}
 			>
 				{copied ? (
 					<Check size={10} strokeWidth={2} />
 				) : (
 					<Copy size={10} strokeWidth={1.5} />
 				)}
-				{copied ? "已复制" : "复制"}
+				{copied ? t("common.copied", "已复制") : t("common.copy")}
 			</button>
 		</div>
 	);

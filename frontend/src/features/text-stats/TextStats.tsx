@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Sigma, Trash2, RotateCcw } from "lucide-react";
 import {
 	ToolLayout,
@@ -31,6 +32,7 @@ This is the second line of the sample.
 最后一段, 用来测试段落分隔与句子识别. Hello, World! 👋`;
 
 export const TextStats = () => {
+	const { t } = useTranslation();
 	const [input, setInput] = useState<string>(SAMPLE_INPUT);
 
 	/* 实时分析 — 输入变化时重算 */
@@ -41,8 +43,8 @@ export const TextStats = () => {
 
 	return (
 		<ToolLayout
-			title="文本统计"
-			category="文本"
+			title={t('tools.text-stats.name')}
+			category={t('groups.text')}
 			icon={<Sigma size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -51,18 +53,18 @@ export const TextStats = () => {
 						size="sm"
 						leftIcon={<RotateCcw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="加载示例文本"
+						title={t('common.sample')}
 					>
-						示例
+						{t('common.sample')}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
-						title="清空输入"
+						title={t('common.clear')}
 					>
-						清空
+						{t('common.clear')}
 					</Button>
 				</>
 			}
@@ -76,17 +78,17 @@ export const TextStats = () => {
 						className="flex-1"
 						rightMeta={
 							input ? (
-								<StatusBadge state="ok">已分析</StatusBadge>
+								<StatusBadge state="ok">{t('textStats.analyzed', '已分析')}</StatusBadge>
 							) : (
-								<StatusBadge state="idle">等待输入</StatusBadge>
+								<StatusBadge state="idle">{t('common.waitingInput')}</StatusBadge>
 							)
 						}
 					>
 						<CodeArea
 							value={input}
 							onChange={setInput}
-							placeholder="在此输入需要统计的文本 (支持多行 / 多段落)…"
-							aria-label="待统计文本"
+							placeholder={t('textStats.inputPlaceholder')}
+							aria-label={t('textStats.inputAriaLabel', '待统计文本')}
 						/>
 					</Panel>
 				</div>
@@ -122,29 +124,55 @@ interface MetricsGridProps {
  * 在桌面端 4 列 / 在窄屏 2 列自适应
  */
 const MetricsGrid = ({ stats }: MetricsGridProps) => {
+	const { t } = useTranslation();
+
 	const items: Array<{
 		label: string;
 		value: number | string;
 		hint: string;
 	}> = [
-		{ label: "字符", value: stats.characters, hint: "含空白" },
 		{
-			label: "非空字符",
-			value: stats.charactersNoWhite,
-			hint: "排除空白",
+			label: t('textStats.stats.characters'),
+			value: stats.characters,
+			hint: t('textStats.hintWithSpace', '含空白'),
 		},
-		{ label: "单词", value: stats.words, hint: "按空白切分" },
-		{ label: "行", value: stats.lines, hint: "\\n + 1" },
-		{ label: "段落", value: stats.paragraphs, hint: "双换行分隔" },
-		{ label: "句子", value: stats.sentences, hint: ".!? 终结" },
-		{ label: "字节", value: stats.bytes, hint: "UTF-8" },
 		{
-			label: "阅读时间",
+			label: t('textStats.stats.charactersNoSpace'),
+			value: stats.charactersNoWhite,
+			hint: t('textStats.hintNoSpace', '排除空白'),
+		},
+		{
+			label: t('textStats.stats.words'),
+			value: stats.words,
+			hint: t('textStats.hintBySplit', '按空白切分'),
+		},
+		{
+			label: t('textStats.stats.lines'),
+			value: stats.lines,
+			hint: "\\n + 1",
+		},
+		{
+			label: t('textStats.stats.paragraphs'),
+			value: stats.paragraphs,
+			hint: t('textStats.hintDoubleNewline', '双换行分隔'),
+		},
+		{
+			label: t('textStats.stats.sentences'),
+			value: stats.sentences,
+			hint: ".!? 终结",
+		},
+		{
+			label: t('textStats.stats.bytes'),
+			value: stats.bytes,
+			hint: "UTF-8",
+		},
+		{
+			label: t('textStats.readingTime', '阅读时间'),
 			value:
 				stats.readingTimeMin > 0
-					? `${stats.readingTimeMin} 分`
+					? `${stats.readingTimeMin} ${t('textStats.minuteUnit', '分')}`
 					: "—",
-			hint: "200 词/分",
+			hint: t('textStats.readingSpeed', '200 词/分'),
 		},
 	];
 

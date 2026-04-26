@@ -1,4 +1,5 @@
 import { forwardRef, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { findMenuItem } from "../../data/menu";
@@ -117,8 +118,10 @@ interface TabItemProps {
 
 const TabItem = forwardRef<HTMLButtonElement, TabItemProps>(
 	({ tab, active, onSelect, onClose }, ref) => {
+		const { t } = useTranslation();
 		const item = findMenuItem(tab.id);
 		const Icon = item?.icon;
+		const translatedTitle = t(`tools.${tab.id}.name`, tab.title);
 
 		// 中键点击关闭 (mousedown 阶段拦截, 避免触发系统中键滚动)
 		const handleMouseDown = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -154,7 +157,7 @@ const TabItem = forwardRef<HTMLButtonElement, TabItemProps>(
 					/* 最大宽度限制 + 截断 */
 					"max-w-[200px] min-w-[120px]",
 				)}
-				title={item?.desc ?? tab.title}
+				title={item ? t(`tools.${tab.id}.desc`, item.desc) : tab.title}
 			>
 				{/* 激活态顶部 accent 指示条 */}
 				{active && (
@@ -184,7 +187,7 @@ const TabItem = forwardRef<HTMLButtonElement, TabItemProps>(
 						active ? "font-medium" : "font-normal",
 					)}
 				>
-					{tab.title}
+					{translatedTitle}
 				</span>
 
 				{/* live 指示点 — 纯装饰元素, 语义已由 tab title / tooltip 承载 */}
@@ -192,7 +195,7 @@ const TabItem = forwardRef<HTMLButtonElement, TabItemProps>(
 					<span
 						className="inline-block size-1.5 shrink-0 rounded-full bg-ok"
 						aria-hidden="true"
-						title="实时数据"
+						title={t("tabbar.liveData")}
 					/>
 				)}
 
@@ -201,7 +204,7 @@ const TabItem = forwardRef<HTMLButtonElement, TabItemProps>(
 					<div
 						role="button"
 						tabIndex={-1}
-						aria-label={`关闭 ${tab.title}`}
+						aria-label={t("tabbar.closeTab", { title: translatedTitle })}
 						onClick={handleClose}
 						onKeyDown={(e) => {
 							if (e.key === "Enter" || e.key === " ") {

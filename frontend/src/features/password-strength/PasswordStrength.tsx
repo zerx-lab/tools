@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Eye, EyeOff, Lock, RotateCcw } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import {
 	ToolLayout,
 	Panel,
@@ -61,6 +62,7 @@ const SCORE_BADGE_STATE: Record<
    ═══════════════════════════════════════════════════════════════ */
 
 export const PasswordStrength = () => {
+	const { t } = useTranslation();
 	const [pwd, setPwd] = useState<string>("");
 	const [reveal, setReveal] = useState(false);
 
@@ -99,8 +101,8 @@ export const PasswordStrength = () => {
 
 	return (
 		<ToolLayout
-			title="密码强度"
-			category="加密"
+			title={t('tools.password-strength.name')}
+			category={t('groups.crypto')}
 			icon={<Lock size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -109,12 +111,12 @@ export const PasswordStrength = () => {
 						size="sm"
 						leftIcon={<RotateCcw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="填入示例密码"
+						title={t('common.sample')}
 					>
-						示例
+						{t('common.sample')}
 					</Button>
 					<Button variant="default" size="sm" onClick={handleClear}>
-						清空
+						{t('common.clear')}
 					</Button>
 				</>
 			}
@@ -128,7 +130,7 @@ export const PasswordStrength = () => {
 							{result.scoreLabel}
 						</StatusBadge>
 					) : (
-						<StatusBadge state="idle">等待输入</StatusBadge>
+						<StatusBadge state="idle">{t('common.waitingInput')}</StatusBadge>
 					)
 				}
 				className="flex-1"
@@ -142,10 +144,10 @@ export const PasswordStrength = () => {
 									htmlFor="pwd-input"
 									className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted"
 								>
-									密码
+									{t('passwordStrength.inputLabel')}
 								</label>
 								<span className="font-mono text-[10.5px] text-fg-muted">
-									{result.length} 字符 · {bytes} B
+									{result.length} {t('common.charCount', '字符')} · {bytes} B
 								</span>
 							</div>
 							<div className="relative">
@@ -154,10 +156,10 @@ export const PasswordStrength = () => {
 									type={reveal ? "text" : "password"}
 									value={pwd}
 									onChange={(e) => setPwd(e.target.value)}
-									placeholder="输入待评估的密码 (仅本地计算)…"
+									placeholder={t('passwordStrength.inputPlaceholder')}
 									mono
 									className="pr-9 w-full"
-									aria-label="待评估密码"
+									aria-label={t('passwordStrength.inputLabel')}
 								/>
 								<button
 									type="button"
@@ -168,8 +170,8 @@ export const PasswordStrength = () => {
 										"rounded-xs text-fg-muted hover:text-fg",
 										"hover:bg-bg-hover transition-colors",
 									)}
-									aria-label={reveal ? "隐藏密码" : "显示密码"}
-									title={reveal ? "隐藏密码" : "显示密码"}
+									aria-label={reveal ? t('passwordStrength.hidePassword', '隐藏密码') : t('passwordStrength.showPassword', '显示密码')}
+									title={reveal ? t('passwordStrength.hidePassword', '隐藏密码') : t('passwordStrength.showPassword', '显示密码')}
 								>
 									{reveal ? (
 										<EyeOff size={12} strokeWidth={1.5} />
@@ -184,7 +186,7 @@ export const PasswordStrength = () => {
 						<div className="flex flex-col gap-1.5">
 							<div className="flex items-baseline justify-between">
 								<span className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted">
-									强度
+									{t('passwordStrength.strengthLabel', '强度')}
 								</span>
 								<span
 									className={cn(
@@ -217,24 +219,24 @@ export const PasswordStrength = () => {
 						{/* ─── 关键指标网格 ─── */}
 						<div className="grid grid-cols-2 gap-2">
 							<MetricCard
-								label="长度"
+								label={t('passwordStrength.stats.length')}
 								value={String(result.length)}
-								hint="按 Unicode 码点"
+								hint={t('passwordStrength.hintUnicode', '按 Unicode 码点')}
 							/>
 							<MetricCard
-								label="字符集大小"
+								label={t('passwordStrength.charsetSizeLabel', '字符集大小')}
 								value={String(result.charsetSize)}
-								hint="估算字母表"
+								hint={t('passwordStrength.hintCharset', '估算字母表')}
 							/>
 							<MetricCard
-								label="熵 (bits)"
+								label={t('passwordStrength.stats.entropy')}
 								value={result.entropyBits.toFixed(1)}
 								hint="length × log2(charset)"
 							/>
 							<MetricCard
-								label="估算破解时间"
+								label={t('passwordStrength.stats.crackTime')}
 								value={result.crackTimeDisplay}
-								hint="假设 1e10 次/秒"
+								hint={t('passwordStrength.hintCrackRate', '假设 1e10 次/秒')}
 								valueClassName="text-[13px]"
 							/>
 						</div>
@@ -242,14 +244,14 @@ export const PasswordStrength = () => {
 						{/* ─── 字符类型 chip 行 ─── */}
 						<div className="flex flex-col gap-1.5">
 							<span className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted">
-								字符类型
+								{t('passwordStrength.charTypesLabel', '字符类型')}
 							</span>
 							<div className="flex flex-wrap gap-1.5">
-								<TypeChip label="小写 a-z" active={charTypes.lower} />
-								<TypeChip label="大写 A-Z" active={charTypes.upper} />
-								<TypeChip label="数字 0-9" active={charTypes.digits} />
-								<TypeChip label="符号 !..~" active={charTypes.symbols} />
-								<TypeChip label="其他 (中文/Emoji)" active={charTypes.other} />
+								<TypeChip label={t('passwordStrength.lower', '小写 a-z')} active={charTypes.lower} />
+								<TypeChip label={t('passwordStrength.upper', '大写 A-Z')} active={charTypes.upper} />
+								<TypeChip label={t('passwordStrength.digits', '数字 0-9')} active={charTypes.digits} />
+								<TypeChip label={t('passwordStrength.symbols', '符号 !..~')} active={charTypes.symbols} />
+								<TypeChip label={t('passwordStrength.other', '其他 (中文/Emoji)')} active={charTypes.other} />
 							</div>
 						</div>
 
@@ -261,19 +263,19 @@ export const PasswordStrength = () => {
 							)}
 						>
 							<div className="mb-1 font-sans text-fg-subtle text-[10px] uppercase tracking-[0.08em]">
-								评估说明
+								{t('passwordStrength.noteTitle', '评估说明')}
 							</div>
 							<ul className="list-disc pl-4 space-y-0.5">
 								<li>
-									熵假设密码在所属字符集内均匀随机, 真实密码若包含字典词 / 个人信息会被高估
+									{t('passwordStrength.note1', '熵假设密码在所属字符集内均匀随机, 真实密码若包含字典词 / 个人信息会被高估')}
 								</li>
 								<li>
-									破解时间按离线 GPU 暴力破解 (1e10 次/秒) 估算, 在线攻击通常更慢
+									{t('passwordStrength.note2', '破解时间按离线 GPU 暴力破解 (1e10 次/秒) 估算, 在线攻击通常更慢')}
 								</li>
 								<li>
-									其他字符 (中文 / Emoji) 按字符集 100 估算, 仅作粗略上限参考
+									{t('passwordStrength.note3', '其他字符 (中文 / Emoji) 按字符集 100 估算, 仅作粗略上限参考')}
 								</li>
-								<li>所有计算在本地浏览器完成, 不上传任何数据</li>
+								<li>{t('passwordStrength.note4', '所有计算在本地浏览器完成, 不上传任何数据')}</li>
 							</ul>
 						</div>
 					</div>

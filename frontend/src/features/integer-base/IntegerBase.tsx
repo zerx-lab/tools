@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Check,
 	Copy,
@@ -41,12 +42,12 @@ const INPUT_BASE_OPTIONS: ReadonlyArray<{ label: string; value: number }> = [
 	{ label: "36", value: 36 },
 ];
 
-/** 输出侧并行展示的四种进制 */
-const OUTPUT_BASES: ReadonlyArray<{ key: string; label: string; base: number }> = [
-	{ key: "bin", label: "二进制 (Binary)", base: 2 },
-	{ key: "oct", label: "八进制 (Octal)", base: 8 },
-	{ key: "dec", label: "十进制 (Decimal)", base: 10 },
-	{ key: "hex", label: "十六进制 (Hex)", base: 16 },
+/** 输出侧并行展示的四种进制 (仅保留结构信息, label 在组件内用 t() 生成) */
+const OUTPUT_BASE_KEYS: ReadonlyArray<{ key: string; base: number }> = [
+	{ key: "bin", base: 2 },
+	{ key: "oct", base: 8 },
+	{ key: "dec", base: 10 },
+	{ key: "hex", base: 16 },
 ];
 
 /** 示例: 一个含义丰富的中等整数 */
@@ -88,6 +89,7 @@ const runParse = (input: string, base: number): ConvertResult => {
 };
 
 export const IntegerBase = () => {
+	const { t } = useTranslation();
 	const [fromBase, setFromBase] = useState<number>(10);
 	const [input, setInput] = useState<string>(SAMPLE_VALUES[10]);
 	const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -96,24 +98,44 @@ export const IntegerBase = () => {
 
 	const inputStats = useMemo(() => measure(input), [input]);
 
+	/** 翻译后的进制标签 */
+	const baseLabels = useMemo(
+		() => ({
+			bin: t("integerBase.labels.binary"),
+			oct: t("integerBase.labels.octal"),
+			dec: t("integerBase.labels.decimal"),
+			hex: t("integerBase.labels.hex"),
+		}),
+		[t],
+	);
+
 	/**
 	 * 把 bigint 在 4 种进制下都格式化, 失败时给空串
-	 *
-	 * 这里 formatBigInt 在 base 越界时才抛错, 我们传的都是常量, 不会触发.
-	 * 仍然包一层保险.
 	 */
 	const outputs = useMemo(() => {
 		if (!result.ok || result.value === undefined) {
-			return OUTPUT_BASES.map((o) => ({ ...o, text: "" }));
+			return OUTPUT_BASE_KEYS.map((o) => ({
+				...o,
+				label: baseLabels[o.key as keyof typeof baseLabels] ?? o.key,
+				text: "",
+			}));
 		}
-		return OUTPUT_BASES.map((o) => {
+		return OUTPUT_BASE_KEYS.map((o) => {
 			try {
-				return { ...o, text: formatBigInt(result.value as bigint, o.base) };
+				return {
+					...o,
+					label: baseLabels[o.key as keyof typeof baseLabels] ?? o.key,
+					text: formatBigInt(result.value as bigint, o.base),
+				};
 			} catch {
-				return { ...o, text: "" };
+				return {
+					...o,
+					label: baseLabels[o.key as keyof typeof baseLabels] ?? o.key,
+					text: "",
+				};
 			}
 		});
-	}, [result]);
+	}, [result, baseLabels]);
 
 	/* ─── 工具栏动作 ─── */
 
@@ -147,7 +169,6 @@ export const IntegerBase = () => {
 
 	/** 切换源进制时, 顺带把当前值在新进制下的示例载入 (仅当输入是当前示例时) */
 	const handleChangeBase = (next: number) => {
-		// 如果当前输入正好等于旧进制的示例, 切到新进制时把示例也跟着换, 体验更顺
 		if (input.trim() === SAMPLE_VALUES[fromBase]) {
 			setInput(SAMPLE_VALUES[next] ?? input);
 		}
@@ -156,14 +177,14 @@ export const IntegerBase = () => {
 
 	return (
 		<ToolLayout
-			title="整数进制"
-			category="转换器"
+			title={t("tools.integer-base.name")}
+			category={t("groups.converter")}
 			icon={<Binary size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
 					{/* 源进制选择 */}
 					<label className="flex items-center gap-1.5 text-[11px] text-fg-muted select-none">
-						<span>源进制</span>
+						<span>{t("integerBase.sourceBase", "源进制")}</span>
 						<select
 							value={fromBase}
 							onChange={(e) => handleChangeBase(Number(e.target.value))}
@@ -184,18 +205,18 @@ export const IntegerBase = () => {
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="加载示例数据"
+						title={t("integerBase.sampleTitle", "加载示例数据")}
 					>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
-						title="清空输入"
+						title={t("integerBase.clearTitle", "清空输入")}
 					>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button
 						variant="primary"
@@ -210,7 +231,7 @@ export const IntegerBase = () => {
 						onClick={handleCopyAll}
 						disabled={!result.ok || result.value === undefined}
 					>
-						{copiedKey === "all" ? "已复制" : "复制全部"}
+						{copiedKey === "all" ? t("common.copied") : t("common.copyAll")}
 					</Button>
 				</>
 			}
@@ -225,14 +246,14 @@ export const IntegerBase = () => {
 							<div className="flex items-center gap-1.5">
 								{result.ok ? (
 									result.value !== undefined ? (
-										<StatusBadge state="ok">有效</StatusBadge>
+										<StatusBadge state="ok">{t("common.valid")}</StatusBadge>
 									) : (
 										<Chip variant="default" size="sm">
-											等待输入
+											{t("common.waitingInput")}
 										</Chip>
 									)
 								) : (
-									<StatusBadge state="err">解析错误</StatusBadge>
+									<StatusBadge state="err">{t("common.error")}</StatusBadge>
 								)}
 								<span className="font-mono text-[10.5px] text-fg-muted">
 									{inputStats.bytes} B
@@ -243,8 +264,11 @@ export const IntegerBase = () => {
 						<CodeArea
 							value={input}
 							onChange={setInput}
-							placeholder={`在此输入 ${fromBase} 进制整数 (允许 +/- 与 _ 分隔符)…`}
-							aria-label="整数输入"
+							placeholder={t("integerBase.inputPlaceholder", {
+								base: fromBase,
+								defaultValue: `在此输入 ${fromBase} 进制整数（允许 +/- 与 _ 分隔符）…`,
+							})}
+							aria-label={t("integerBase.inputAriaLabel", "整数输入")}
 						/>
 					</Panel>
 				}
@@ -254,7 +278,7 @@ export const IntegerBase = () => {
 						lang="ALL BASES"
 						rightMeta={
 							!result.ok ? (
-								<StatusBadge state="err">解析错误</StatusBadge>
+								<StatusBadge state="err">{t("common.error")}</StatusBadge>
 							) : null
 						}
 					>
@@ -275,7 +299,7 @@ export const IntegerBase = () => {
 								)}
 							</div>
 						) : (
-							<ErrorPane message={result.error ?? "未知错误"} />
+							<ErrorPane message={result.error ?? t("common.unknown")} />
 						)}
 					</Panel>
 				}
@@ -299,6 +323,7 @@ interface OutputRowProps {
 }
 
 const OutputRow = ({ label, base, text, copied, onCopy }: OutputRowProps) => {
+	const { t } = useTranslation();
 	return (
 		<div className="flex flex-col gap-1 border-b border-border px-3 py-2.5 last:border-b-0">
 			<div className="flex items-center gap-2">
@@ -314,20 +339,20 @@ const OutputRow = ({ label, base, text, copied, onCopy }: OutputRowProps) => {
 					onClick={onCopy}
 					disabled={!text}
 					className="inline-flex items-center gap-1 h-[20px] px-1.5 rounded-xs text-fg-muted hover:text-fg hover:bg-bg-hover text-[10.5px] disabled:opacity-50 disabled:pointer-events-none transition-colors duration-100"
-					title={`复制 ${label}`}
+					title={t("integerBase.copyLabel", { label, defaultValue: `复制 ${label}` })}
 				>
 					{copied ? (
 						<Check size={10} strokeWidth={2} />
 					) : (
 						<Copy size={10} strokeWidth={1.5} />
 					)}
-					{copied ? "已复制" : "复制"}
+					{copied ? t("common.copied") : t("common.copy")}
 				</button>
 			</div>
 			<CodeView
 				value={text}
 				whitespace="pre-wrap"
-				emptyText="(等待输入)"
+				emptyText={t("common.empty")}
 				className="!h-auto min-h-[1.6em] max-h-[120px] !px-0 !py-0 bg-transparent"
 			/>
 		</div>
@@ -344,26 +369,36 @@ interface MetaRowProps {
 }
 
 const MetaRow = ({ value, fromBase }: MetaRowProps) => {
+	const { t } = useTranslation();
 	// 位宽 = 二进制表示去掉负号的长度
 	const abs = value < 0n ? -value : value;
 	const bitWidth = abs === 0n ? 1 : abs.toString(2).length;
 	// 字节数: 向上取整到 8 位
 	const byteWidth = Math.ceil(bitWidth / 8);
-	const sign = value < 0n ? "负" : value === 0n ? "零" : "正";
+	const sign =
+		value < 0n
+			? t("integerBase.signNeg", "负")
+			: value === 0n
+				? t("integerBase.signZero", "零")
+				: t("integerBase.signPos", "正");
 
 	return (
 		<div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-bg-surface px-3 py-2 text-[11px] text-fg-muted">
 			<span>
-				源进制: <span className="font-mono text-fg">{fromBase}</span>
+				{t("integerBase.metaSourceBase", "源进制")}:{" "}
+				<span className="font-mono text-fg">{fromBase}</span>
 			</span>
 			<span>
-				符号: <span className="font-mono text-fg">{sign}</span>
+				{t("integerBase.metaSign", "符号")}:{" "}
+				<span className="font-mono text-fg">{sign}</span>
 			</span>
 			<span>
-				位宽: <span className="font-mono text-fg">{bitWidth} bit</span>
+				{t("integerBase.metaBitWidth", "位宽")}:{" "}
+				<span className="font-mono text-fg">{bitWidth} bit</span>
 			</span>
 			<span>
-				字节: <span className="font-mono text-fg">{byteWidth} B</span>
+				{t("integerBase.metaByteWidth", "字节")}:{" "}
+				<span className="font-mono text-fg">{byteWidth} B</span>
 			</span>
 		</div>
 	);
@@ -378,6 +413,7 @@ interface ErrorPaneProps {
 }
 
 const ErrorPane = ({ message }: ErrorPaneProps) => {
+	const { t } = useTranslation();
 	return (
 		<div className="flex h-full flex-col gap-3 overflow-auto bg-bg-code px-4 py-4 font-mono text-[12px] leading-[1.6]">
 			<div className="flex items-start gap-2 text-err">
@@ -387,20 +423,44 @@ const ErrorPane = ({ message }: ErrorPaneProps) => {
 					className="mt-0.5 shrink-0"
 				/>
 				<div className="flex flex-col gap-1">
-					<span className="font-medium">整数解析失败</span>
+					<span className="font-medium">
+						{t("integerBase.parseErrorTitle", "整数解析失败")}
+					</span>
 					<span className="text-fg-muted">{message}</span>
 				</div>
 			</div>
 			<div className="mt-2 rounded-sm border border-border bg-bg-surface px-3 py-2 text-fg-muted text-[11.5px]">
 				<div className="mb-1 font-sans text-fg-subtle text-[10px] uppercase tracking-[0.08em]">
-					输入说明
+					{t("integerBase.inputHintTitle", "输入说明")}
 				</div>
 				<ul className="list-disc pl-4 space-y-0.5">
-					<li>支持 2-36 任意进制, 字符集为 0-9 + A-Z (大小写不敏感)</li>
-					<li>允许前导 +/- 表示符号</li>
-					<li>允许 _ 分隔符增强可读性 (例如 1_000_000)</li>
-					<li>所有计算使用 BigInt, 支持任意大整数</li>
-					<li>请确保字符都落在所选进制的字符集内</li>
+					<li>
+						{t(
+							"integerBase.errorIssue1",
+							"支持 2-36 任意进制，字符集为 0-9 + A-Z（大小写不敏感）",
+						)}
+					</li>
+					<li>
+						{t("integerBase.errorIssue2", "允许前导 +/- 表示符号")}
+					</li>
+					<li>
+						{t(
+							"integerBase.errorIssue3",
+							"允许 _ 分隔符增强可读性（例如 1_000_000）",
+						)}
+					</li>
+					<li>
+						{t(
+							"integerBase.errorIssue4",
+							"所有计算使用 BigInt，支持任意大整数",
+						)}
+					</li>
+					<li>
+						{t(
+							"integerBase.errorIssue5",
+							"请确保字符都落在所选进制的字符集内",
+						)}
+					</li>
 				</ul>
 			</div>
 		</div>

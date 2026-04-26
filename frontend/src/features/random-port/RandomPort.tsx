@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Copy, Network, RefreshCw, Check } from "lucide-react";
 import {
 	ToolLayout,
@@ -29,6 +30,7 @@ const PORT_MIN = 1;
 const PORT_MAX = 65535;
 
 export const RandomPort = () => {
+	const { t } = useTranslation();
 	const [count, setCount] = useState<number>(5);
 	const [min, setMin] = useState<number>(1024);
 	const [max, setMax] = useState<number>(65535);
@@ -87,8 +89,8 @@ export const RandomPort = () => {
 
 	return (
 		<ToolLayout
-			title="随机端口"
-			category="生成器"
+			title={t('tools.random-port.name')}
+			category={t('groups.generator')}
 			icon={<Network size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -96,10 +98,10 @@ export const RandomPort = () => {
 						variant="default"
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
-						onClick={regenerate}
-						title="重新生成"
-					>
-						重新生成
+							onClick={regenerate}
+							title={t('randomPort.generateBtn')}
+						>
+							{t('randomPort.generateBtn')}
 					</Button>
 					<Button
 						variant="primary"
@@ -114,7 +116,7 @@ export const RandomPort = () => {
 						onClick={handleCopyAll}
 						disabled={results.length === 0}
 					>
-						{copiedAll ? "已复制" : "复制全部"}
+						{copiedAll ? t('common.copied') : t('common.copyAll')}
 					</Button>
 				</>
 			}
@@ -127,7 +129,7 @@ export const RandomPort = () => {
 					className="border-r border-border"
 					rightMeta={
 						<span className="font-mono text-[10.5px] text-fg-muted">
-							容量 {capacity}
+							{t('randomPort.portRange', '容量')} {capacity}
 						</span>
 					}
 				>
@@ -140,7 +142,7 @@ export const RandomPort = () => {
 										htmlFor="port-count"
 										className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted"
 									>
-										数量
+										{t('randomPort.options.count')}
 									</label>
 									<span className="font-mono text-[11px] text-fg">
 										{count}{" "}
@@ -169,7 +171,7 @@ export const RandomPort = () => {
 										htmlFor="port-min"
 										className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted"
 									>
-										下界 (min)
+										{t('randomPort.minLabel', '下界 (min)')}
 									</label>
 									<span className="font-mono text-[11px] text-fg">{min}</span>
 								</div>
@@ -198,7 +200,7 @@ export const RandomPort = () => {
 										htmlFor="port-max"
 										className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted"
 									>
-										上界 (max)
+										{t('randomPort.maxLabel', '上界 (max)')}
 									</label>
 									<span className="font-mono text-[11px] text-fg">{max}</span>
 								</div>
@@ -221,7 +223,7 @@ export const RandomPort = () => {
 							</div>
 
 							{/* 避开常用端口 */}
-							<FormRow label="过滤">
+							<FormRow label={t('randomPort.filterLabel', '过滤')}>
 								<label
 									className={cn(
 										"flex items-center gap-2 cursor-pointer select-none",
@@ -237,7 +239,7 @@ export const RandomPort = () => {
 										className="accent-accent"
 									/>
 									<span className="flex-1 text-[12px] text-fg">
-										避开常用端口
+										{t('randomPort.avoidCommon', '避开常用端口')}
 									</span>
 									<span className="font-mono text-[10.5px] text-fg-faint">
 										{COMMON_PORTS.size} 个
@@ -276,11 +278,11 @@ export const RandomPort = () => {
 					lang={`${results.length} 项`}
 					rightMeta={
 						results.length > 0 ? (
-							<StatusBadge state="ok">已生成</StatusBadge>
+							<StatusBadge state="ok">{t('common.valid', '已生成')}</StatusBadge>
 						) : error ? (
-							<StatusBadge state="err">参数错误</StatusBadge>
+							<StatusBadge state="err">{t('common.error', '参数错误')}</StatusBadge>
 						) : (
-							<StatusBadge state="idle">等待</StatusBadge>
+							<StatusBadge state="idle">{t('common.waitingInput', '等待')}</StatusBadge>
 						)
 					}
 				>
@@ -329,8 +331,8 @@ export const RandomPort = () => {
 													variant="ghost"
 													size="icon-sm"
 													onClick={() => handleCopyOne(i)}
-													title="复制此端口"
-													aria-label="复制此端口"
+													title={t('common.copy')}
+													aria-label={t('common.copy')}
 												>
 													{copied ? (
 														<Check

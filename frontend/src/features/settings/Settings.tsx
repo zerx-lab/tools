@@ -1,6 +1,7 @@
-import { Monitor, Moon, Sun, RotateCcw, GitBranch, ExternalLink } from "lucide-react";
+import { Monitor, Moon, Sun, RotateCcw, GitBranch, ExternalLink, Languages } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { cn } from "../../lib/cn";
-import { useSettingsStore, type ThemePreference } from "../../stores/settingsStore";
+import { useSettingsStore, type ThemePreference, type Language } from "../../stores/settingsStore";
 import { useThemeStore } from "../../stores/themeStore";
 import { useSidebarStore, DEFAULT_WIDTH } from "../../stores/sidebarStore";
 import { Button } from "../../components/ui";
@@ -19,6 +20,8 @@ import { Button } from "../../components/ui";
  * - 设置行: 左侧 label + desc, 右侧 control (与 VS Code / Linear 设置页对齐)
  */
 export const SettingsPage = () => {
+	const { t } = useTranslation();
+
 	return (
 		<div
 			className={cn(
@@ -39,11 +42,14 @@ export const SettingsPage = () => {
 						"mb-6",
 					)}
 				>
-					设置
+					{t("settings.title")}
 				</h1>
 
 				{/* ─── 外观 ─── */}
 				<AppearanceSection />
+
+				{/* ─── 语言 ─── */}
+				<LanguageSection />
 
 				{/* ─── 布局 ─── */}
 				<LayoutSection />
@@ -131,9 +137,13 @@ const SettingRow = ({ label, desc, children }: SettingRowProps) => (
    ═══════════════════════════════════════════════════════════════ */
 
 const AppearanceSection = () => {
+	const { t } = useTranslation();
 	return (
-		<SettingsSection title="外观">
-			<SettingRow label="主题" desc="选择界面的颜色主题">
+		<SettingsSection title={t("settings.appearance.title")}>
+			<SettingRow
+				label={t("settings.appearance.theme.label")}
+				desc={t("settings.appearance.theme.desc")}
+			>
 				<ThemePicker />
 			</SettingRow>
 		</SettingsSection>
@@ -144,29 +154,30 @@ const AppearanceSection = () => {
 
 interface ThemeOption {
 	value: ThemePreference;
-	label: string;
+	labelKey: string;
 	icon: React.ReactNode;
 }
 
 const THEME_OPTIONS: ThemeOption[] = [
 	{
 		value: "light",
-		label: "浅色",
+		labelKey: "settings.appearance.theme.light",
 		icon: <Sun size={13} strokeWidth={1.5} />,
 	},
 	{
 		value: "dark",
-		label: "深色",
+		labelKey: "settings.appearance.theme.dark",
 		icon: <Moon size={13} strokeWidth={1.5} />,
 	},
 	{
 		value: "system",
-		label: "跟随系统",
+		labelKey: "settings.appearance.theme.system",
 		icon: <Monitor size={13} strokeWidth={1.5} />,
 	},
 ];
 
 const ThemePicker = () => {
+	const { t } = useTranslation();
 	const themePreference = useSettingsStore((s) => s.themePreference);
 	const setThemePreference = useSettingsStore((s) => s.setThemePreference);
 	// 读取当前实际主题，用于在 system 模式下展示选中态
@@ -179,10 +190,11 @@ const ThemePicker = () => {
 				"rounded-md border border-border bg-bg-raised p-0.5",
 			)}
 			role="radiogroup"
-			aria-label="主题选择"
+			aria-label={t("settings.appearance.theme.ariaLabel")}
 		>
 			{THEME_OPTIONS.map((opt) => {
 				const isSelected = themePreference === opt.value;
+				const label = t(opt.labelKey);
 				return (
 					<button
 						key={opt.value}
@@ -202,12 +214,98 @@ const ThemePicker = () => {
 						)}
 						title={
 							opt.value === "system"
-								? `跟随系统 (当前: ${currentTheme === "dark" ? "深色" : "浅色"})`
-								: opt.label
+								? t("settings.appearance.theme.systemCurrent", {
+										current: currentTheme === "dark"
+											? t("settings.appearance.theme.currentDark")
+											: t("settings.appearance.theme.currentLight"),
+								  })
+								: label
 						}
 					>
 						{opt.icon}
-						<span>{opt.label}</span>
+						<span>{label}</span>
+					</button>
+				);
+			})}
+		</div>
+	);
+};
+
+/* ═══════════════════════════════════════════════════════════════
+   语言区块
+   ═══════════════════════════════════════════════════════════════ */
+
+const LanguageSection = () => {
+	const { t } = useTranslation();
+	return (
+		<SettingsSection title={t("settings.language.title")}>
+			<SettingRow
+				label={t("settings.language.label")}
+				desc={t("settings.language.desc")}
+			>
+				<LanguagePicker />
+			</SettingRow>
+		</SettingsSection>
+	);
+};
+
+interface LanguageOption {
+	value: Language;
+	labelKey: string;
+	icon: React.ReactNode;
+}
+
+const LANGUAGE_OPTIONS: LanguageOption[] = [
+	{
+		value: "zh",
+		labelKey: "settings.language.zh",
+		icon: <span className="text-[12px]">中</span>,
+	},
+	{
+		value: "en",
+		labelKey: "settings.language.en",
+		icon: <Languages size={13} strokeWidth={1.5} />,
+	},
+];
+
+const LanguagePicker = () => {
+	const { t } = useTranslation();
+	const language = useSettingsStore((s) => s.language);
+	const setLanguage = useSettingsStore((s) => s.setLanguage);
+
+	return (
+		<div
+			className={cn(
+				"flex items-center gap-1",
+				"rounded-md border border-border bg-bg-raised p-0.5",
+			)}
+			role="radiogroup"
+			aria-label={t("settings.language.ariaLabel")}
+		>
+			{LANGUAGE_OPTIONS.map((opt) => {
+				const isSelected = language === opt.value;
+				const label = t(opt.labelKey);
+				return (
+					<button
+						key={opt.value}
+						type="button"
+						role="radio"
+						aria-checked={isSelected}
+						onClick={() => setLanguage(opt.value)}
+						className={cn(
+							"inline-flex items-center gap-1.5",
+							"px-2.5 py-1 rounded-[4px]",
+							"text-[11.5px] font-medium",
+							"transition-colors duration-100",
+							"select-none",
+							isSelected
+								? "bg-bg-surface text-fg shadow-sm border border-border"
+								: "text-fg-muted hover:text-fg hover:bg-bg-hover",
+						)}
+						title={label}
+					>
+						{opt.icon}
+						<span>{label}</span>
 					</button>
 				);
 			})}
@@ -220,6 +318,7 @@ const ThemePicker = () => {
    ═══════════════════════════════════════════════════════════════ */
 
 const LayoutSection = () => {
+	const { t } = useTranslation();
 	const width = useSidebarStore((s) => s.width);
 	const collapsed = useSidebarStore((s) => s.collapsed);
 	const resetWidth = useSidebarStore((s) => s.resetWidth);
@@ -233,10 +332,10 @@ const LayoutSection = () => {
 	};
 
 	return (
-		<SettingsSection title="布局">
+		<SettingsSection title={t("settings.layout.title")}>
 			<SettingRow
-				label="侧边栏"
-				desc="当前宽度可通过拖拽右边缘调整，双击重置"
+				label={t("settings.layout.sidebar.label")}
+				desc={t("settings.layout.sidebar.desc")}
 			>
 				<div className="flex items-center gap-2">
 					{/* 当前状态指示 */}
@@ -246,7 +345,9 @@ const LayoutSection = () => {
 							"bg-bg-raised border border-border rounded px-2 py-0.5",
 						)}
 					>
-						{collapsed ? "已折叠" : `${width} px`}
+						{collapsed
+							? t("settings.layout.sidebar.collapsed")
+							: `${width} ${t("settings.layout.sidebar.unit")}`}
 					</span>
 
 					{/* 重置按钮 */}
@@ -256,9 +357,9 @@ const LayoutSection = () => {
 						leftIcon={<RotateCcw size={11} strokeWidth={1.5} />}
 						onClick={handleReset}
 						disabled={isDefault}
-						title="重置为默认宽度"
+						title={t("settings.layout.sidebar.resetTitle")}
 					>
-						重置
+						{t("settings.layout.sidebar.resetBtn")}
 					</Button>
 				</div>
 			</SettingRow>
@@ -271,8 +372,9 @@ const LayoutSection = () => {
    ═══════════════════════════════════════════════════════════════ */
 
 const AboutSection = () => {
+	const { t } = useTranslation();
 	return (
-		<SettingsSection title="关于">
+		<SettingsSection title={t("settings.about.title")}>
 			{/* 应用信息 */}
 			<div className="px-4 py-4 flex items-start gap-4">
 				{/* 应用图标区 */}
@@ -302,21 +404,21 @@ const AboutSection = () => {
 						</span>
 					</div>
 					<p className="text-[11.5px] text-fg-muted leading-relaxed">
-						一个为开发者打造的工具集，集成 70+ 常用工具，开箱即用。
+						{t("settings.about.description")}
 					</p>
 				</div>
 			</div>
 
 			{/* 链接列表 */}
 			<AboutLinkRow
-				label="GitHub 仓库"
+				label={t("settings.about.github")}
 				href="https://github.com/zerx-lab/ztool"
-				desc="查看源代码、提交 Issue 或 PR"
+				desc={t("settings.about.githubDesc")}
 			/>
 			<AboutLinkRow
-				label="报告问题"
+				label={t("settings.about.report")}
 				href="https://github.com/zerx-lab/ztool/issues"
-				desc="发现 Bug 或有功能建议？欢迎反馈"
+				desc={t("settings.about.reportDesc")}
 			/>
 		</SettingsSection>
 	);

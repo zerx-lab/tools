@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Check,
 	Copy,
@@ -113,6 +114,7 @@ const PRESETS: ReadonlyArray<{ expr: string; hint: string }> = [
 ];
 
 export const Crontab = () => {
+	const { t } = useTranslation();
 	const [input, setInput] = useState<string>(SAMPLE_EXPR);
 	const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
@@ -157,8 +159,8 @@ export const Crontab = () => {
 
 	return (
 		<ToolLayout
-			title="Crontab 解析"
-			category="计量"
+			title={t('tools.crontab.name')}
+			category={t('groups.measure')}
 			icon={<Workflow size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -167,18 +169,18 @@ export const Crontab = () => {
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="加载示例表达式"
+						title={t('common.sample')}
 					>
-						示例
+						{t('common.sample')}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
-						title="清空输入"
+						title={t('common.clear')}
 					>
-						清空
+						{t('common.clear')}
 					</Button>
 					<Button
 						variant="primary"
@@ -193,7 +195,7 @@ export const Crontab = () => {
 						onClick={handleCopyAll}
 						disabled={!parts}
 					>
-						{copiedKey === "all" ? "已复制" : "复制全部"}
+						{copiedKey === "all" ? t('common.copied') : t('common.copyAll')}
 					</Button>
 				</>
 			}
@@ -208,12 +210,12 @@ export const Crontab = () => {
 				lang={parts ? "PARSED" : "EXPR"}
 				rightMeta={
 					hasError ? (
-						<StatusBadge state="err">解析错误</StatusBadge>
+						<StatusBadge state="err">{t('common.invalid', '解析错误')}</StatusBadge>
 					) : parts ? (
-						<StatusBadge state="ok">有效</StatusBadge>
+						<StatusBadge state="ok">{t('common.valid')}</StatusBadge>
 					) : (
 						<Chip variant="default" size="sm">
-							等待输入
+							{t('common.waitingInput')}
 						</Chip>
 					)
 				}
@@ -225,16 +227,16 @@ export const Crontab = () => {
 							htmlFor="cron-input"
 							className="text-[11px] font-medium text-fg-muted uppercase tracking-[0.06em] shrink-0"
 						>
-							表达式
+							{t('crontab.inputLabel')}
 						</label>
 						<Input
 							id="cron-input"
 							mono
 							value={input}
 							onChange={(e) => setInput(e.target.value)}
-							placeholder='例如 "*/5 * * * *" 或 "@daily"'
+							placeholder={t('crontab.inputPlaceholder')}
 							className="flex-1"
-							aria-label="cron 表达式"
+							aria-label={t('crontab.inputLabel')}
 						/>
 					</div>
 
@@ -264,7 +266,7 @@ export const Crontab = () => {
 
 					{parts && (
 						<div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-							<Section title="字段拆分">
+							<Section title={t('crontab.fieldsTitle', '字段拆分')}>
 								<FieldRow
 									label="minute"
 									value={parts.minute}
@@ -302,7 +304,7 @@ export const Crontab = () => {
 								/>
 							</Section>
 
-							<Section title="下次 5 次触发">
+							<Section title={t('crontab.nextRuns')}>
 								{result.nextTimes && result.nextTimes.length > 0 ? (
 									result.nextTimes.map((d, i) => (
 										<NextRow
@@ -327,7 +329,7 @@ export const Crontab = () => {
 						</div>
 					)}
 
-					<Section title="速查表" className="mt-3">
+					<Section title={t('crontab.presets')} className="mt-3">
 						<div className="grid grid-cols-1 gap-1 sm:grid-cols-2 lg:grid-cols-3">
 							{PRESETS.map((p) => (
 								<button

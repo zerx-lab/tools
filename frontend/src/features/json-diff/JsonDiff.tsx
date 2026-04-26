@@ -17,6 +17,7 @@ import { Button, Chip } from "../../components/ui";
 import { copyToClipboard } from "../../lib/toolkit";
 import { cn } from "../../lib/cn";
 import { diffJsonText, type DiffEntry, type DiffStatus } from "./lib";
+import { useTranslation } from "react-i18next";
 
 /**
  * JsonDiff — JSON 结构化对比页面
@@ -58,12 +59,7 @@ interface DiffResult {
 	error?: string;
 }
 
-const STATUS_LABEL: Record<DiffStatus, string> = {
-	equal: "相等",
-	added: "新增",
-	removed: "删除",
-	changed: "变更",
-};
+
 
 const STATUS_COLOR: Record<DiffStatus, string> = {
 	equal: "text-fg-muted",
@@ -82,6 +78,13 @@ const renderValue = (v: unknown): string => {
 };
 
 export const JsonDiff = () => {
+	const { t } = useTranslation();
+	const STATUS_LABEL: Record<DiffStatus, string> = {
+		equal: t("jsonDiff.statusEqual", "相等"),
+		added: t("jsonDiff.statusAdded", "新增"),
+		removed: t("jsonDiff.statusRemoved", "删除"),
+		changed: t("jsonDiff.statusChanged", "变更"),
+	};
 	const [left, setLeft] = useState(SAMPLE_LEFT);
 	const [right, setRight] = useState(SAMPLE_RIGHT);
 	const [copied, setCopied] = useState(false);
@@ -135,8 +138,8 @@ export const JsonDiff = () => {
 
 	return (
 		<ToolLayout
-			title="JSON 对比"
-			category="数据"
+			title={t("tools.json-diff.name")}
+			category={t("groups.data")}
 			icon={<GitCompare size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -146,7 +149,7 @@ export const JsonDiff = () => {
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
 					>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button
 						variant="default"
@@ -154,10 +157,10 @@ export const JsonDiff = () => {
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
 					>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button variant="default" size="sm" onClick={handleSwap}>
-						互换
+						{t("common.swap")}
 					</Button>
 					<Button
 						variant="primary"
@@ -172,7 +175,7 @@ export const JsonDiff = () => {
 						onClick={handleCopy}
 						disabled={!result.ok || result.entries.length === 0}
 					>
-						{copied ? "已复制" : "复制差异"}
+						{copied ? t("common.copied") : t("jsonDiff.copyDiff", "复制差异")}
 					</Button>
 				</>
 			}
@@ -186,15 +189,15 @@ export const JsonDiff = () => {
 						className="border-r border-border"
 						rightMeta={
 							<Chip variant="default" size="sm">
-								左侧
+								{t("jsonDiff.leftPanel", "左侧")}
 							</Chip>
 						}
 					>
 						<CodeArea
 							value={left}
 							onChange={setLeft}
-							placeholder="左侧 JSON…"
-							aria-label="左侧 JSON"
+							placeholder={t("jsonDiff.leftPlaceholder")}
+							aria-label={t("jsonDiff.leftPanel", "左侧 JSON")}
 							language="json"
 						/>
 					</Panel>
@@ -203,15 +206,15 @@ export const JsonDiff = () => {
 						lang="JSON"
 						rightMeta={
 							<Chip variant="default" size="sm">
-								右侧
+								{t("jsonDiff.rightPanel", "右侧")}
 							</Chip>
 						}
 					>
 						<CodeArea
 							value={right}
 							onChange={setRight}
-							placeholder="右侧 JSON…"
-							aria-label="右侧 JSON"
+							placeholder={t("jsonDiff.rightPlaceholder")}
+							aria-label={t("jsonDiff.rightPanel", "右侧 JSON")}
 							language="json"
 						/>
 					</Panel>
@@ -231,7 +234,7 @@ export const JsonDiff = () => {
 									<span>={summary.equal}</span>
 								</div>
 							) : (
-								<StatusBadge state="err">解析错误</StatusBadge>
+								<StatusBadge state="err">{t("jsonFormatter.error.parse", "解析错误")}</StatusBadge>
 							)
 						}
 					>
@@ -239,7 +242,7 @@ export const JsonDiff = () => {
 							<div className="scrollbar-thin h-full overflow-auto">
 								{result.entries.length === 0 ? (
 									<div className="flex h-full items-center justify-center text-fg-faint text-[12px]">
-										(等待输入或两侧相等)
+										{t("jsonDiff.noDiff", "等待输入或两侧相等")}
 									</div>
 								) : (
 									<table className="w-full font-mono text-[12px]">
@@ -295,7 +298,7 @@ export const JsonDiff = () => {
 										className="mt-0.5 shrink-0"
 									/>
 									<div className="flex flex-col gap-1">
-										<span className="font-medium">JSON 对比失败</span>
+										<span className="font-medium">{t("jsonDiff.parseFailed", "JSON 对比失败")}</span>
 										<span className="text-fg-muted">{result.error}</span>
 									</div>
 								</div>

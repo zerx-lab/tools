@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Check,
 	Copy,
@@ -88,6 +89,7 @@ const runParse = (input: string, country: CountryCode): ParseState => {
 };
 
 export const Phone = () => {
+	const { t } = useTranslation();
 	const [input, setInput] = useState<string>(SAMPLE_INPUT);
 	const [country, setCountry] = useState<CountryCode>(SAMPLE_COUNTRY);
 	const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -132,19 +134,19 @@ export const Phone = () => {
 
 	return (
 		<ToolLayout
-			title="电话号码解析"
-			category="校验"
+			title={t('tools.phone.name')}
+			category={t('groups.validator')}
 			icon={<PhoneIcon size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
 					{/* 默认国家选择 */}
 					<label className="flex items-center gap-1.5 text-[11px] text-fg-muted select-none">
-						<span>默认国家</span>
+						<span>{t('phone.countryLabel')}</span>
 						<select
 							value={country}
 							onChange={(e) => setCountry(e.target.value as CountryCode)}
 							className="h-[22px] px-1.5 rounded-sm border border-border-strong bg-bg-raised text-fg text-[11px] font-mono outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-line focus-visible:outline-offset-1"
-							aria-label="默认国家"
+							aria-label={t('phone.countryLabel')}
 						>
 							{COUNTRIES.map((c) => (
 								<option key={c.code} value={c.code}>
@@ -161,18 +163,18 @@ export const Phone = () => {
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="加载示例号码"
+						title={t('common.sample')}
 					>
-						示例
+						{t('common.sample')}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
-						title="清空输入"
+						title={t('common.clear')}
 					>
-						清空
+						{t('common.clear')}
 					</Button>
 					<Button
 						variant="primary"
@@ -187,7 +189,7 @@ export const Phone = () => {
 						onClick={handleCopyAll}
 						disabled={empty}
 					>
-						{copiedKey === "all" ? "已复制" : "复制全部"}
+						{copiedKey === "all" ? t('common.copied') : t('common.copyAll')}
 					</Button>
 				</>
 			}
@@ -202,12 +204,12 @@ export const Phone = () => {
 				lang={info.country || country}
 				rightMeta={
 					status === "ok" ? (
-						<StatusBadge state="ok">通过校验</StatusBadge>
+						<StatusBadge state="ok">{t('phone.status.valid')}</StatusBadge>
 					) : status === "err" ? (
-						<StatusBadge state="err">校验未通过</StatusBadge>
+						<StatusBadge state="err">{t('phone.status.invalid')}</StatusBadge>
 					) : (
 						<Chip variant="default" size="sm">
-							等待输入
+							{t('common.waitingInput')}
 						</Chip>
 					)
 				}
@@ -217,19 +219,19 @@ export const Phone = () => {
 					<div className="mb-3 flex items-center gap-2">
 						<label
 							htmlFor="phone-input"
-							className="text-[11px] font-medium text-fg-muted uppercase tracking-[0.06em] shrink-0"
-						>
-							号码
-						</label>
-						<Input
-							id="phone-input"
-							mono
-							value={input}
-							onChange={(e) => setInput(e.target.value)}
-							placeholder="例如 13800138000 或 +1 415 555 2671"
-							className="flex-1"
-							aria-label="电话号码输入"
-						/>
+								className="text-[11px] font-medium text-fg-muted uppercase tracking-[0.06em] shrink-0"
+							>
+								{t('phone.inputLabel', '号码')}
+							</label>
+							<Input
+								id="phone-input"
+								mono
+								value={input}
+								onChange={(e) => setInput(e.target.value)}
+								placeholder={t('phone.inputPlaceholder')}
+								className="flex-1"
+								aria-label={t('phone.inputPlaceholder')}
+							/>
 					</div>
 
 					{!empty && !info.valid && (
@@ -247,34 +249,34 @@ export const Phone = () => {
 
 					{!empty && (
 						<div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-							<Section title="字段拆分">
-								<FieldRow
-									label="原始"
-									value={info.raw || "—"}
-									copied={copiedKey === "raw"}
-									onCopy={() => handleCopy("raw", info.raw)}
-								/>
-								<FieldRow
-									label="E.164"
-									value={info.e164 || "—"}
-									copied={copiedKey === "e164"}
-									onCopy={() => handleCopy("e164", info.e164)}
-								/>
-								<FieldRow
-									label="国家"
-									value={info.country || "—"}
-									copied={copiedKey === "country"}
-									onCopy={() => handleCopy("country", info.country)}
-								/>
-								<FieldRow
-									label="区号"
-									value={info.areaCode ?? "—"}
-									copied={copiedKey === "area"}
-									onCopy={() =>
-										handleCopy("area", info.areaCode ?? "")
-									}
-								/>
-							</Section>
+							<Section title={t('phone.fieldsTitle', '字段拆分')}>
+									<FieldRow
+										label={t('phone.labels.international', '原始')}
+										value={info.raw || "—"}
+										copied={copiedKey === "raw"}
+										onCopy={() => handleCopy("raw", info.raw)}
+									/>
+									<FieldRow
+										label={t('phone.labels.e164')}
+										value={info.e164 || "—"}
+										copied={copiedKey === "e164"}
+										onCopy={() => handleCopy("e164", info.e164)}
+									/>
+									<FieldRow
+										label={t('phone.labels.country')}
+										value={info.country || "—"}
+										copied={copiedKey === "country"}
+										onCopy={() => handleCopy("country", info.country)}
+									/>
+									<FieldRow
+										label={t('phone.labels.national', '区号')}
+										value={info.areaCode ?? "—"}
+										copied={copiedKey === "area"}
+										onCopy={() =>
+											handleCopy("area", info.areaCode ?? "")
+										}
+									/>
+								</Section>
 
 							<Section title="规范化">
 								<div className="rounded-sm border border-border bg-bg-surface px-3 py-3 flex flex-col gap-1">
@@ -292,14 +294,14 @@ export const Phone = () => {
 													handleCopy("formatted", info.formatted)
 												}
 												className="inline-flex items-center gap-1 h-[22px] px-2 rounded-xs text-fg-muted hover:text-fg hover:bg-bg-hover text-[11px] transition-colors duration-100"
-												title="复制格式化"
-											>
-												{copiedKey === "formatted" ? (
-													<Check size={11} strokeWidth={2} />
-												) : (
-													<Copy size={11} strokeWidth={1.5} />
-												)}
-												{copiedKey === "formatted" ? "已复制" : "复制"}
+													title={t('common.copy')}
+												>
+													{copiedKey === "formatted" ? (
+														<Check size={11} strokeWidth={2} />
+													) : (
+														<Copy size={11} strokeWidth={1.5} />
+													)}
+													{copiedKey === "formatted" ? t('common.copied') : t('common.copy')}
 											</button>
 										</div>
 									) : (
@@ -311,7 +313,7 @@ export const Phone = () => {
 
 								<div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-fg-muted">
 									<span>
-										合规:{" "}
+										{t('phone.labels.valid')}:{" "}
 										<span
 											className={
 												info.valid
@@ -319,7 +321,7 @@ export const Phone = () => {
 													: "text-err font-medium"
 											}
 										>
-											{info.valid ? "是" : "否"}
+											{info.valid ? t('common.valid') : t('common.invalid')}
 										</span>
 									</span>
 									{info.e164 && (

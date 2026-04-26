@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Copy, Type, Check, Trash2 } from "lucide-react";
 import {
 	ToolLayout,
@@ -29,6 +30,7 @@ import { toAsciiArt } from "./lib";
 const SAMPLE_INPUT = "ZTOOL!";
 
 export const AsciiArt = () => {
+	const { t } = useTranslation();
 	const [input, setInput] = useState<string>(SAMPLE_INPUT);
 	const [copied, setCopied] = useState(false);
 
@@ -59,13 +61,13 @@ export const AsciiArt = () => {
 
 	return (
 		<ToolLayout
-			title="ASCII 艺术字"
-			category="文本"
+			title={t("tools.ascii-art.name")}
+			category={t("groups.text")}
 			icon={<Type size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
 					<Button variant="default" size="sm" onClick={handleSample}>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button
 						variant="default"
@@ -73,7 +75,7 @@ export const AsciiArt = () => {
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
 					>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button
 						variant="primary"
@@ -88,7 +90,7 @@ export const AsciiArt = () => {
 						onClick={handleCopy}
 						disabled={!output.trim()}
 					>
-						{copied ? "已复制" : "复制"}
+						{copied ? t("common.copied") : t("common.copy")}
 					</Button>
 				</>
 			}
@@ -101,7 +103,8 @@ export const AsciiArt = () => {
 						className="border-r border-border"
 						rightMeta={
 							<span className="font-mono text-[10.5px] text-fg-muted">
-								{inputStats.bytes} B · {input.length} 字符
+								{inputStats.bytes} B · {input.length}{" "}
+								{t("asciiArt.charsUnit", "字符")}
 							</span>
 						}
 					>
@@ -110,8 +113,8 @@ export const AsciiArt = () => {
 								<CodeArea
 									value={input}
 									onChange={setInput}
-									placeholder="在此输入要变成 ASCII 艺术字的短文本…"
-									aria-label="待转换文本"
+									placeholder={t("asciiArt.inputPlaceholder")}
+									aria-label={t("asciiArt.inputAriaLabel", "待转换文本")}
 								/>
 							</div>
 							{/* 提示 */}
@@ -123,11 +126,17 @@ export const AsciiArt = () => {
 							>
 								<div className="text-[10.5px] text-fg-faint leading-[1.6]">
 									<p>
-										5 行 block 字体, 自实现. 覆盖 A-Z / 0-9 与{" "}
+										{t(
+											"asciiArt.hint1",
+											"5 行 block 字体, 自实现. 覆盖 A-Z / 0-9 与",
+										)}{" "}
 										<code className="font-mono">! ? . , : -</code>.
 									</p>
 									<p className="mt-1">
-										大小写不敏感; 中文 / emoji 等未识别字符会渲染为空白块, 不抛错.
+										{t(
+											"asciiArt.hint2",
+											"大小写不敏感; 中文 / emoji 等未识别字符会渲染为空白块, 不抛错.",
+										)}
 									</p>
 								</div>
 							</div>
@@ -142,16 +151,20 @@ export const AsciiArt = () => {
 							output.trim() ? (
 								<div className="flex items-center gap-1.5">
 									{hasUnknown ? (
-										<StatusBadge state="warn">含未识别字符</StatusBadge>
+										<StatusBadge state="warn">
+											{t("asciiArt.hasUnknown", "含未识别字符")}
+										</StatusBadge>
 									) : (
-										<StatusBadge state="ok">已生成</StatusBadge>
+										<StatusBadge state="ok">
+											{t("asciiArt.generated", "已生成")}
+										</StatusBadge>
 									)}
 									<span className="font-mono text-[10.5px] text-fg-muted">
-										{outputStats.bytes} B · 5 行
+										{outputStats.bytes} B · 5 {t("common.lines")}
 									</span>
 								</div>
 							) : (
-								<StatusBadge state="idle">等待输入</StatusBadge>
+								<StatusBadge state="idle">{t("common.waitingInput")}</StatusBadge>
 							)
 						}
 					>
@@ -162,12 +175,14 @@ export const AsciiArt = () => {
 									"font-mono text-[12px] leading-[1.15] text-fg",
 									"whitespace-pre select-all",
 								)}
-								aria-label="ASCII 艺术字输出"
+								aria-label={t("asciiArt.outputAriaLabel", "ASCII 艺术字输出")}
 							>
 								{output.trim() ? (
 									output
 								) : (
-									<span className="text-fg-faint">(等待输入)</span>
+									<span className="text-fg-faint">
+										({t("common.waitingInput")})
+									</span>
 								)}
 							</pre>
 						</div>

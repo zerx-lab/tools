@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	ArrowLeftRight,
 	Check,
@@ -74,6 +75,7 @@ const runConvert = (
 };
 
 export const UrlEncode = () => {
+	const { t } = useTranslation();
 	const [direction, setDirection] = useState<Direction>("encode");
 	const [mode, setMode] = useState<EncodeMode>("component");
 	const [input, setInput] = useState<string>(SAMPLE_TEXT);
@@ -124,8 +126,8 @@ export const UrlEncode = () => {
 
 	return (
 		<ToolLayout
-			title="URL 编码"
-			category="转换器"
+			title={t("tools.url-encode.name")}
+			category={t("groups.converter")}
 			icon={<Link2 size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -143,27 +145,27 @@ export const UrlEncode = () => {
 						size="sm"
 						leftIcon={<ArrowLeftRight size={11} strokeWidth={1.5} />}
 						onClick={handleSwap}
-						title="切换方向 (并把输出搬到输入侧)"
+						title={t("urlEncode.swapTitle", "切换方向（并把输出搬到输入侧）")}
 					>
-						互换
+						{t("common.swap")}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="加载示例数据"
+						title={t("urlEncode.sampleTitle", "加载示例数据")}
 					>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
-						title="清空输入"
+						title={t("urlEncode.clearTitle", "清空输入")}
 					>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button
 						variant="primary"
@@ -178,7 +180,7 @@ export const UrlEncode = () => {
 						onClick={handleCopy}
 						disabled={!result.ok || !result.output}
 					>
-						{copied ? "已复制" : "复制"}
+						{copied ? t("common.copied") : t("common.copy")}
 					</Button>
 				</>
 			}
@@ -191,7 +193,7 @@ export const UrlEncode = () => {
 						className="border-r border-border"
 						rightMeta={
 							<span className="font-mono text-[10.5px] text-fg-muted">
-								{inputStats.bytes} B · {inputStats.lines} 行
+								{inputStats.bytes} B · {inputStats.lines} {t("common.lines")}
 							</span>
 						}
 					>
@@ -200,10 +202,13 @@ export const UrlEncode = () => {
 							onChange={setInput}
 							placeholder={
 								direction === "encode"
-									? "在此输入需要编码的文本 / URL…"
-									: "在此粘贴 URL 编码字符串 (支持 + 转空格)…"
+									? t("urlEncode.inputPlaceholder")
+									: t(
+											"urlEncode.decodePlaceholder",
+											"在此粘贴 URL 编码字符串（支持 + 转空格）…",
+										)
 							}
-							aria-label="URL 编码输入"
+							aria-label={t("urlEncode.inputAriaLabel", "URL 编码输入")}
 						/>
 					</Panel>
 				}
@@ -215,18 +220,19 @@ export const UrlEncode = () => {
 							<div className="flex items-center gap-1.5">
 								{result.ok ? (
 									result.output ? (
-										<StatusBadge state="ok">有效</StatusBadge>
+										<StatusBadge state="ok">{t("common.valid")}</StatusBadge>
 									) : (
 										<Chip variant="default" size="sm">
-											等待输入
+											{t("common.waitingInput")}
 										</Chip>
 									)
 								) : (
-									<StatusBadge state="err">解析错误</StatusBadge>
+									<StatusBadge state="err">{t("common.error")}</StatusBadge>
 								)}
 								{result.ok && result.output && (
 									<span className="font-mono text-[10.5px] text-fg-muted">
-										{outputStats.bytes} B · {outputStats.lines} 行
+										{outputStats.bytes} B · {outputStats.lines}{" "}
+										{t("common.lines")}
 									</span>
 								)}
 							</div>
@@ -236,10 +242,10 @@ export const UrlEncode = () => {
 							<CodeView
 								value={result.output}
 								whitespace="pre-wrap"
-								emptyText="(等待输入)"
+								emptyText={t("common.empty")}
 							/>
 						) : (
-							<ErrorPane message={result.error ?? "未知错误"} />
+							<ErrorPane message={result.error ?? t("common.unknown")} />
 						)}
 					</Panel>
 				}
@@ -260,9 +266,10 @@ interface DirectionSwitchProps {
 }
 
 const DirectionSwitch = ({ value, onChange }: DirectionSwitchProps) => {
+	const { t } = useTranslation();
 	const options: { label: string; value: Direction }[] = [
-		{ label: "编码", value: "encode" },
-		{ label: "解码", value: "decode" },
+		{ label: t("urlEncode.direction.encode"), value: "encode" },
+		{ label: t("urlEncode.direction.decode"), value: "decode" },
 	];
 	return (
 		<div
@@ -302,16 +309,23 @@ interface ModeSwitchProps {
 }
 
 const ModeSwitch = ({ value, onChange }: ModeSwitchProps) => {
+	const { t } = useTranslation();
 	const options: { label: string; value: EncodeMode; hint: string }[] = [
 		{
 			label: "Component",
 			value: "component",
-			hint: "encodeURIComponent — 全部保留字符也会被编码 (适合 URL 参数)",
+			hint: t(
+				"urlEncode.modeComponentHint",
+				"encodeURIComponent — 全部保留字符也会被编码（适合 URL 参数）",
+			),
 		},
 		{
 			label: "Full URL",
 			value: "full",
-			hint: "encodeURI — 保留 : / ? # & = 等结构字符",
+			hint: t(
+				"urlEncode.modeFullHint",
+				"encodeURI — 保留 : / ? # & = 等结构字符",
+			),
 		},
 	];
 	return (
@@ -352,6 +366,7 @@ interface ErrorPaneProps {
 }
 
 const ErrorPane = ({ message }: ErrorPaneProps) => {
+	const { t } = useTranslation();
 	return (
 		<div className="flex h-full flex-col gap-3 overflow-auto bg-bg-code px-4 py-4 font-mono text-[12px] leading-[1.6]">
 			<div className="flex items-start gap-2 text-err">
@@ -361,19 +376,41 @@ const ErrorPane = ({ message }: ErrorPaneProps) => {
 					className="mt-0.5 shrink-0"
 				/>
 				<div className="flex flex-col gap-1">
-					<span className="font-medium">URL 解析失败</span>
+					<span className="font-medium">
+						{t("urlEncode.parseErrorTitle", "URL 解析失败")}
+					</span>
 					<span className="text-fg-muted">{message}</span>
 				</div>
 			</div>
 			<div className="mt-2 rounded-sm border border-border bg-bg-surface px-3 py-2 text-fg-muted text-[11.5px]">
 				<div className="mb-1 font-sans text-fg-subtle text-[10px] uppercase tracking-[0.08em]">
-					常见问题
+					{t("urlEncode.commonIssues", "常见问题")}
 				</div>
 				<ul className="list-disc pl-4 space-y-0.5">
-					<li>检查 % 后是否跟了完整的两位十六进制字符 (例如 %20)</li>
-					<li>多字节字符 (UTF-8) 的 % 序列是否被截断</li>
-					<li>表单语义下 + 会被解码为空格, 如不想要请先把 + 替换为 %2B</li>
-					<li>编码方向若选错, 把 encode / decode 互换试试</li>
+					<li>
+						{t(
+							"urlEncode.errorIssue1",
+							"检查 % 后是否跟了完整的两位十六进制字符（例如 %20）",
+						)}
+					</li>
+					<li>
+						{t(
+							"urlEncode.errorIssue2",
+							"多字节字符（UTF-8）的 % 序列是否被截断",
+						)}
+					</li>
+					<li>
+						{t(
+							"urlEncode.errorIssue3",
+							"表单语义下 + 会被解码为空格，如不想要请先把 + 替换为 %2B",
+						)}
+					</li>
+					<li>
+						{t(
+							"urlEncode.errorIssue4",
+							"编码方向若选错，把 encode / decode 互换试试",
+						)}
+					</li>
 				</ul>
 			</div>
 		</div>

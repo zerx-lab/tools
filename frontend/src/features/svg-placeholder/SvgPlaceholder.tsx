@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Copy, Image as ImageIcon, RefreshCw, Check, Download } from "lucide-react";
 import {
 	ToolLayout,
@@ -26,6 +27,7 @@ const MIN_DIM = 32;
 const MAX_DIM = 1600;
 
 export const SvgPlaceholder = () => {
+	const { t } = useTranslation();
 	const [width, setWidth] = useState<number>(640);
 	const [height, setHeight] = useState<number>(360);
 	const [text, setText] = useState<string>("");
@@ -97,8 +99,8 @@ export const SvgPlaceholder = () => {
 
 	return (
 		<ToolLayout
-			title="SVG 占位图"
-			category="生成器"
+			title={t('tools.svg-placeholder.name')}
+			category={t('groups.generator')}
 			icon={<ImageIcon size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -106,10 +108,10 @@ export const SvgPlaceholder = () => {
 						variant="default"
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
-						onClick={regenerate}
-						title="重新生成"
-					>
-						重新生成
+							onClick={regenerate}
+							title={t('common.generate')}
+						>
+							{t('common.generate')}
 					</Button>
 					<Button
 						variant="default"
@@ -133,7 +135,7 @@ export const SvgPlaceholder = () => {
 						onClick={handleCopySrc}
 						disabled={!svg}
 					>
-						{copiedSrc ? "已复制" : "复制源码"}
+						{copiedSrc ? t('common.copied') : t('svgPlaceholder.copyBtn')}
 					</Button>
 				</>
 			}
@@ -150,7 +152,7 @@ export const SvgPlaceholder = () => {
 							{/* 宽 */}
 							<DimSlider
 								id="svg-width"
-								label="宽度"
+								label={t('svgPlaceholder.options.width')}
 								value={width}
 								onChange={setWidth}
 							/>
@@ -158,14 +160,14 @@ export const SvgPlaceholder = () => {
 							{/* 高 */}
 							<DimSlider
 								id="svg-height"
-								label="高度"
+								label={t('svgPlaceholder.options.height')}
 								value={height}
 								onChange={setHeight}
 							/>
 
 							{/* 文本 */}
 							<FormRow
-								label="文本"
+								label={t('svgPlaceholder.options.text')}
 								hint={text ? "" : `默认 ${width}x${height}`}
 							>
 								<Input
@@ -178,10 +180,10 @@ export const SvgPlaceholder = () => {
 							</FormRow>
 
 							{/* 颜色 */}
-							<FormRow label="颜色">
+							<FormRow label={t('svgPlaceholder.options.bgColor', '颜色')}>
 								<div className="grid grid-cols-2 gap-2">
-									<ColorField label="背景" value={bg} onChange={setBg} />
-									<ColorField label="文字" value={fg} onChange={setFg} />
+									<ColorField label={t('svgPlaceholder.options.bgColor')} value={bg} onChange={setBg} />
+									<ColorField label={t('svgPlaceholder.options.textColor')} value={fg} onChange={setFg} />
 								</div>
 							</FormRow>
 
@@ -189,10 +191,10 @@ export const SvgPlaceholder = () => {
 							<div className="flex flex-col gap-1.5">
 								<div className="flex items-baseline justify-between">
 									<label
-										htmlFor="svg-fontsize"
-										className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted"
-									>
-										字号
+											htmlFor="svg-fontsize"
+											className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted"
+										>
+											{t('svgPlaceholder.options.fontSize')}
 									</label>
 									<span className="font-mono text-[11px] text-fg">
 										{fontSize > 0 ? `${fontSize}px` : `自动 (${Math.floor(height / 4)}px)`}
@@ -235,11 +237,11 @@ export const SvgPlaceholder = () => {
 					lang="image/svg+xml"
 					rightMeta={
 						svg ? (
-							<StatusBadge state="ok">已生成</StatusBadge>
-						) : error ? (
-							<StatusBadge state="err">参数错误</StatusBadge>
-						) : (
-							<StatusBadge state="idle">等待</StatusBadge>
+						<StatusBadge state="ok">{t('common.valid', '已生成')}</StatusBadge>
+					) : error ? (
+						<StatusBadge state="err">{t('common.error', '参数错误')}</StatusBadge>
+					) : (
+						<StatusBadge state="idle">{t('common.waitingInput', '等待')}</StatusBadge>
 						)
 					}
 				>
@@ -255,8 +257,8 @@ export const SvgPlaceholder = () => {
 									)}
 								>
 									<img
-										src={dataUrl}
-										alt="SVG 预览"
+											src={dataUrl}
+											alt={t('svgPlaceholder.preview')}
 										className="block max-w-full"
 										style={{ maxHeight: 360 }}
 									/>
@@ -277,7 +279,7 @@ export const SvgPlaceholder = () => {
 									<CodeView
 										value={svg}
 										language="xml"
-										emptyText="(空)"
+										emptyText={t('common.empty')}
 										whitespace="pre-wrap"
 									/>
 								</div>
@@ -290,12 +292,12 @@ export const SvgPlaceholder = () => {
 										Data URL
 									</span>
 									<Button
-										variant="ghost"
-										size="icon-sm"
-										onClick={handleCopyUrl}
-										disabled={!dataUrl}
-										title="复制 dataURL"
-										aria-label="复制 dataURL"
+											variant="ghost"
+											size="icon-sm"
+											onClick={handleCopyUrl}
+											disabled={!dataUrl}
+											title={t('common.copy')}
+											aria-label={t('common.copy')}
 									>
 										{copiedUrl ? (
 											<Check
@@ -316,7 +318,7 @@ export const SvgPlaceholder = () => {
 										"break-all select-all",
 									)}
 								>
-									{dataUrl || "(空)"}
+									{dataUrl || t('common.empty')}
 								</div>
 							</div>
 						</div>

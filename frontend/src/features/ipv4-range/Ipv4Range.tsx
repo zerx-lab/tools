@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Check,
 	Copy,
@@ -57,6 +58,7 @@ const runExpand = (start: string, end: string): ExpandResult => {
 };
 
 export const Ipv4Range = () => {
+	const { t } = useTranslation();
 	const [start, setStart] = useState<string>(SAMPLE_START);
 	const [end, setEnd] = useState<string>(SAMPLE_END);
 	const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -91,8 +93,8 @@ export const Ipv4Range = () => {
 
 	return (
 		<ToolLayout
-			title="IPv4 范围扩展"
-			category="网络"
+			title={t("tools.ipv4-range.name")}
+			category={t("groups.network")}
 			icon={<Network size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -101,18 +103,18 @@ export const Ipv4Range = () => {
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="加载示例 IP 范围"
+						title={t("ipv4Range.sampleTitle", "加载示例 IP 范围")}
 					>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
-						title="清空输入"
+						title={t("ipv4Range.clearTitle", "清空输入")}
 					>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button
 						variant="primary"
@@ -127,13 +129,18 @@ export const Ipv4Range = () => {
 						onClick={handleCopyAll}
 						disabled={!result.cidrs || result.cidrs.length === 0}
 					>
-						{copiedKey === "all" ? "已复制" : "复制全部"}
+						{copiedKey === "all"
+							? t("common.copied", "已复制")
+							: t("ipv4Range.copyAll", "复制全部")}
 					</Button>
 				</>
 			}
 			footer={
 				<span>
-					使用经典贪心算法把任意区间分解为最少数量的 CIDR 块, 起始 IP 必须 ≤ 终止 IP
+					{t(
+						"ipv4Range.footer",
+						"使用经典贪心算法把任意区间分解为最少数量的 CIDR 块, 起始 IP 必须 ≤ 终止 IP",
+					)}
 				</span>
 			}
 		>
@@ -146,41 +153,41 @@ export const Ipv4Range = () => {
 						rightMeta={
 							result.ok ? (
 								result.cidrs ? (
-									<StatusBadge state="ok">有效</StatusBadge>
+									<StatusBadge state="ok">{t("common.valid")}</StatusBadge>
 								) : (
 									<Chip variant="default" size="sm">
-										等待输入
+										{t("common.waitingInput")}
 									</Chip>
 								)
 							) : (
-								<StatusBadge state="err">解析错误</StatusBadge>
+								<StatusBadge state="err">{t("common.invalid")}</StatusBadge>
 							)
 						}
 					>
 						<div className="flex h-full flex-col gap-3 bg-bg-code px-4 py-4">
 							<label className="flex flex-col gap-1.5">
 								<span className="text-[11px] font-medium text-fg-muted uppercase tracking-[0.06em]">
-									起始 IP
+									{t("ipv4Range.startLabel")}
 								</span>
 								<Input
 									mono
 									value={start}
 									onChange={(e) => setStart(e.target.value)}
-									placeholder="例如 192.168.1.0"
-									aria-label="起始 IP"
+									placeholder={t("ipv4Range.startPlaceholder")}
+									aria-label={t("ipv4Range.startLabel")}
 								/>
 							</label>
 
 							<label className="flex flex-col gap-1.5">
 								<span className="text-[11px] font-medium text-fg-muted uppercase tracking-[0.06em]">
-									终止 IP
+									{t("ipv4Range.endLabel")}
 								</span>
 								<Input
 									mono
 									value={end}
 									onChange={(e) => setEnd(e.target.value)}
-									placeholder="例如 192.168.1.255"
-									aria-label="终止 IP"
+									placeholder={t("ipv4Range.endPlaceholder")}
+									aria-label={t("ipv4Range.endLabel")}
 								/>
 							</label>
 
@@ -198,17 +205,17 @@ export const Ipv4Range = () => {
 							{result.ok && result.cidrs && (
 								<div className="rounded-sm border border-border bg-bg-surface px-3 py-2 text-[11.5px] text-fg-muted">
 									<div className="mb-1 font-sans text-fg-subtle text-[10px] uppercase tracking-[0.08em]">
-										统计
+										{t("ipv4Range.statsTitle", "统计")}
 									</div>
 									<div className="flex flex-wrap items-center gap-x-3 gap-y-1">
 										<span>
-											总地址:{" "}
-											<span className="font-mono text-fg">
-												{(result.count ?? 0).toLocaleString("en-US")}
-											</span>
+											{t("ipv4Range.totalCount", {
+												count: (result.count ?? 0).toLocaleString("en-US"),
+											})}
 										</span>
 										<span>
-											CIDR 块数:{" "}
+											{t("ipv4Range.cidrBlockCount", "CIDR 块数:")}
+											{" "}
 											<span className="font-mono text-fg">
 												{result.cidrs.length}
 											</span>
@@ -219,12 +226,12 @@ export const Ipv4Range = () => {
 
 							<div className="mt-auto rounded-sm border border-border bg-bg-surface px-3 py-2 text-fg-muted text-[11px] leading-[1.6]">
 								<div className="mb-1 font-sans text-fg-subtle text-[10px] uppercase tracking-[0.08em]">
-									输入说明
+									{t("ipv4Range.inputNote", "输入说明")}
 								</div>
 								<ul className="list-disc pl-4 space-y-0.5">
-									<li>两端必须是合法 IPv4 (例如 a.b.c.d)</li>
-									<li>起始 IP 必须 ≤ 终止 IP</li>
-									<li>结果是覆盖该区间的最少 CIDR 块集合</li>
+									<li>{t("ipv4Range.noteItem1", "两端必须是合法 IPv4 (例如 a.b.c.d)")}</li>
+									<li>{t("ipv4Range.noteItem2", "起始 IP 必须 ≤ 终止 IP")}</li>
+									<li>{t("ipv4Range.noteItem3", "结果是覆盖该区间的最少 CIDR 块集合")}</li>
 								</ul>
 							</div>
 						</div>
@@ -238,7 +245,7 @@ export const Ipv4Range = () => {
 						}
 						rightMeta={
 							!result.ok ? (
-								<StatusBadge state="err">解析错误</StatusBadge>
+								<StatusBadge state="err">{t("common.invalid")}</StatusBadge>
 							) : null
 						}
 					>
@@ -258,7 +265,7 @@ export const Ipv4Range = () => {
 							) : (
 								<CodeView
 									value=""
-									emptyText="(等待输入)"
+									emptyText={t("common.waitingInput")}
 									className="bg-bg-code"
 								/>
 							)
@@ -271,7 +278,9 @@ export const Ipv4Range = () => {
 										className="mt-0.5 shrink-0"
 									/>
 									<div className="flex flex-col gap-1">
-										<span className="font-medium">范围展开失败</span>
+										<span className="font-medium">
+											{t("ipv4Range.expandFailed", "范围展开失败")}
+										</span>
 										<span className="text-fg-muted">{result.error}</span>
 									</div>
 								</div>
@@ -298,6 +307,7 @@ interface CidrRowProps {
 }
 
 const CidrRow = ({ index, cidr, copied, onCopy }: CidrRowProps) => {
+	const { t } = useTranslation();
 	return (
 		<div className="flex items-center gap-2 border-b border-border px-3 py-2 last:border-b-0">
 			<span className="text-[10.5px] text-fg-faint font-mono w-8 shrink-0 text-right">
@@ -310,14 +320,14 @@ const CidrRow = ({ index, cidr, copied, onCopy }: CidrRowProps) => {
 				type="button"
 				onClick={onCopy}
 				className="inline-flex items-center gap-1 h-[20px] px-1.5 rounded-xs text-fg-muted hover:text-fg hover:bg-bg-hover text-[10.5px] transition-colors duration-100"
-				title={`复制 ${cidr}`}
+				title={`${t("common.copy")} ${cidr}`}
 			>
 				{copied ? (
 					<Check size={10} strokeWidth={2} />
 				) : (
 					<Copy size={10} strokeWidth={1.5} />
 				)}
-				{copied ? "已复制" : "复制"}
+				{copied ? t("common.copied", "已复制") : t("common.copy")}
 			</button>
 		</div>
 	);

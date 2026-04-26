@@ -19,6 +19,7 @@ import { Button, Chip } from "../../components/ui";
 import { copyToClipboard, measure } from "../../lib/toolkit";
 import { cn } from "../../lib/cn";
 import { formatXml, minifyXml } from "./lib";
+import { useTranslation } from "react-i18next";
 
 /**
  * XmlFormatter — XML 格式化 / 压缩页面
@@ -70,6 +71,7 @@ const runConvert = (
 };
 
 export const XmlFormatter = () => {
+	const { t } = useTranslation();
 	const [input, setInput] = useState<string>(SAMPLE_XML);
 	const [mode, setMode] = useState<ViewMode>("format");
 	const [indent, setIndent] = useState<IndentMode>(2);
@@ -96,16 +98,16 @@ export const XmlFormatter = () => {
 
 	return (
 		<ToolLayout
-			title="XML 格式化"
-			category="数据"
+			title={t('tools.xml-formatter.name')}
+			category={t('groups.data')}
 			icon={<FileCode2 size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
 					{/* 模式切换 */}
 					<Segmented
 						options={[
-							{ label: "格式化", value: "format" },
-							{ label: "压缩", value: "minify" },
+							{ label: t('common.format'), value: "format" },
+							{ label: t('common.compress'), value: "minify" },
 						]}
 						value={mode}
 						onChange={(v) => setMode(v as ViewMode)}
@@ -131,7 +133,7 @@ export const XmlFormatter = () => {
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
 					>
-						示例
+						{t('common.sample')}
 					</Button>
 					<Button
 						variant="default"
@@ -139,7 +141,7 @@ export const XmlFormatter = () => {
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
 					>
-						清空
+						{t('common.clear')}
 					</Button>
 					<Button
 						variant="primary"
@@ -154,7 +156,7 @@ export const XmlFormatter = () => {
 						onClick={handleCopy}
 						disabled={!result.ok || !result.output}
 					>
-						{copied ? "已复制" : "复制"}
+						{copied ? t('common.copied') : t('common.copy')}
 					</Button>
 				</>
 			}
@@ -174,8 +176,8 @@ export const XmlFormatter = () => {
 						<CodeArea
 							value={input}
 							onChange={setInput}
-							placeholder="在此粘贴 XML…"
-							aria-label="XML 输入"
+							placeholder={t('xmlFormatter.inputPlaceholder')}
+							aria-label={t('xmlFormatter.inputAriaLabel', 'XML 输入')}
 							language="xml"
 						/>
 					</Panel>
@@ -188,14 +190,14 @@ export const XmlFormatter = () => {
 							<div className="flex items-center gap-1.5">
 								{result.ok ? (
 									result.output ? (
-										<StatusBadge state="ok">有效</StatusBadge>
+										<StatusBadge state="ok">{t('common.valid')}</StatusBadge>
 									) : (
 										<Chip variant="default" size="sm">
-											等待输入
+											{t('common.waitingInput')}
 										</Chip>
 									)
 								) : (
-									<StatusBadge state="err">解析错误</StatusBadge>
+									<StatusBadge state="err">{t('xmlFormatter.parseError', '解析错误')}</StatusBadge>
 								)}
 								{result.ok && result.output && (
 									<span className="font-mono text-[10.5px] text-fg-muted">
@@ -209,11 +211,11 @@ export const XmlFormatter = () => {
 							<CodeView
 								value={result.output}
 								whitespace={mode === "format" ? "pre" : "pre-wrap"}
-								emptyText="(等待输入)"
+								emptyText={t('common.waitingInput')}
 								language="xml"
 							/>
 						) : (
-							<ErrorPane message={result.error ?? "未知错误"} />
+							<ErrorPane message={result.error ?? t('common.unknown')} />
 						)}
 					</Panel>
 				}
@@ -278,6 +280,7 @@ interface ErrorPaneProps {
 }
 
 const ErrorPane = ({ message }: ErrorPaneProps) => {
+	const { t } = useTranslation();
 	return (
 		<div className="flex h-full flex-col gap-3 overflow-auto bg-bg-code px-4 py-4 font-mono text-[12px] leading-[1.6]">
 			<div className="flex items-start gap-2 text-err">
@@ -287,7 +290,7 @@ const ErrorPane = ({ message }: ErrorPaneProps) => {
 					className="mt-0.5 shrink-0"
 				/>
 				<div className="flex flex-col gap-1">
-					<span className="font-medium">XML 解析失败</span>
+					<span className="font-medium">{t('xmlFormatter.parseError', 'XML 解析失败')}</span>
 					<span className="text-fg-muted whitespace-pre-wrap">{message}</span>
 				</div>
 			</div>

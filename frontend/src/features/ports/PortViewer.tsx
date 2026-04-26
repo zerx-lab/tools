@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Network,
 	Search as SearchIcon,
@@ -71,6 +72,7 @@ const portKey = (p: PortRow): string => `${p.proto}::${p.local}::${p.pid}`;
    ═══════════════════════════════════════════════════════════════ */
 
 export const PortViewer = () => {
+	const { t } = useTranslation();
 	const [query, setQuery] = useState("");
 	const [stateFilter, setStateFilter] = useState<StateFilter>("all");
 	const [protoFilter, setProtoFilter] = useState<ProtoFilter>("all");
@@ -123,7 +125,7 @@ export const PortViewer = () => {
 	const handleKill = useCallback(async () => {
 		if (!selected || !selected.pid) return;
 		const ok = window.confirm(
-			`确认要结束进程 "${selected.proc || "未知"}" (PID ${selected.pid}) 吗？\n此操作不可撤销。`,
+			t('portViewer.confirmKill', { proc: selected.proc || t('common.unknown'), pid: selected.pid }),
 		);
 		if (!ok) return;
 		setKilling(true);
@@ -141,7 +143,7 @@ export const PortViewer = () => {
 					"border-b border-border bg-bg-surface",
 				)}
 			>
-				<Breadcrumb items={["系统", "端口查看器"]} />
+				<Breadcrumb items={[t('groups.system'), t('tools.ports.name')]} />
 				<span className="inline-flex items-center gap-1.5">
 					{loading ? (
 						<span className="inline-block size-1.5 rounded-full bg-warn" />
@@ -149,7 +151,7 @@ export const PortViewer = () => {
 						<span className="inline-block size-1.5 animate-pulse rounded-full bg-ok" />
 					)}
 					<span className="text-[11px] text-fg-muted">
-						{loading ? "加载中…" : "实时 · 2s"}
+						{loading ? t('common.loading') : t('portViewer.refreshInterval')}
 					</span>
 				</span>
 				<div className="flex-1" />
@@ -164,7 +166,7 @@ export const PortViewer = () => {
 					<Input
 						value={query}
 						onChange={(e) => setQuery(e.target.value)}
-						placeholder="端口 · PID · 进程…"
+						placeholder={t('portViewer.searchPlaceholder')}
 						className="w-[220px] pl-7"
 					/>
 				</div>
@@ -174,9 +176,9 @@ export const PortViewer = () => {
 				{/* 状态过滤 */}
 				<Segmented
 					options={[
-						{ label: "全部", value: "all" },
-						{ label: "监听", value: "listening" },
-						{ label: "已建立", value: "established" },
+						{ label: t('portViewer.stateAll', '全部'), value: "all" },
+						{ label: t('portViewer.states.listen'), value: "listening" },
+						{ label: t('portViewer.states.established'), value: "established" },
 					]}
 					value={stateFilter}
 					onChange={(v) => setStateFilter(v as StateFilter)}
@@ -196,8 +198,8 @@ export const PortViewer = () => {
 				<Button
 					variant="default"
 					size="icon-sm"
-					title="刷新"
-					aria-label="刷新"
+					title={t('common.refresh')}
+					aria-label={t('common.refresh')}
 					onClick={refresh}
 				>
 					<RefreshCw
@@ -230,15 +232,15 @@ export const PortViewer = () => {
 					"font-mono text-[11px] text-fg-muted tabular-nums",
 				)}
 			>
-				<StatPill label="总计" value={stats.total} />
-				<StatPill label="监听" value={stats.listening} accent="ok" />
-				<StatPill label="已建立" value={stats.established} accent="accent" />
+				<StatPill label={t('portViewer.statsTotal', '总计')} value={stats.total} />
+				<StatPill label={t('portViewer.states.listen')} value={stats.listening} accent="ok" />
+				<StatPill label={t('portViewer.states.established')} value={stats.established} accent="accent" />
 				<span className="text-fg-faint">│</span>
 				<StatPill label="TCP" value={stats.tcp} />
 				<StatPill label="UDP" value={stats.udp} />
 				<span className="flex-1" />
 				<span className="text-fg-subtle">
-					显示 {filtered.length} / {ports.length}
+					{t('portViewer.showing', '显示')} {filtered.length} / {ports.length}
 				</span>
 			</div>
 
@@ -255,13 +257,13 @@ export const PortViewer = () => {
 						<table className="w-full border-collapse text-[12px]">
 							<thead className="sticky top-0 z-10">
 								<tr className="bg-bg-surface">
-									<Th className="w-[56px]">协议</Th>
-									<Th>本地地址</Th>
-									<Th>远端</Th>
-									<Th className="w-[130px]">状态</Th>
-									<Th className="w-[64px]">PID</Th>
-									<Th>进程</Th>
-									<Th>备注</Th>
+									<Th className="w-[56px]">{t('portViewer.columns.protocol')}</Th>
+									<Th>{t('portViewer.columns.address')}</Th>
+									<Th>{t('portViewer.columns.address', '远端')}</Th>
+									<Th className="w-[130px]">{t('portViewer.columns.state')}</Th>
+									<Th className="w-[64px]">{t('portViewer.columns.pid')}</Th>
+									<Th>{t('portViewer.columns.process')}</Th>
+									<Th>{t('portViewer.columns.port', '备注')}</Th>
 								</tr>
 							</thead>
 							<tbody>
@@ -288,8 +290,8 @@ export const PortViewer = () => {
 											className="py-10 text-center text-[12px] text-fg-subtle"
 										>
 											{query || stateFilter !== "all" || protoFilter !== "all"
-												? "未找到匹配的端口"
-												: "暂无网络连接数据"}
+												? t('common.notFound', '未找到匹配的端口')
+												: t('common.noData')}
 										</td>
 									</tr>
 								)}
@@ -353,16 +355,16 @@ export const PortViewer = () => {
 								{selected.local}
 							</div>
 							<div className="mt-0.5 text-fg-muted">
-								{selected.proc || "未知进程"}
+								{selected.proc || t('common.unknown')}
 								{selected.pid ? ` · PID ${selected.pid}` : ""}
 							</div>
 
 							<div className="mt-3 flex flex-col">
-								<KV k="协议" v={selected.proto} />
-								<KV k="状态" v={<StateChip state={selected.state} />} />
-								<KV k="进程" v={selected.proc || <span className="text-fg-faint">—</span>} />
+								<KV k={t('portViewer.columns.protocol')} v={selected.proto} />
+								<KV k={t('portViewer.columns.state')} v={<StateChip state={selected.state} />} />
+								<KV k={t('portViewer.columns.process')} v={selected.proc || <span className="text-fg-faint">—</span>} />
 								<KV
-									k="PID"
+									k={t('portViewer.columns.pid')}
 									v={
 										selected.pid ? (
 											<span className="font-mono">{selected.pid}</span>
@@ -372,7 +374,7 @@ export const PortViewer = () => {
 									}
 								/>
 								<KV
-									k="远端"
+									k={t('portViewer.columns.address', '远端')}
 									v={
 										selected.remote === "—" || !selected.remote ? (
 											<span className="text-fg-faint">—</span>
@@ -399,7 +401,7 @@ export const PortViewer = () => {
 							{/* LISTENING 状态附加说明 */}
 							{selected.state === "LISTENING" && (
 								<div className="mt-4">
-									<Label className="mb-1.5">说明</Label>
+									<Label className="mb-1.5">{t('portViewer.listenNote', '说明')}</Label>
 									<div
 										className={cn(
 											"rounded-sm border border-border bg-bg-raised",
@@ -422,10 +424,10 @@ export const PortViewer = () => {
 									size="sm"
 									leftIcon={<ExternalLink size={11} strokeWidth={1.5} />}
 									className="flex-1"
-									title="查看对应进程"
+									title={t('portViewer.viewProcess', '查看对应进程')}
 									disabled={!selected.pid}
 								>
-									查看进程
+									{t('portViewer.viewProcess', '查看进程')}
 								</Button>
 								<Button
 									variant="danger"
@@ -435,13 +437,13 @@ export const PortViewer = () => {
 									onClick={handleKill}
 									disabled={killing || !selected.pid}
 								>
-									{killing ? "终止中…" : "结束 PID"}
+									{killing ? t('portViewer.killing', '终止中…') : t('portViewer.killPid', '结束 PID')}
 								</Button>
 							</div>
 						</div>
 					) : (
 						<div className="flex flex-1 items-center justify-center text-[12px] text-fg-subtle">
-							{loading ? "加载中…" : "选择左侧端口查看详情"}
+							{loading ? t('common.loading') : t('portViewer.selectHint', '选择左侧端口查看详情')}
 						</div>
 					)}
 				</aside>
@@ -561,24 +563,32 @@ const Td = ({
    ═══════════════════════════════════════════════════════════════ */
 
 const StateChip = ({ state }: { state: string }) => {
+	const { t } = useTranslation();
 	if (state === "LISTENING") {
 		return (
 			<Chip variant="ok" size="sm">
-				LISTENING
+				{t('portViewer.states.listen')}
 			</Chip>
 		);
 	}
 	if (state === "ESTABLISHED") {
 		return (
 			<Chip variant="accent" size="sm">
-				ESTABLISHED
+				{t('portViewer.states.established')}
 			</Chip>
 		);
 	}
-	if (state === "TIME_WAIT" || state === "CLOSE_WAIT") {
+	if (state === "TIME_WAIT") {
 		return (
 			<Chip variant="warn" size="sm">
-				{state}
+				{t('portViewer.states.timeWait')}
+			</Chip>
+		);
+	}
+	if (state === "CLOSE_WAIT") {
+		return (
+			<Chip variant="warn" size="sm">
+				{t('portViewer.states.closeWait')}
 			</Chip>
 		);
 	}

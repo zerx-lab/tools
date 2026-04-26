@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Copy, KeyRound, RotateCcw, Check } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import {
 	ToolLayout,
 	IOSplit,
@@ -41,6 +42,7 @@ const ENCODING_OPTIONS: Array<{ label: string; value: HmacEncoding }> = [
 ];
 
 export const Hmac = () => {
+	const { t } = useTranslation();
 	const [input, setInput] = useState<string>(SAMPLE_INPUT);
 	const [key, setKey] = useState<string>(SAMPLE_KEY);
 	const [algo, setAlgo] = useState<HmacAlgo>("sha256");
@@ -84,8 +86,8 @@ export const Hmac = () => {
 
 	return (
 		<ToolLayout
-			title="HMAC"
-			category="加密"
+			title={t("tools.hmac.name")}
+			category={t("groups.crypto")}
 			icon={<KeyRound size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -97,7 +99,7 @@ export const Hmac = () => {
 							"p-0.5",
 						)}
 						role="tablist"
-						aria-label="HMAC 算法"
+						aria-label={t("hmac.algorithmLabel")}
 					>
 						{ALGO_OPTIONS.map((opt) => {
 							const active = opt.value === algo;
@@ -130,7 +132,7 @@ export const Hmac = () => {
 							"p-0.5",
 						)}
 						role="tablist"
-						aria-label="输出编码"
+						aria-label={t("hmac.encodingLabel")}
 					>
 						{ENCODING_OPTIONS.map((opt) => {
 							const active = opt.value === encoding;
@@ -162,12 +164,12 @@ export const Hmac = () => {
 						size="sm"
 						leftIcon={<RotateCcw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="重置为 RFC 4231 示例"
+						title={t("common.sample")}
 					>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button variant="default" size="sm" onClick={handleClear}>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button
 						variant="primary"
@@ -182,7 +184,7 @@ export const Hmac = () => {
 						onClick={handleCopy}
 						disabled={!result.ok || !result.value}
 					>
-						{copied ? "已复制" : "复制"}
+						{copied ? t("common.copied") : t("common.copy")}
 					</Button>
 				</>
 			}
@@ -211,16 +213,16 @@ export const Hmac = () => {
 									htmlFor="hmac-key"
 									className="shrink-0 text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted"
 								>
-									Key
+									{t("hmac.keyLabel")}
 								</label>
 								<Input
 									id="hmac-key"
 									value={key}
 									onChange={(e) => setKey(e.target.value)}
-									placeholder="HMAC 密钥…"
+									placeholder={t("hmac.keyPlaceholder")}
 									mono
 									className="flex-1"
-									aria-label="HMAC 密钥"
+									aria-label={t("hmac.keyLabel")}
 								/>
 							</div>
 							{/* 消息输入区 */}
@@ -228,8 +230,8 @@ export const Hmac = () => {
 								<CodeArea
 									value={input}
 									onChange={setInput}
-									placeholder="在此输入待认证的消息…"
-									aria-label="待认证消息"
+									placeholder={t("hmac.messagePlaceholder")}
+									aria-label={t("hmac.messageLabel")}
 								/>
 							</div>
 						</div>
@@ -241,11 +243,11 @@ export const Hmac = () => {
 						lang={`${algo} · ${encoding}`}
 						rightMeta={
 							result.ok && result.value ? (
-								<StatusBadge state="ok">已计算</StatusBadge>
+								<StatusBadge state="ok">{t("common.ok", "已计算")}</StatusBadge>
 							) : !result.ok ? (
-								<StatusBadge state="err">错误</StatusBadge>
+								<StatusBadge state="err">{t("common.error")}</StatusBadge>
 							) : (
-								<StatusBadge state="idle">等待输入</StatusBadge>
+								<StatusBadge state="idle">{t("common.waitingInput")}</StatusBadge>
 							)
 						}
 					>
@@ -260,7 +262,7 @@ export const Hmac = () => {
 								)}
 							>
 								{result.value || (
-									<span className="text-fg-faint">(空)</span>
+									<span className="text-fg-faint">{t("common.empty")}</span>
 								)}
 							</pre>
 						) : (

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Copy, FileKey2, RotateCcw, Check, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import {
 	ToolLayout,
 	Panel,
@@ -12,18 +13,6 @@ import { parseJwt, formatJwt, verifyJwtHS256, type JwtParts } from "./lib";
 
 /**
  * Jwt — JSON Web Token 解析与 HS256 验签工具页面
- *
- * 设计要点:
- * - 左侧: token 粘贴区 + 可选 secret 输入框 (用于 HS256 验签)
- * - 右侧: 三栏 (header / payload / signature) 分别展示
- *   - header / payload 美化后的 JSON
- *   - signature 原始 base64url 字符串
- * - 顶部 toolbar: 清空 / 示例 / 复制 (复制 header+payload 组合)
- * - 当 secret 非空时, 自动触发 HS256 验签, 状态以 chip 显示在右侧 panel
- *
- * 错误处理:
- * - parseJwt 抛错时, 右侧三栏显示错误提示, 并以 err StatusBadge 标记
- * - 验签为异步, 在切换 token / secret 时取消上一次结果, 展示 "校验中" 状态
  */
 
 /* ─── 一个固定的示例 token (HS256, payload 含 sub/name/iat) ─── */
@@ -40,6 +29,7 @@ const SAMPLE_SECRET = "your-256-bit-secret";
    ═══════════════════════════════════════════════════════════════ */
 
 export const Jwt = () => {
+	const { t } = useTranslation();
 	const [token, setToken] = useState<string>(SAMPLE_TOKEN);
 	const [secret, setSecret] = useState<string>("");
 	const [verifyState, setVerifyState] = useState<
@@ -47,12 +37,12 @@ export const Jwt = () => {
 	>("idle");
 	const [copied, setCopied] = useState(false);
 
-	/* 同步解析 token (失败封装到 ok=false 分支, 不抛到渲染) */
+	/* 同步解析 token */
 	const parsed = useMemo(():
 		| { ok: true; parts: JwtParts }
 		| { ok: false; error: string } => {
 		if (!token.trim()) {
-			return { ok: false, error: "请粘贴 JWT token" };
+			return { ok: false, error: t("jwt.inputPlaceholder", "请粘贴 JWT token") };
 		}
 		try {
 			return { ok: true, parts: parseJwt(token) };
@@ -62,7 +52,7 @@ export const Jwt = () => {
 				error: err instanceof Error ? err.message : String(err),
 			};
 		}
-	}, [token]);
+	}, [token, t]);
 
 	const formatted = useMemo(
 		() => (parsed.ok ? formatJwt(parsed.parts) : null),
@@ -92,13 +82,6 @@ export const Jwt = () => {
 
 	const handleCopyAll = async () => {
 		if (!formatted) return;
-		// 输出形如:
-		// === HEADER ===
-		// {...}
-		// === PAYLOAD ===
-		// {...}
-		// === SIGNATURE ===
-		// abc...
 		const text = [
 			"=== HEADER ===",
 			formatted.header,
@@ -129,8 +112,8 @@ export const Jwt = () => {
 
 	return (
 		<ToolLayout
-			title="JWT"
-			category="加密"
+			title={t("tools.jwt.name")}
+			category={t("groups.crypto")}
 			icon={<FileKey2 size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -139,12 +122,12 @@ export const Jwt = () => {
 						size="sm"
 						leftIcon={<RotateCcw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="填入示例 token"
+						title={t("common.sample")}
 					>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button variant="default" size="sm" onClick={handleClear}>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button
 						variant="primary"
@@ -159,7 +142,7 @@ export const Jwt = () => {
 						onClick={handleCopyAll}
 						disabled={!parsed.ok}
 					>
-						{copied ? "已复制" : "复制全部"}
+						{copied ? t("common.copied") : t("common.copyAll")}
 					</Button>
 				</>
 			}
@@ -173,11 +156,11 @@ export const Jwt = () => {
 					className="border-r border-border"
 					rightMeta={
 						parsed.ok ? (
-							<StatusBadge state="ok">已解析</StatusBadge>
+							<StatusBadge state="ok">{t("jwt.parsed", "已解析")}</StatusBadge>
 						) : token.trim() ? (
-							<StatusBadge state="err">解析失败</StatusBadge>
+							<StatusBadge state="err">{t("jwt.parseFailed", "解析失败")}</StatusBadge>
 						) : (
-							<StatusBadge state="idle">等待输入</StatusBadge>
+							<StatusBadge state="idle">{t("common.waitingInput")}</StatusBadge>
 						)
 					}
 				>
@@ -188,7 +171,7 @@ export const Jwt = () => {
 								value={token}
 								onChange={(e) => setToken(e.target.value)}
 								spellCheck={false}
-								placeholder="在此粘贴 JWT token (header.payload.signature)…"
+								placeholder={t("jwt.inputPlaceholder")}
 								aria-label="JWT token"
 								className={cn(
 									"scrollbar-thin h-full w-full resize-none",
@@ -220,19 +203,19 @@ export const Jwt = () => {
 								type="password"
 								value={secret}
 								onChange={(e) => setSecret(e.target.value)}
-								placeholder="HS256 验签密钥 (留空跳过验签)…"
+								placeholder={t("jwt.secretPlaceholder")}
 								mono
 								className="flex-1"
-								aria-label="HS256 验签密钥"
+								aria-label={t("jwt.secretLabel")}
 							/>
 							{/* 验签状态 chip */}
 							{secret &&
 								(verifyState === "ok" ? (
-									<StatusBadge state="ok">签名有效</StatusBadge>
+									<StatusBadge state="ok">{t("jwt.status.valid")}</StatusBadge>
 								) : verifyState === "err" ? (
-									<StatusBadge state="err">签名无效</StatusBadge>
+									<StatusBadge state="err">{t("jwt.status.invalid")}</StatusBadge>
 								) : verifyState === "checking" ? (
-									<StatusBadge state="warn">校验中</StatusBadge>
+									<StatusBadge state="warn">{t("common.checking")}</StatusBadge>
 								) : null)}
 						</div>
 					</div>
@@ -269,7 +252,7 @@ export const Jwt = () => {
 							/>
 						</>
 					) : (
-						/* 解析错误时占满整个右栏 — 显式判断 ok===false 让 TS 缩窄到错误分支 */
+						/* 解析错误时占满整个右栏 */
 						<div className="flex h-full flex-col bg-bg-code">
 							<div
 								className={cn(
@@ -306,24 +289,14 @@ Jwt.displayName = "Jwt";
 interface JwtSegmentProps {
 	title: string;
 	lang: string;
-	/** 用于左侧色条标识 (header=红 / payload=紫 / signature=青, 与 jwt.io 一致) */
+	/** 用于左侧色条标识 */
 	color: "header" | "payload" | "signature";
 	value: string;
-	/** signature 段需要 wrap, JSON 段不 wrap */
+	/** signature 段需要 wrap */
 	wrap?: boolean;
 	className?: string;
 }
 
-/**
- * JwtSegment — 单段输出面板
- *
- * 沿用 jwt.io 的色彩约定:
- * - header    红色
- * - payload   紫色
- * - signature 青色
- *
- * 这里仅在 chip 与左侧色条上体现, 不污染主题 token.
- */
 const JwtSegment = ({
 	title,
 	lang,
@@ -332,6 +305,7 @@ const JwtSegment = ({
 	wrap = false,
 	className,
 }: JwtSegmentProps) => {
+	const { t } = useTranslation();
 	const [copied, setCopied] = useState(false);
 
 	const handleCopy = async () => {
@@ -373,8 +347,8 @@ const JwtSegment = ({
 					size="icon-sm"
 					onClick={handleCopy}
 					disabled={!value}
-					title={`复制 ${title}`}
-					aria-label={`复制 ${title}`}
+					title={`${t("common.copy")} ${title}`}
+					aria-label={`${t("common.copy")} ${title}`}
 				>
 					{copied ? (
 						<Check size={11} strokeWidth={2} className="text-ok" />
@@ -389,7 +363,7 @@ const JwtSegment = ({
 				value={value}
 				readOnly
 				language={lang === "JSON" ? "json" : undefined}
-				placeholder="(空)"
+				placeholder={t("common.empty")}
 				wordWrap={wrap}
 				className="h-full w-full"
 			/>

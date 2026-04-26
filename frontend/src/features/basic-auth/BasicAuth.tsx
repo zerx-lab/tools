@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Copy, UserCheck, RotateCcw, Check, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import {
 	ToolLayout,
 	Panel,
@@ -30,6 +31,8 @@ import { buildBasicAuth, parseBasicAuth } from "./lib";
    ═══════════════════════════════════════════════════════════════ */
 
 export const BasicAuth = () => {
+	const { t } = useTranslation();
+
 	/* ─── 构建态 ─── */
 	const [user, setUser] = useState<string>("");
 	const [pass, setPass] = useState<string>("");
@@ -127,8 +130,8 @@ export const BasicAuth = () => {
 
 	return (
 		<ToolLayout
-			title="Basic Auth"
-			category="加密"
+			title={t("tools.basic-auth.name")}
+			category={t("groups.crypto")}
 			icon={<UserCheck size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -137,12 +140,12 @@ export const BasicAuth = () => {
 						size="sm"
 						leftIcon={<RotateCcw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="填入 RFC 7617 示例"
+						title={t("common.sample")}
 					>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button variant="default" size="sm" onClick={handleClear}>
-						清空
+						{t("common.clear")}
 					</Button>
 				</>
 			}
@@ -155,11 +158,11 @@ export const BasicAuth = () => {
 					lang="user + pass → header"
 					rightMeta={
 						buildResult.ok === true ? (
-							<StatusBadge state="ok">已生成</StatusBadge>
+							<StatusBadge state="ok">{t("common.valid", "已生成")}</StatusBadge>
 						) : buildResult.ok === false ? (
-							<StatusBadge state="err">输入非法</StatusBadge>
+							<StatusBadge state="err">{t("common.invalid", "输入非法")}</StatusBadge>
 						) : (
-							<StatusBadge state="idle">等待输入</StatusBadge>
+							<StatusBadge state="idle">{t("common.waitingInput")}</StatusBadge>
 						)
 					}
 					className="flex-1 min-h-0 border-b border-border"
@@ -173,18 +176,18 @@ export const BasicAuth = () => {
 										htmlFor="ba-user"
 										className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted"
 									>
-										用户名
+										{t("basicAuth.usernameLabel")}
 									</label>
 									<Input
 										id="ba-user"
 										value={user}
 										onChange={(e) => setUser(e.target.value)}
-										placeholder="例如 Aladdin"
+										placeholder={t("basicAuth.usernamePlaceholder")}
 										mono
-										aria-label="Basic Auth 用户名"
+										aria-label={t("basicAuth.usernameLabel")}
 									/>
 									<span className="text-[10.5px] text-fg-faint">
-										不可包含 ":" (RFC 7617 §2)
+										{t("basicAuth.usernameHint", '不可包含 ":" (RFC 7617 §2)')}
 									</span>
 								</div>
 								<div className="flex flex-col gap-1.5">
@@ -192,19 +195,19 @@ export const BasicAuth = () => {
 										htmlFor="ba-pass"
 										className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted"
 									>
-										密码
+										{t("basicAuth.passwordLabel")}
 									</label>
 									<Input
 										id="ba-pass"
 										type="password"
 										value={pass}
 										onChange={(e) => setPass(e.target.value)}
-										placeholder="例如 open sesame"
+										placeholder={t("basicAuth.passwordPlaceholder")}
 										mono
-										aria-label="Basic Auth 密码"
+										aria-label={t("basicAuth.passwordLabel")}
 									/>
 									<span className="text-[10.5px] text-fg-faint">
-										可包含任意 UTF-8 字符 (含 ":" / Emoji)
+										{t("basicAuth.passwordHint", '可包含任意 UTF-8 字符 (含 ":" / Emoji)')}
 									</span>
 								</div>
 							</div>
@@ -227,7 +230,7 @@ export const BasicAuth = () => {
 							<div className="flex flex-col gap-1.5">
 								<div className="flex items-baseline justify-between">
 									<span className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted">
-										Authorization Header
+										{t("basicAuth.headerLabel")}
 									</span>
 									<div className="flex items-center gap-1.5">
 										<Button
@@ -235,9 +238,9 @@ export const BasicAuth = () => {
 											size="sm"
 											onClick={handlePushToParse}
 											disabled={buildResult.ok !== true}
-											title="把生成的 header 填入下方解析框"
+											title={t("basicAuth.pushToParseTitle", "把生成的 header 填入下方解析框")}
 										>
-											→ 解析
+											{t("basicAuth.pushToParse", "→ 解析")}
 										</Button>
 										<Button
 											variant="ghost"
@@ -252,7 +255,7 @@ export const BasicAuth = () => {
 											onClick={handleCopyBuild}
 											disabled={buildResult.ok !== true}
 										>
-											{copiedBuild ? "已复制" : "复制"}
+											{copiedBuild ? t("common.copied") : t("common.copy")}
 										</Button>
 									</div>
 								</div>
@@ -270,7 +273,7 @@ export const BasicAuth = () => {
 										buildResult.value
 									) : (
 										<span className="text-fg-faint">
-											(填写用户名/密码后此处显示生成的 header)
+											{t("basicAuth.buildPlaceholder", "(填写用户名/密码后此处显示生成的 header)")}
 										</span>
 									)}
 								</pre>
@@ -285,11 +288,11 @@ export const BasicAuth = () => {
 					lang="header → user + pass"
 					rightMeta={
 						parseResult.ok === true ? (
-							<StatusBadge state="ok">已解析</StatusBadge>
+							<StatusBadge state="ok">{t("common.valid", "已解析")}</StatusBadge>
 						) : parseResult.ok === false ? (
-							<StatusBadge state="err">解析失败</StatusBadge>
+							<StatusBadge state="err">{t("common.error")}</StatusBadge>
 						) : (
-							<StatusBadge state="idle">等待输入</StatusBadge>
+							<StatusBadge state="idle">{t("common.waitingInput")}</StatusBadge>
 						)
 					}
 					className="flex-1 min-h-0"
@@ -308,7 +311,10 @@ export const BasicAuth = () => {
 									id="ba-header"
 									value={header}
 									onChange={(e) => setHeader(e.target.value)}
-									placeholder="Basic QWxhZGRpbjpvcGVuIHNlc2FtZQ==  (前缀可选, 大小写不敏感)"
+									placeholder={t(
+										"basicAuth.headerInputPlaceholder",
+										"Basic QWxhZGRpbjpvcGVuIHNlc2FtZQ==  (前缀可选, 大小写不敏感)",
+									)}
 									spellCheck={false}
 									rows={3}
 									className={cn(
@@ -318,7 +324,7 @@ export const BasicAuth = () => {
 										"placeholder:text-fg-faint",
 										"focus:outline focus:outline-2 focus:outline-accent-line focus:-outline-offset-1 focus:border-accent",
 									)}
-									aria-label="Basic Auth header 或 base64 凭证"
+									aria-label={t("basicAuth.headerLabel")}
 								/>
 							</div>
 
@@ -342,7 +348,7 @@ export const BasicAuth = () => {
 									<div className="flex flex-col gap-1.5">
 										<div className="flex items-baseline justify-between">
 											<span className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted">
-												用户名
+												{t("basicAuth.usernameLabel")}
 											</span>
 											<Button
 												variant="ghost"
@@ -356,7 +362,7 @@ export const BasicAuth = () => {
 												}
 												onClick={handleCopyParseUser}
 											>
-												{copiedParseUser ? "已复制" : "复制"}
+												{copiedParseUser ? t("common.copied") : t("common.copy")}
 											</Button>
 										</div>
 										<pre
@@ -370,14 +376,14 @@ export const BasicAuth = () => {
 											)}
 										>
 											{parseResult.user || (
-												<span className="text-fg-faint">(空)</span>
+												<span className="text-fg-faint">{t("common.empty")}</span>
 											)}
 										</pre>
 									</div>
 									<div className="flex flex-col gap-1.5">
 										<div className="flex items-baseline justify-between">
 											<span className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted">
-												密码
+												{t("basicAuth.passwordLabel")}
 											</span>
 											<Button
 												variant="ghost"
@@ -391,7 +397,7 @@ export const BasicAuth = () => {
 												}
 												onClick={handleCopyParsePass}
 											>
-												{copiedParsePass ? "已复制" : "复制"}
+												{copiedParsePass ? t("common.copied") : t("common.copy")}
 											</Button>
 										</div>
 										<pre
@@ -405,7 +411,7 @@ export const BasicAuth = () => {
 											)}
 										>
 											{parseResult.pass || (
-												<span className="text-fg-faint">(空)</span>
+												<span className="text-fg-faint">{t("common.empty")}</span>
 											)}
 										</pre>
 									</div>

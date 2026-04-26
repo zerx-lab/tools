@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Check,
 	Copy,
@@ -75,6 +76,24 @@ const categoryChipVariant = (
 };
 
 export const GitMemo = () => {
+	const { t } = useTranslation();
+
+	/** 分类名 → i18n key 映射 (仅用于显示, 不改变过滤逻辑) */
+	const getCatLabel = (cat: string): string => {
+		const map: Record<string, string> = {
+			基础: t('gitMemo.categories.init'),
+			分支: t('gitMemo.categories.branch'),
+			远程: t('gitMemo.categories.remote'),
+			撤销: t('gitMemo.categories.undo'),
+			标签: t('gitMemo.categories.commit', '标签'),
+			暂存: t('gitMemo.categories.stash'),
+			日志: t('gitMemo.categories.log'),
+			高级: t('gitMemo.categories.staging', '高级'),
+			配置: t('gitMemo.categories.staging', '配置'),
+		};
+		return map[cat] ?? cat;
+	};
+
 	const [query, setQuery] = useState("");
 	const [filter, setFilter] = useState<CategoryFilter>("all");
 	const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
@@ -118,8 +137,8 @@ export const GitMemo = () => {
 
 	return (
 		<ToolLayout
-			title="Git 命令速查"
-			category="开发者"
+			title={t('tools.git-memo.name')}
+			category={t('groups.dev')}
 			icon={<Terminal size={13} strokeWidth={1.5} />}
 			flush={false}
 			toolbar={
@@ -131,7 +150,7 @@ export const GitMemo = () => {
 						onClick={handleClearSearch}
 						disabled={query.length === 0 && filter === "all"}
 					>
-						清空筛选
+						{t('common.clear', '清空筛选')}
 					</Button>
 					<Chip variant="default" size="sm">
 						{list.length} / {GIT_COMMANDS.length}
@@ -152,9 +171,9 @@ export const GitMemo = () => {
 							<Input
 								value={query}
 								onChange={(e) => setQuery(e.target.value)}
-								placeholder="搜索命令 / 描述 / 分类 (例如 rebase / 撤销 / stash)…"
-								className="pl-7"
-								aria-label="搜索 Git 命令"
+								placeholder={t('gitMemo.searchPlaceholder')}
+									className="pl-7"
+									aria-label={t('gitMemo.searchPlaceholder')}
 							/>
 						</div>
 
@@ -165,7 +184,7 @@ export const GitMemo = () => {
 						>
 							{(["all", ...ALL_CATEGORIES] as const).map((cat) => {
 								const active = cat === filter;
-								const label = cat === "all" ? "全部" : cat;
+								const label = cat === "all" ? t('gitMemo.categories.all') : getCatLabel(cat);
 								return (
 									<button
 										key={cat}
@@ -192,7 +211,7 @@ export const GitMemo = () => {
 				{list.length === 0 ? (
 					<Section>
 						<div className="text-fg-faint text-[12px] py-6 text-center">
-							无匹配命令
+							{t('common.noData', '无匹配命令')}
 						</div>
 					</Section>
 				) : (
@@ -200,7 +219,7 @@ export const GitMemo = () => {
 						const items = grouped[cat] ?? [];
 						if (items.length === 0) return null;
 						return (
-							<Section key={cat} title={`${cat} (${items.length})`}>
+							<Section key={cat} title={`${getCatLabel(cat)} (${items.length})`}>
 								<div className="flex flex-col gap-px bg-border rounded-sm overflow-hidden border border-border">
 									{items.map((g) => {
 										const copied = copiedCmd === g.cmd;
@@ -213,14 +232,14 @@ export const GitMemo = () => {
 													"flex items-start gap-3 px-3 py-2 text-left bg-bg-raised hover:bg-bg-hover transition-colors",
 													"min-w-0",
 												)}
-												title={`复制 ${g.cmd}`}
+												title={t('gitMemo.copyCommand')}
 											>
 												<Chip
 													variant={categoryChipVariant(g.category)}
 													size="sm"
 													className="shrink-0"
 												>
-													{g.category}
+													{getCatLabel(g.category)}
 												</Chip>
 												<div className="flex-1 min-w-0 flex flex-col gap-0.5">
 													<span className="font-mono text-[12.5px] font-medium text-fg break-all">
@@ -261,8 +280,8 @@ export const GitMemo = () => {
 				<div className="flex items-center justify-between text-[11px] text-fg-faint pt-1">
 					<span>
 						共 {GIT_COMMANDS.length} 条命令 · 当前显示 {list.length} 条
-					</span>
-					<StatusBadge state="ok">点击任意条目复制命令</StatusBadge>
+						</span>
+						<StatusBadge state="ok">{t('gitMemo.copyCommand')}</StatusBadge>
 				</div>
 			</div>
 		</ToolLayout>

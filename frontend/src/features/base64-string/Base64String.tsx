@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	ArrowLeftRight,
 	Check,
@@ -73,6 +74,7 @@ const runConvert = (
 };
 
 export const Base64String = () => {
+	const { t } = useTranslation();
 	const [direction, setDirection] = useState<Direction>("encode");
 	const [urlSafe, setUrlSafe] = useState(false);
 	const [input, setInput] = useState<string>(SAMPLE_TEXT);
@@ -131,8 +133,8 @@ export const Base64String = () => {
 
 	return (
 		<ToolLayout
-			title="Base64 字符串"
-			category="转换器"
+			title={t("tools.base64-string.name")}
+			category={t("groups.converter")}
 			icon={<Code2 size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -152,9 +154,9 @@ export const Base64String = () => {
 									? "inline-flex items-center gap-1 h-[22px] px-2 rounded-sm border border-accent-line bg-accent-soft text-accent text-[11px] font-medium select-none"
 									: "inline-flex items-center gap-1 h-[22px] px-2 rounded-sm border border-border-strong bg-bg-raised text-fg-muted hover:text-fg text-[11px] font-medium select-none"
 							}
-							title="url-safe: 使用 - _ 替换 + /, 去除 padding"
+							title={t("base64String.urlSafeTitle")}
 						>
-							URL-safe
+							{t("base64String.urlSafeLabel")}
 						</button>
 					)}
 
@@ -165,27 +167,27 @@ export const Base64String = () => {
 						size="sm"
 						leftIcon={<ArrowLeftRight size={11} strokeWidth={1.5} />}
 						onClick={handleSwap}
-						title="切换方向 (并把输出搬到输入侧)"
+						title={t("base64String.swapTitle")}
 					>
-						互换
+						{t("common.swap")}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="加载示例数据"
+						title={t("base64String.sampleTitle")}
 					>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
-						title="清空输入"
+						title={t("base64String.clearTitle")}
 					>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button
 						variant="primary"
@@ -200,7 +202,7 @@ export const Base64String = () => {
 						onClick={handleCopy}
 						disabled={!result.ok || !result.output}
 					>
-						{copied ? "已复制" : "复制"}
+						{copied ? t("common.copied") : t("common.copy")}
 					</Button>
 				</>
 			}
@@ -213,7 +215,10 @@ export const Base64String = () => {
 						className="border-r border-border"
 						rightMeta={
 							<span className="font-mono text-[10.5px] text-fg-muted">
-								{inputStats.bytes} B · {inputStats.lines} 行
+								{t("base64String.statsLine", {
+									bytes: inputStats.bytes,
+									lines: inputStats.lines,
+								})}
 							</span>
 						}
 					>
@@ -222,10 +227,10 @@ export const Base64String = () => {
 							onChange={setInput}
 							placeholder={
 								direction === "encode"
-									? "在此输入需要编码的文本…"
-									: "在此粘贴 Base64 字符串 (支持标准 / url-safe / 缺失 padding)…"
+									? t("base64String.encode.inputPlaceholder")
+									: t("base64String.decode.inputPlaceholder")
 							}
-							aria-label="Base64 输入"
+							aria-label={t("base64String.inputAriaLabel", "Base64 输入")}
 						/>
 					</Panel>
 				}
@@ -237,18 +242,25 @@ export const Base64String = () => {
 							<div className="flex items-center gap-1.5">
 								{result.ok ? (
 									result.output ? (
-										<StatusBadge state="ok">有效</StatusBadge>
+										<StatusBadge state="ok">
+											{t("base64String.status.valid")}
+										</StatusBadge>
 									) : (
 										<Chip variant="default" size="sm">
-											等待输入
+											{t("base64String.status.waitingInput")}
 										</Chip>
 									)
 								) : (
-									<StatusBadge state="err">解析错误</StatusBadge>
+									<StatusBadge state="err">
+										{t("base64String.status.parseError")}
+									</StatusBadge>
 								)}
 								{result.ok && result.output && (
 									<span className="font-mono text-[10.5px] text-fg-muted">
-										{outputStats.bytes} B · {outputStats.lines} 行
+										{t("base64String.statsLine", {
+											bytes: outputStats.bytes,
+											lines: outputStats.lines,
+										})}
 									</span>
 								)}
 							</div>
@@ -257,13 +269,13 @@ export const Base64String = () => {
 						{result.ok ? (
 							<CodeView
 								value={result.output}
-								whitespace={direction === "encode" ? "pre-wrap" : "pre-wrap"}
-								emptyText={
-									direction === "encode" ? "(等待输入)" : "(等待输入)"
-								}
+								whitespace="pre-wrap"
+								emptyText={t("common.empty")}
 							/>
 						) : (
-							<ErrorPane message={result.error ?? "未知错误"} />
+							<ErrorPane
+								message={result.error ?? t("base64String.error.unknown")}
+							/>
 						)}
 					</Panel>
 				}
@@ -284,9 +296,10 @@ interface DirectionSwitchProps {
 }
 
 const DirectionSwitch = ({ value, onChange }: DirectionSwitchProps) => {
+	const { t } = useTranslation();
 	const options: { label: string; value: Direction }[] = [
-		{ label: "编码", value: "encode" },
-		{ label: "解码", value: "decode" },
+		{ label: t("base64String.direction.encode"), value: "encode" },
+		{ label: t("base64String.direction.decode"), value: "decode" },
 	];
 	return (
 		<div
@@ -325,6 +338,7 @@ interface ErrorPaneProps {
 }
 
 const ErrorPane = ({ message }: ErrorPaneProps) => {
+	const { t } = useTranslation();
 	return (
 		<div className="flex h-full flex-col gap-3 overflow-auto bg-bg-code px-4 py-4 font-mono text-[12px] leading-[1.6]">
 			<div className="flex items-start gap-2 text-err">
@@ -334,18 +348,18 @@ const ErrorPane = ({ message }: ErrorPaneProps) => {
 					className="mt-0.5 shrink-0"
 				/>
 				<div className="flex flex-col gap-1">
-					<span className="font-medium">Base64 解析失败</span>
+					<span className="font-medium">{t("base64String.error.title")}</span>
 					<span className="text-fg-muted">{message}</span>
 				</div>
 			</div>
 			<div className="mt-2 rounded-sm border border-border bg-bg-surface px-3 py-2 text-fg-muted text-[11.5px]">
 				<div className="mb-1 font-sans text-fg-subtle text-[10px] uppercase tracking-[0.08em]">
-					常见问题
+					{t("base64String.error.commonIssues")}
 				</div>
 				<ul className="list-disc pl-4 space-y-0.5">
-					<li>检查是否含有非 Base64 字符 (合法字符仅为 A-Z a-z 0-9 + / = -_)</li>
-					<li>长度异常时尝试自动补 padding 仍不对齐, 可能输入截断</li>
-					<li>url-safe 与标准混用没问题, 内部已自动归一化</li>
+					<li>{t("base64String.error.issue1")}</li>
+					<li>{t("base64String.error.issue2")}</li>
+					<li>{t("base64String.error.issue3")}</li>
 				</ul>
 			</div>
 		</div>

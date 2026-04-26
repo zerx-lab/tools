@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { ChevronsLeft, ChevronsRight, Settings } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { getMenuByGroup } from "../../data/menu";
@@ -53,6 +54,7 @@ export interface SidebarProps {
 }
 
 export const Sidebar = ({ activeId, onSelect, className }: SidebarProps) => {
+	const { t } = useTranslation();
 	// ─── store 订阅 ───
 	const width = useSidebarStore((s) => s.width);
 	const collapsed = useSidebarStore((s) => s.collapsed);
@@ -167,20 +169,21 @@ export const Sidebar = ({ activeId, onSelect, className }: SidebarProps) => {
 			data-collapsed={collapsed ? "true" : "false"}
 			data-visually-collapsed={visuallyCollapsed ? "true" : "false"}
 			data-resizing={isResizing ? "true" : "false"}
-			aria-label="侧边导航栏"
+			aria-label={t("sidebar.aria")}
 		>
 			{/* ─── 菜单区 (滚动) ─── */}
 			<nav className="scrollbar-thin flex-1 overflow-y-auto py-1">
 				{grouped.map(({ group, items }) => (
-					<SidebarGroup
-						key={group.id}
-						label={group.label}
-						items={items}
-						activeId={activeId}
-						onSelect={onSelect}
-						collapsed={visuallyCollapsed}
-					/>
-				))}
+						<SidebarGroup
+							key={group.id}
+							groupId={group.id}
+							label={group.label}
+							items={items}
+							activeId={activeId}
+							onSelect={onSelect}
+							collapsed={visuallyCollapsed}
+						/>
+					))}
 			</nav>
 
 			{/* ─── 底部 (设置 / 折叠按钮) ─── */}
@@ -213,6 +216,7 @@ Sidebar.displayName = "Sidebar";
    ═══════════════════════════════════════════════════════════════ */
 
 interface SidebarGroupProps {
+	groupId: string;
 	label: string;
 	items: MenuItem[];
 	activeId: ToolId;
@@ -221,12 +225,14 @@ interface SidebarGroupProps {
 }
 
 const SidebarGroup = ({
+	groupId,
 	label,
 	items,
 	activeId,
 	onSelect,
 	collapsed,
 }: SidebarGroupProps) => {
+	const { t } = useTranslation();
 	return (
 		<div className="mb-1">
 			{/*
@@ -245,8 +251,8 @@ const SidebarGroup = ({
 						"whitespace-nowrap overflow-hidden",
 					)}
 				>
-					{label}
-				</div>
+						{t(`groups.${groupId}`, label)}
+					</div>
 			)}
 
 			<ul className="flex flex-col gap-px">
@@ -281,6 +287,7 @@ const SidebarItem = ({
 	onSelect,
 	collapsed,
 }: SidebarItemProps) => {
+	const { t } = useTranslation();
 	const Icon = item.icon;
 
 	return (
@@ -306,7 +313,11 @@ const SidebarItem = ({
 				)}
 				aria-current={active ? "page" : undefined}
 				/* 折叠态的 tooltip 显示菜单名称, 展开态显示描述 */
-				title={collapsed ? item.name : item.desc}
+				title={
+					collapsed
+						? t(`tools.${item.id}.name`, item.name)
+						: t(`tools.${item.id}.desc`, item.desc)
+				}
 			>
 				{/* 激活态左侧 accent 竖线 */}
 				{active && (
@@ -330,12 +341,12 @@ const SidebarItem = ({
 				{/* 展开态: 名称 + live 指示点 */}
 				{!collapsed && (
 					<>
-						<span className="min-w-0 flex-1 truncate">{item.name}</span>
+						<span className="min-w-0 flex-1 truncate">{t(`tools.${item.id}.name`, item.name)}</span>
 						{item.live && (
 							<span
 								className="inline-block size-1.5 shrink-0 rounded-full bg-ok"
 								aria-hidden="true"
-								title="实时数据"
+								title={t("sidebar.liveIndicator")}
 							/>
 						)}
 					</>
@@ -343,16 +354,17 @@ const SidebarItem = ({
 
 				{/* 折叠态: 用图标右上角的小红点表示 live, 无文字 */}
 				{collapsed && item.live && (
-					<span
-						className={cn(
-							"absolute top-1 right-1",
-							"inline-block size-1.5 rounded-full bg-ok",
-							/* 描边一圈背景色, 让小点在 hover 态下也清晰可辨 */
-							"ring-1 ring-bg-surface",
-						)}
-						aria-hidden="true"
-					/>
-				)}
+						<span
+							className={cn(
+								"absolute top-1 right-1",
+								"inline-block size-1.5 rounded-full bg-ok",
+								/* 描边一圈背景色, 让小点在 hover 态下也清晰可辨 */
+								"ring-1 ring-bg-surface",
+							)}
+							aria-hidden="true"
+							title={t("sidebar.liveIndicator")}
+						/>
+					)}
 			</button>
 		</li>
 	);
@@ -371,6 +383,7 @@ const SidebarFooter = ({
 	collapsed,
 	onToggleCollapsed,
 }: SidebarFooterProps) => {
+	const { t } = useTranslation();
 	const openTab = useTabsStore((s) => s.openTab);
 
 	const handleOpenSettings = () => {
@@ -388,33 +401,33 @@ const SidebarFooter = ({
 				)}
 			>
 				<button
-					type="button"
-					onClick={handleOpenSettings}
-					className={cn(
-						"inline-flex h-6 w-6 items-center justify-center",
-						"rounded-xs text-fg-faint",
-						"hover:bg-bg-hover hover:text-fg",
-						"transition-colors duration-100",
-					)}
-					aria-label="打开设置"
-					title="设置 (Ctrl+,)"
-				>
-					<Settings size={12} strokeWidth={1.5} />
-				</button>
-				<button
-					type="button"
-					onClick={onToggleCollapsed}
-					className={cn(
-						"inline-flex h-6 w-6 items-center justify-center",
-						"rounded-xs text-fg-faint",
-						"hover:bg-bg-hover hover:text-fg",
-						"transition-colors duration-100",
-					)}
-					aria-label="展开侧边栏"
-					title="展开侧边栏"
-				>
-					<ChevronsRight size={12} strokeWidth={1.5} />
-				</button>
+						type="button"
+						onClick={handleOpenSettings}
+						className={cn(
+							"inline-flex h-6 w-6 items-center justify-center",
+							"rounded-xs text-fg-faint",
+							"hover:bg-bg-hover hover:text-fg",
+							"transition-colors duration-100",
+						)}
+						aria-label={t("sidebar.settings")}
+						title={t("sidebar.settingsShortcut")}
+					>
+						<Settings size={12} strokeWidth={1.5} />
+					</button>
+					<button
+						type="button"
+						onClick={onToggleCollapsed}
+						className={cn(
+							"inline-flex h-6 w-6 items-center justify-center",
+							"rounded-xs text-fg-faint",
+							"hover:bg-bg-hover hover:text-fg",
+							"transition-colors duration-100",
+						)}
+						aria-label={t("sidebar.expand")}
+						title={t("sidebar.expand")}
+					>
+						<ChevronsRight size={12} strokeWidth={1.5} />
+					</button>
 			</div>
 		);
 	}
@@ -438,18 +451,18 @@ const SidebarFooter = ({
 			)}
 		>
 			<button
-				type="button"
-				onClick={handleOpenSettings}
-				className={cn(
-					"inline-flex items-center gap-1.5 shrink-0",
-					"whitespace-nowrap",
-					"hover:text-fg transition-colors duration-100",
-				)}
-				title="设置 (Ctrl+,)"
-			>
-				<Settings size={13} strokeWidth={1.5} className="shrink-0" />
-				<span className="truncate">设置</span>
-			</button>
+					type="button"
+					onClick={handleOpenSettings}
+					className={cn(
+						"inline-flex items-center gap-1.5 shrink-0",
+						"whitespace-nowrap",
+						"hover:text-fg transition-colors duration-100",
+					)}
+					title={t("sidebar.settingsShortcut")}
+				>
+					<Settings size={13} strokeWidth={1.5} className="shrink-0" />
+					<span className="truncate">{t("sidebar.settings")}</span>
+				</button>
 			<div className="flex-1 min-w-0" />
 			<Kbd className="shrink-0">Ctrl</Kbd>
 			<Kbd className="shrink-0">,</Kbd>
@@ -462,8 +475,8 @@ const SidebarFooter = ({
 					"hover:bg-bg-hover hover:text-fg",
 					"transition-colors duration-100",
 				)}
-				aria-label="折叠侧边栏"
-				title="折叠侧边栏"
+				aria-label={t("sidebar.collapse")}
+				title={t("sidebar.collapse")}
 			>
 				<ChevronsLeft size={12} strokeWidth={1.5} />
 			</button>

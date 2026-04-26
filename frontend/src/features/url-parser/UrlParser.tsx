@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Check,
 	Copy,
@@ -61,6 +62,7 @@ const formatQueryValue = (v: string | string[]): string => {
 };
 
 export const UrlParser = () => {
+	const { t } = useTranslation();
 	const [input, setInput] = useState<string>(SAMPLE_URL);
 	const [copied, setCopied] = useState(false);
 
@@ -79,8 +81,8 @@ export const UrlParser = () => {
 
 	return (
 		<ToolLayout
-			title="URL 解析"
-			category="Web 工具"
+			title={t('tools.url-parser.name')}
+			category={t('groups.web')}
 			icon={<Link2 size={13} strokeWidth={1.5} />}
 			flush={false}
 			toolbar={
@@ -91,7 +93,7 @@ export const UrlParser = () => {
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
 					>
-						示例
+						{t('common.sample')}
 					</Button>
 					<Button
 						variant="default"
@@ -99,7 +101,7 @@ export const UrlParser = () => {
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
 					>
-						清空
+						{t('common.clear')}
 					</Button>
 					<Button
 						variant="primary"
@@ -114,7 +116,7 @@ export const UrlParser = () => {
 						onClick={handleCopy}
 						disabled={!result.ok || !result.value}
 					>
-						{copied ? "已复制" : "复制 JSON"}
+						{copied ? t('common.copied', '已复制') : t('urlParser.copyJson', '复制 JSON')}
 					</Button>
 				</>
 			}
@@ -122,25 +124,25 @@ export const UrlParser = () => {
 			<div className="flex flex-col gap-3 px-4 py-4">
 				{/* ─── URL 输入 ─── */}
 				<Section title="URL">
-					<FormRow label="待解析 URL">
+					<FormRow label={t('urlParser.inputLabel', '待解析 URL')}>
 						<Input
 							value={input}
 							onChange={(e) => setInput(e.target.value)}
-							placeholder="https://example.com/path?x=1#frag"
+							placeholder={t('urlParser.inputPlaceholder')}
 							mono
 							spellCheck={false}
-							aria-label="URL 输入"
+							aria-label={t('urlParser.inputPlaceholder')}
 						/>
 					</FormRow>
 					<div className="flex items-center gap-1.5">
 						{result.ok ? (
 							result.value ? (
-								<StatusBadge state="ok">解析成功</StatusBadge>
+								<StatusBadge state="ok">{t('urlParser.parseSuccess', '解析成功')}</StatusBadge>
 							) : (
-								<StatusBadge state="idle">等待输入</StatusBadge>
+								<StatusBadge state="idle">{t('common.waitingInput')}</StatusBadge>
 							)
 						) : (
-							<StatusBadge state="err">解析失败</StatusBadge>
+							<StatusBadge state="err">{t('urlParser.parseFailed', '解析失败')}</StatusBadge>
 						)}
 					</div>
 				</Section>
@@ -155,7 +157,7 @@ export const UrlParser = () => {
 								className="mt-0.5 shrink-0"
 							/>
 							<div className="flex flex-col gap-1">
-								<span className="font-medium">URL 解析失败</span>
+								<span className="font-medium">{t('urlParser.parseFailed', 'URL 解析失败')}</span>
 								<span className="text-fg-muted whitespace-pre-wrap">
 									{result.error}
 								</span>
@@ -167,46 +169,46 @@ export const UrlParser = () => {
 				{/* ─── 解析结果 ─── */}
 				{result.ok && result.value && (
 					<>
-						<Section title="基础信息">
+						<Section title={t('urlParser.basicInfo', '基础信息')}>
 							<KvGrid
 								items={[
-									{ label: "protocol", value: result.value.protocol },
-									{ label: "origin", value: result.value.origin },
-									{ label: "host", value: result.value.host },
-									{ label: "hostname", value: result.value.hostname },
-									{ label: "port", value: result.value.port || "—" },
-									{ label: "pathname", value: result.value.pathname },
-									{ label: "username", value: result.value.username || "—" },
-									{ label: "password", value: result.value.password || "—" },
+									{ label: t('urlParser.labels.protocol'), value: result.value.protocol },
+									{ label: t('urlParser.labels.origin'), value: result.value.origin },
+									{ label: t('urlParser.labels.host'), value: result.value.host },
+									{ label: t('urlParser.labels.hostname', 'hostname'), value: result.value.hostname },
+									{ label: t('urlParser.labels.port'), value: result.value.port || "—" },
+									{ label: t('urlParser.labels.pathname'), value: result.value.pathname },
+									{ label: t('urlParser.labels.username', 'username'), value: result.value.username || "—" },
+									{ label: t('urlParser.labels.password', 'password'), value: result.value.password || "—" },
 								]}
 							/>
 						</Section>
 
-						<Section title="search / hash">
+						<Section title={t('urlParser.searchHash', 'search / hash')}>
 							<KvGrid
 								items={[
-									{ label: "search", value: result.value.search || "—" },
-									{ label: "hash", value: result.value.hash || "—" },
-									{ label: "href", value: result.value.href },
+									{ label: t('urlParser.labels.search'), value: result.value.search || "—" },
+									{ label: t('urlParser.labels.hash'), value: result.value.hash || "—" },
+									{ label: t('urlParser.labels.href', 'href'), value: result.value.href },
 								]}
 							/>
 						</Section>
 
-						<Section title="query 参数">
+						<Section title={t('urlParser.queryParams', 'query 参数')}>
 							{Object.keys(result.value.query).length === 0 ? (
-								<div className="text-fg-faint text-[12px]">(无)</div>
+								<div className="text-fg-faint text-[12px]">{t('common.empty')}</div>
 							) : (
 								<table className="w-full font-mono text-[12px]">
 									<thead>
 										<tr className="border-b border-border">
 											<th className="w-[200px] px-3 py-1.5 text-left text-[11px] font-medium uppercase tracking-[0.04em] text-fg-muted">
-												键
+												{t('urlParser.keyCol', '键')}
 											</th>
 											<th className="px-3 py-1.5 text-left text-[11px] font-medium uppercase tracking-[0.04em] text-fg-muted">
-												值
+												{t('urlParser.valueCol', '值')}
 											</th>
 											<th className="w-[60px] px-3 py-1.5 text-left text-[11px] font-medium uppercase tracking-[0.04em] text-fg-muted">
-												类型
+												{t('urlParser.typeCol', '类型')}
 											</th>
 										</tr>
 									</thead>
@@ -257,6 +259,7 @@ interface KvGridProps {
 }
 
 const KvGrid = ({ items }: KvGridProps) => {
+	const { t } = useTranslation();
 	const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
 	const handleCopy = async (label: string, value: string) => {
@@ -281,7 +284,7 @@ const KvGrid = ({ items }: KvGridProps) => {
 							"flex items-center gap-3 px-3 py-2 text-left bg-bg-raised hover:bg-bg-hover transition-colors",
 							"font-mono text-[12px] min-w-0",
 						)}
-						title={`复制 ${it.label}`}
+						title={`${t('common.copy')} ${it.label}`}
 					>
 						<span className="w-[80px] min-w-[80px] text-[11px] font-medium uppercase tracking-[0.04em] text-fg-muted">
 							{it.label}

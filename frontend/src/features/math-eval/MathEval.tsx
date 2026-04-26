@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Check,
 	Copy,
@@ -63,6 +64,7 @@ const formatNumber = (n: number): string => {
 };
 
 export const MathEval = () => {
+	const { t } = useTranslation();
 	const [input, setInput] = useState<string>(SAMPLE_EXPR);
 	const [history, setHistory] = useState<HistoryEntry[]>([]);
 	const [nextId, setNextId] = useState<number>(1);
@@ -115,8 +117,8 @@ export const MathEval = () => {
 
 	return (
 		<ToolLayout
-			title="数学求值"
-			category="数学"
+			title={t('tools.math-eval.name')}
+			category={t('groups.math')}
 			icon={<Calculator size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -125,18 +127,18 @@ export const MathEval = () => {
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="加载示例表达式"
+						title={t('common.sample')}
 					>
-						示例
+						{t('common.sample')}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
-						title="清空输入"
+						title={t('common.clear')}
 					>
-						清空
+						{t('common.clear')}
 					</Button>
 					<Button
 						variant="primary"
@@ -145,7 +147,7 @@ export const MathEval = () => {
 						onClick={handleEvaluate}
 						disabled={input.trim().length === 0}
 					>
-						求值
+						{t('mathEval.run', '求值')}
 					</Button>
 				</>
 			}
@@ -161,14 +163,14 @@ export const MathEval = () => {
 				rightMeta={
 					preview.ok ? (
 						preview.value !== undefined ? (
-							<StatusBadge state="ok">有效</StatusBadge>
+							<StatusBadge state="ok">{t('common.valid')}</StatusBadge>
 						) : (
 							<Chip variant="default" size="sm">
-								等待输入
+								{t('common.waitingInput')}
 							</Chip>
 						)
 					) : (
-						<StatusBadge state="err">解析错误</StatusBadge>
+						<StatusBadge state="err">{t('mathEval.error.invalid')}</StatusBadge>
 					)
 				}
 			>
@@ -179,7 +181,7 @@ export const MathEval = () => {
 							htmlFor="math-input"
 							className="text-[11px] font-medium text-fg-muted uppercase tracking-[0.06em] shrink-0"
 						>
-							表达式
+							{t('mathEval.exprLabel', '表达式')}
 						</label>
 						<Input
 							id="math-input"
@@ -187,9 +189,9 @@ export const MathEval = () => {
 							value={input}
 							onChange={(e) => setInput(e.target.value)}
 							onKeyDown={handleKey}
-							placeholder="例如 (1+2)*3 / sqrt(16) / sin(pi/2)"
+							placeholder={t('mathEval.inputPlaceholder')}
 							className="flex-1"
-							aria-label="数学表达式输入"
+							aria-label={t('mathEval.inputPlaceholder')}
 						/>
 					</div>
 
@@ -216,7 +218,7 @@ export const MathEval = () => {
 										) : (
 											<Copy size={11} strokeWidth={1.5} />
 										)}
-										{copiedKey === "preview" ? "已复制" : "复制"}
+										{copiedKey === "preview" ? t('common.copied') : t('common.copy')}
 									</button>
 								</>
 							) : (

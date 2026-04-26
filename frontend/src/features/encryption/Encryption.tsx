@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Copy, Lock, Unlock, RotateCcw, Check, X, ShieldCheck } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import {
 	ToolLayout,
 	Panel,
@@ -37,9 +38,10 @@ interface ModeTabsProps {
 }
 
 const ModeTabs = ({ mode, onChange }: ModeTabsProps) => {
+	const { t } = useTranslation();
 	const options: Array<{ label: string; value: Mode }> = [
-		{ label: "加密", value: "encrypt" },
-		{ label: "解密", value: "decrypt" },
+		{ label: t("encryption.mode.encrypt"), value: "encrypt" },
+		{ label: t("encryption.mode.decrypt"), value: "decrypt" },
 	];
 	return (
 		<div
@@ -49,7 +51,7 @@ const ModeTabs = ({ mode, onChange }: ModeTabsProps) => {
 				"p-0.5",
 			)}
 			role="tablist"
-			aria-label="加解密模式"
+			aria-label={t("encryption.algorithmLabel", "加解密模式")}
 		>
 			{options.map((opt) => {
 				const active = opt.value === mode;
@@ -81,6 +83,7 @@ const ModeTabs = ({ mode, onChange }: ModeTabsProps) => {
    ═══════════════════════════════════════════════════════════════ */
 
 export const Encryption = () => {
+	const { t } = useTranslation();
 	const [mode, setMode] = useState<Mode>("encrypt");
 
 	/* ─── 加密态 ─── */
@@ -104,11 +107,11 @@ export const Encryption = () => {
 		setEncError("");
 		setCipherOut("");
 		if (!plain) {
-			setEncError("请输入待加密的明文");
+			setEncError(t("encryption.inputPlaceholder", "请输入待加密的明文"));
 			return;
 		}
 		if (!encPwd) {
-			setEncError("请输入加密密码");
+			setEncError(t("encryption.keyRequired", "请输入加密密码"));
 			return;
 		}
 		setEncrypting(true);
@@ -143,11 +146,11 @@ export const Encryption = () => {
 		setDecError("");
 		setPlainOut("");
 		if (!cipher.trim()) {
-			setDecError("请输入待解密的 base64 密文");
+			setDecError(t("encryption.cipherRequired", "请输入待解密的 base64 密文"));
 			return;
 		}
 		if (!decPwd) {
-			setDecError("请输入解密密码");
+			setDecError(t("encryption.decKeyRequired", "请输入解密密码"));
 			return;
 		}
 		setDecrypting(true);
@@ -183,8 +186,12 @@ export const Encryption = () => {
 			setPlain("Hello, ZTool 加密测试 🔐");
 			setEncPwd("demo-password");
 		} else {
-			// 解密示例不固定 (因为密文每次随机), 提示用户先到加密模式
-			setDecError("请先在 '加密' 模式下生成密文, 再切回 '解密' 校验");
+			setDecError(
+				t(
+					"encryption.sampleHint",
+					'请先在"加密"模式下生成密文，再切回"解密"校验',
+				),
+			);
 		}
 	};
 
@@ -198,8 +205,8 @@ export const Encryption = () => {
 
 	return (
 		<ToolLayout
-			title="AES-GCM 加密"
-			category="加密"
+			title={t("tools.encryption.name")}
+			category={t("groups.crypto")}
 			icon={<ShieldCheck size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -212,9 +219,9 @@ export const Encryption = () => {
 						size="sm"
 						leftIcon={<RotateCcw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="填入示例"
+						title={t("common.sample")}
 					>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button
 						variant="default"
@@ -223,7 +230,7 @@ export const Encryption = () => {
 							mode === "encrypt" ? handleClearEncrypt : handleClearDecrypt
 						}
 					>
-						清空
+						{t("common.clear")}
 					</Button>
 					{mode === "encrypt" ? (
 						<Button
@@ -233,7 +240,7 @@ export const Encryption = () => {
 							onClick={handleEncrypt}
 							disabled={encrypting || !plain || !encPwd}
 						>
-							{encrypting ? "加密中…" : "加密"}
+							{encrypting ? t("common.loading") : t("encryption.mode.encrypt")}
 						</Button>
 					) : (
 						<Button
@@ -243,7 +250,7 @@ export const Encryption = () => {
 							onClick={handleDecrypt}
 							disabled={decrypting || !cipher.trim() || !decPwd}
 						>
-							{decrypting ? "解密中…" : "解密"}
+							{decrypting ? t("common.loading") : t("encryption.mode.decrypt")}
 						</Button>
 					)}
 				</>
@@ -259,7 +266,7 @@ export const Encryption = () => {
 						className="border-r border-border"
 						rightMeta={
 							<span className="font-mono text-[10.5px] text-fg-muted">
-								{plain.length} 字符
+								{plain.length} {t("common.charCount", "字符")}
 							</span>
 						}
 					>
@@ -269,8 +276,8 @@ export const Encryption = () => {
 									value={plain}
 									onChange={(e) => setPlain(e.target.value)}
 									spellCheck={false}
-									placeholder="在此输入待加密的明文…"
-									aria-label="待加密明文"
+									placeholder={t("encryption.inputPlaceholder")}
+									aria-label={t("encryption.inputPanel", "待加密明文")}
 									className={cn(
 										"scrollbar-thin h-full w-full resize-none",
 										"bg-bg-code text-fg",
@@ -292,17 +299,17 @@ export const Encryption = () => {
 									htmlFor="enc-pwd"
 									className="shrink-0 text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted"
 								>
-									Password
+									{t("encryption.keyLabel")}
 								</label>
 								<Input
 									id="enc-pwd"
 									type="password"
 									value={encPwd}
 									onChange={(e) => setEncPwd(e.target.value)}
-									placeholder="加密密码 (PBKDF2 派生 AES 密钥)…"
+									placeholder={t("encryption.keyPlaceholder")}
 									mono
 									className="flex-1"
-									aria-label="加密密码"
+									aria-label={t("encryption.keyLabel")}
 								/>
 							</div>
 						</div>
@@ -314,13 +321,13 @@ export const Encryption = () => {
 						lang="base64 (salt + iv + cipher)"
 						rightMeta={
 							cipherOut ? (
-								<StatusBadge state="ok">已加密</StatusBadge>
+								<StatusBadge state="ok">{t("encryption.status.encrypted")}</StatusBadge>
 							) : encError ? (
-								<StatusBadge state="err">错误</StatusBadge>
+								<StatusBadge state="err">{t("encryption.status.error")}</StatusBadge>
 							) : encrypting ? (
-								<StatusBadge state="warn">加密中</StatusBadge>
+								<StatusBadge state="warn">{t("common.loading")}</StatusBadge>
 							) : (
-								<StatusBadge state="idle">等待</StatusBadge>
+								<StatusBadge state="idle">{t("common.waitingInput")}</StatusBadge>
 							)
 						}
 					>
@@ -343,7 +350,7 @@ export const Encryption = () => {
 								{/* 操作行 */}
 								<div className="flex items-center gap-2">
 									<span className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted">
-										输出
+										{t("common.output", "输出")}
 									</span>
 									<span className="flex-1" />
 									<Button
@@ -351,9 +358,9 @@ export const Encryption = () => {
 										size="sm"
 										onClick={handlePushToDecrypt}
 										disabled={!cipherOut}
-										title="把密文与密码填入解密栏"
+										title={t("encryption.pushToDecrypt", "把密文与密码填入解密栏")}
 									>
-										→ 解密
+										→ {t("encryption.mode.decrypt")}
 									</Button>
 									<Button
 										variant="ghost"
@@ -368,7 +375,7 @@ export const Encryption = () => {
 										onClick={handleCopyCipher}
 										disabled={!cipherOut}
 									>
-										{copiedCipher ? "已复制" : "复制"}
+										{copiedCipher ? t("common.copied") : t("common.copy")}
 									</Button>
 								</div>
 
@@ -386,13 +393,16 @@ export const Encryption = () => {
 									{cipherOut || (
 										<span className="text-fg-faint">
 											{encrypting
-												? "PBKDF2 派生密钥中, 请稍候…"
-												: '点击 "加密" 按钮后此处显示 base64 密文'}
+												? t("common.loading")
+												: t(
+														"encryption.encryptHint",
+														'点击"加密"按钮后此处显示 base64 密文',
+													)}
 										</span>
 									)}
 								</pre>
 
-								{/* 安全提示 */}
+								{/* 算法说明 */}
 								<div
 									className={cn(
 										"rounded-sm border border-border bg-bg-raised",
@@ -400,7 +410,7 @@ export const Encryption = () => {
 									)}
 								>
 									<div className="mb-1 font-sans text-fg-subtle text-[10px] uppercase tracking-[0.08em]">
-										算法说明
+										{t("encryption.algorithmLabel", "算法说明")}
 									</div>
 									<ul className="list-disc pl-4 space-y-0.5">
 										<li>AES-GCM-256 (AEAD), IV 12 字节随机</li>
@@ -423,7 +433,7 @@ export const Encryption = () => {
 						className="border-r border-border"
 						rightMeta={
 							<span className="font-mono text-[10.5px] text-fg-muted">
-								{cipher.length} 字符
+								{cipher.length} {t("common.charCount", "字符")}
 							</span>
 						}
 					>
@@ -433,8 +443,8 @@ export const Encryption = () => {
 									value={cipher}
 									onChange={(e) => setCipher(e.target.value)}
 									spellCheck={false}
-									placeholder="在此粘贴 base64 密文 (encryptText 的输出)…"
-									aria-label="待解密 base64 密文"
+									placeholder={t("encryption.cipherPlaceholder")}
+									aria-label={t("encryption.outputPanel", "待解密 base64 密文")}
 									className={cn(
 										"scrollbar-thin h-full w-full resize-none",
 										"bg-bg-code text-fg",
@@ -457,17 +467,17 @@ export const Encryption = () => {
 									htmlFor="dec-pwd"
 									className="shrink-0 text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted"
 								>
-									Password
+									{t("encryption.keyLabel")}
 								</label>
 								<Input
 									id="dec-pwd"
 									type="password"
 									value={decPwd}
 									onChange={(e) => setDecPwd(e.target.value)}
-									placeholder="解密密码 (与加密时相同)…"
+									placeholder={t("encryption.keyPlaceholder")}
 									mono
 									className="flex-1"
-									aria-label="解密密码"
+									aria-label={t("encryption.keyLabel")}
 								/>
 							</div>
 						</div>
@@ -479,13 +489,13 @@ export const Encryption = () => {
 						lang="UTF-8"
 						rightMeta={
 							plainOut ? (
-								<StatusBadge state="ok">已解密</StatusBadge>
+								<StatusBadge state="ok">{t("encryption.status.decrypted")}</StatusBadge>
 							) : decError ? (
-								<StatusBadge state="err">解密失败</StatusBadge>
+								<StatusBadge state="err">{t("encryption.status.error")}</StatusBadge>
 							) : decrypting ? (
-								<StatusBadge state="warn">解密中</StatusBadge>
+								<StatusBadge state="warn">{t("common.loading")}</StatusBadge>
 							) : (
-								<StatusBadge state="idle">等待</StatusBadge>
+								<StatusBadge state="idle">{t("common.waitingInput")}</StatusBadge>
 							)
 						}
 					>
@@ -508,7 +518,7 @@ export const Encryption = () => {
 								{/* 操作行 */}
 								<div className="flex items-center gap-2">
 									<span className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted">
-										输出
+										{t("common.output", "输出")}
 									</span>
 									<span className="flex-1" />
 									<Button
@@ -524,7 +534,7 @@ export const Encryption = () => {
 										onClick={handleCopyPlain}
 										disabled={!plainOut}
 									>
-										{copiedPlain ? "已复制" : "复制"}
+										{copiedPlain ? t("common.copied") : t("common.copy")}
 									</Button>
 								</div>
 
@@ -542,13 +552,16 @@ export const Encryption = () => {
 									{plainOut || (
 										<span className="text-fg-faint">
 											{decrypting
-												? "PBKDF2 派生密钥中, 请稍候…"
-												: '点击 "解密" 按钮后此处显示原始明文'}
+												? t("common.loading")
+												: t(
+														"encryption.decryptHint",
+														'点击"解密"按钮后此处显示原始明文',
+													)}
 										</span>
 									)}
 								</pre>
 
-								{/* 安全提示 */}
+								{/* 解密说明 */}
 								<div
 									className={cn(
 										"rounded-sm border border-border bg-bg-raised",
@@ -556,7 +569,7 @@ export const Encryption = () => {
 									)}
 								>
 									<div className="mb-1 font-sans text-fg-subtle text-[10px] uppercase tracking-[0.08em]">
-										解密说明
+										{t("encryption.decryptNote", "解密说明")}
 									</div>
 									<ul className="list-disc pl-4 space-y-0.5">
 										<li>密文必须为 encryptText 的完整输出 (base64)</li>

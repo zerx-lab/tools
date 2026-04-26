@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Check,
 	Copy,
@@ -37,16 +38,6 @@ type CategoryFilter =
 	| "font"
 	| "other";
 
-const CATEGORY_LABEL: Record<Exclude<CategoryFilter, "all">, string> = {
-	image: "图像",
-	video: "视频",
-	audio: "音频",
-	text: "文本",
-	application: "应用 / 文档",
-	font: "字体",
-	other: "其他",
-};
-
 /** 把一个 MIME 主类型映射到大类 (供筛选 / 分组使用) */
 const mimeCategory = (mime: string): Exclude<CategoryFilter, "all"> => {
 	const lower = mime.toLowerCase();
@@ -78,9 +69,21 @@ const categoryChipVariant = (
 };
 
 export const MimeTypes = () => {
+	const { t } = useTranslation();
 	const [query, setQuery] = useState("");
 	const [filter, setFilter] = useState<CategoryFilter>("all");
 	const [copiedExt, setCopiedExt] = useState<string | null>(null);
+
+	/** 本地化大类标签 (在组件内定义以使用 t()) */
+	const CATEGORY_LABEL: Record<Exclude<CategoryFilter, "all">, string> = {
+		image: t("mimeTypes.catImage", "图像"),
+		video: t("mimeTypes.catVideo", "视频"),
+		audio: t("mimeTypes.catAudio", "音频"),
+		text: t("mimeTypes.catText", "文本"),
+		application: t("mimeTypes.catApplication", "应用 / 文档"),
+		font: t("mimeTypes.catFont", "字体"),
+		other: t("mimeTypes.catOther", "其他"),
+	};
 
 	/* 先按搜索过滤, 再按大类过滤 */
 	const list = useMemo(() => {
@@ -124,8 +127,8 @@ export const MimeTypes = () => {
 
 	return (
 		<ToolLayout
-			title="MIME 类型"
-			category="Web 工具"
+			title={t("tools.mime-types.name")}
+			category={t("groups.web")}
 			icon={<FileText size={13} strokeWidth={1.5} />}
 			flush={false}
 			toolbar={
@@ -137,7 +140,7 @@ export const MimeTypes = () => {
 						onClick={handleClearSearch}
 						disabled={query.length === 0 && filter === "all"}
 					>
-						清空筛选
+						{t("mimeTypes.clearFilter", "清空筛选")}
 					</Button>
 					<Chip variant="default" size="sm">
 						{list.length} / {MIME_DB.length}
@@ -158,9 +161,9 @@ export const MimeTypes = () => {
 							<Input
 								value={query}
 								onChange={(e) => setQuery(e.target.value)}
-								placeholder="搜索扩展名 / MIME / 描述 (例如 png / image / 视频)…"
+								placeholder={t("mimeTypes.searchPlaceholder")}
 								className="pl-7"
-								aria-label="搜索 MIME 类型"
+								aria-label={t("mimeTypes.searchPlaceholder")}
 							/>
 						</div>
 
@@ -182,7 +185,7 @@ export const MimeTypes = () => {
 							).map((cat) => {
 								const active = cat === filter;
 								const label =
-									cat === "all" ? "全部" : CATEGORY_LABEL[cat];
+									cat === "all" ? t("mimeTypes.filterAll", "全部") : CATEGORY_LABEL[cat];
 								return (
 									<button
 										key={cat}
@@ -209,7 +212,7 @@ export const MimeTypes = () => {
 				{list.length === 0 ? (
 					<Section>
 						<div className="text-fg-faint text-[12px] py-6 text-center">
-							无匹配结果
+							{t("common.noMatch", "无匹配结果")}
 						</div>
 					</Section>
 				) : (
@@ -243,7 +246,7 @@ export const MimeTypes = () => {
 													"flex items-start gap-3 px-3 py-2 text-left bg-bg-raised hover:bg-bg-hover transition-colors",
 													"min-w-0",
 												)}
-												title={`复制 .${entry.ext} → ${entry.mime}`}
+												title={`${t("common.copy")} .${entry.ext} → ${entry.mime}`}
 											>
 												<Chip
 													variant={categoryChipVariant(cat)}
@@ -287,9 +290,9 @@ export const MimeTypes = () => {
 				{/* 底部状态条 */}
 				<div className="flex items-center justify-between text-[11px] text-fg-faint pt-1">
 					<span>
-						共 {MIME_DB.length} 条 · 当前显示 {list.length} 条
+						{t("mimeTypes.totalCount", { total: MIME_DB.length, count: list.length, defaultValue: `共 ${MIME_DB.length} 条 · 当前显示 ${list.length} 条` })}
 					</span>
-					<StatusBadge state="ok">点击任意条目复制</StatusBadge>
+					<StatusBadge state="ok">{t("mimeTypes.clickToCopy", "点击任意条目复制")}</StatusBadge>
 				</div>
 			</div>
 		</ToolLayout>

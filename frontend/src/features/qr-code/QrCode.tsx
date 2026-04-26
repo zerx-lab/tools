@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Copy, QrCode as QrCodeIcon, RefreshCw, Check, Download } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import {
 	ToolLayout,
 	Panel,
@@ -40,6 +41,7 @@ const MIN_MARGIN = 0;
 const MAX_MARGIN = 8;
 
 export const QrCode = () => {
+	const { t } = useTranslation();
 	const [text, setText] = useState<string>(SAMPLE_TEXT);
 	const [level, setLevel] = useState<QrLevel>("M");
 	const [size, setSize] = useState<number>(256);
@@ -127,8 +129,8 @@ export const QrCode = () => {
 
 	return (
 		<ToolLayout
-			title="QR 码生成"
-			category="生成器"
+			title={t('tools.qr-code.name')}
+			category={t('groups.generator')}
 			icon={<QrCodeIcon size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -137,9 +139,9 @@ export const QrCode = () => {
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={() => void regenerate()}
-						title="重新生成"
+						title={t('common.generate')}
 					>
-						重新生成
+						{t('common.generate')}
 					</Button>
 					<Button
 						variant="primary"
@@ -154,7 +156,7 @@ export const QrCode = () => {
 						onClick={handleCopy}
 						disabled={!dataUrl}
 					>
-						{copied ? "已复制" : "复制 dataURL"}
+						{copied ? t('common.copied') : t('common.copy')}
 					</Button>
 				</>
 			}
@@ -169,11 +171,11 @@ export const QrCode = () => {
 					<div className="scrollbar-thin h-full overflow-auto">
 						<div className="flex flex-col gap-5 px-4 py-4">
 							{/* 文本输入 */}
-							<FormRow label="文本 / URL">
+							<FormRow label={t('qrCode.inputLabel')}>
 								<textarea
 									value={text}
 									onChange={(e) => setText(e.target.value)}
-									placeholder="输入要编码的文本…"
+									placeholder={t('qrCode.inputPlaceholder')}
 									className={cn(
 										"scrollbar-thin min-h-[80px] w-full resize-y",
 										"rounded-sm border border-border-strong bg-bg-input",
@@ -182,12 +184,12 @@ export const QrCode = () => {
 										"focus:outline-2 focus:outline focus:outline-accent-line focus:-outline-offset-1",
 										"focus:border-accent",
 									)}
-									aria-label="待编码文本"
+									aria-label={t('qrCode.inputLabel')}
 								/>
 							</FormRow>
 
 							{/* 纠错级别 */}
-							<FormRow label="纠错级别">
+							<FormRow label={t('qrCode.options.errorLevel')}>
 								<div className="grid grid-cols-4 gap-1.5">
 									{LEVEL_OPTIONS.map((opt) => {
 										const active = opt.value === level;
@@ -223,7 +225,7 @@ export const QrCode = () => {
 										htmlFor="qr-size"
 										className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted"
 									>
-										尺寸
+										{t('qrCode.options.size')}
 									</label>
 									<span className="font-mono text-[11px] text-fg">
 										{size}px
@@ -238,7 +240,7 @@ export const QrCode = () => {
 									value={size}
 									onChange={(e) => setSize(Number(e.target.value))}
 									className="w-full accent-accent"
-									aria-label="QR 尺寸"
+									aria-label={t('qrCode.options.size')}
 								/>
 							</div>
 
@@ -249,10 +251,10 @@ export const QrCode = () => {
 										htmlFor="qr-margin"
 										className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted"
 									>
-										边距
+										{t('qrCode.options.margin', '边距')}
 									</label>
 									<span className="font-mono text-[11px] text-fg">
-										{margin} 模块
+										{margin} {t('qrCode.marginUnit', '模块')}
 									</span>
 								</div>
 								<input
@@ -264,20 +266,20 @@ export const QrCode = () => {
 									value={margin}
 									onChange={(e) => setMargin(Number(e.target.value))}
 									className="w-full accent-accent"
-									aria-label="QR 边距"
+									aria-label={t('qrCode.options.margin', '边距')}
 								/>
 							</div>
 
 							{/* 颜色 */}
-							<FormRow label="颜色">
+							<FormRow label={t('qrCode.options.color', '颜色')}>
 								<div className="grid grid-cols-2 gap-2">
 									<ColorField
-										label="前景"
+										label={t('qrCode.foreground', '前景')}
 										value={foreground}
 										onChange={setForeground}
 									/>
 									<ColorField
-										label="背景"
+										label={t('qrCode.background', '背景')}
 										value={background}
 										onChange={setBackground}
 									/>
@@ -305,11 +307,11 @@ export const QrCode = () => {
 					lang="image/png"
 					rightMeta={
 						dataUrl ? (
-							<StatusBadge state="ok">已生成</StatusBadge>
+							<StatusBadge state="ok">{t('common.ok', '已生成')}</StatusBadge>
 						) : error ? (
-							<StatusBadge state="err">生成失败</StatusBadge>
+							<StatusBadge state="err">{t('common.error')}</StatusBadge>
 						) : (
-							<StatusBadge state="idle">等待</StatusBadge>
+							<StatusBadge state="idle">{t('common.waitingInput')}</StatusBadge>
 						)
 					}
 				>
@@ -325,7 +327,7 @@ export const QrCode = () => {
 									>
 										<img
 											src={dataUrl}
-											alt="QR 预览"
+											alt={t('tools.qr-code.name')}
 											className="block max-w-full"
 											style={{ width: Math.min(size, 320) }}
 										/>
@@ -337,7 +339,7 @@ export const QrCode = () => {
 											leftIcon={<Download size={11} strokeWidth={1.5} />}
 											onClick={handleDownloadPng}
 										>
-											下载 PNG
+											{t('qrCode.downloadBtn')} PNG
 										</Button>
 										<Button
 											variant="default"
@@ -345,13 +347,15 @@ export const QrCode = () => {
 											leftIcon={<Download size={11} strokeWidth={1.5} />}
 											onClick={() => void handleDownloadSvg()}
 										>
-											下载 SVG
+											{t('qrCode.downloadBtn')} SVG
 										</Button>
 									</div>
 								</>
 							) : (
 								<div className="text-[12px] text-fg-faint">
-									{error ? "(生成失败)" : "(等待输入文本)"}
+									{error
+										? t('qrCode.generateFailed', '(生成失败)')
+										: t('common.waitingInput')}
 								</div>
 							)}
 						</div>
@@ -387,7 +391,7 @@ const ColorField = ({ label, value, onChange }: ColorFieldProps) => {
 						"h-[26px] w-[34px] shrink-0 cursor-pointer",
 						"rounded-sm border border-border-strong bg-bg-input",
 					)}
-					aria-label={`${label} 颜色`}
+					aria-label={`${label} color`}
 				/>
 				<Input
 					value={value}

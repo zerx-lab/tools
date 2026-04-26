@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Cpu,
 	Search as SearchIcon,
@@ -90,6 +91,7 @@ function toRows(infos: ProcessInfo[], view: "tree" | "flat"): ProcessRow[] {
    ═══════════════════════════════════════════════════════════════ */
 
 export const ProcessExplorer = () => {
+	const { t } = useTranslation();
 	const [view, setView] = useState<"tree" | "flat">("tree");
 	const [query, setQuery] = useState("");
 	const [selectedPid, setSelectedPid] = useState<number | null>(null);
@@ -163,7 +165,7 @@ export const ProcessExplorer = () => {
 	const handleKill = useCallback(async () => {
 		if (!selected) return;
 		const ok = window.confirm(
-			`确认要结束进程 "${selected.name}" (PID ${selected.pid}) 吗？\n此操作不可撤销。`,
+			t('processExplorer.confirmKill', { name: selected.name, pid: selected.pid }),
 		);
 		if (!ok) return;
 		setKilling(true);
@@ -181,7 +183,7 @@ export const ProcessExplorer = () => {
 					"border-b border-border bg-bg-surface",
 				)}
 			>
-				<Breadcrumb items={["系统", "进程查看器"]} />
+				<Breadcrumb items={[t('groups.system'), t('tools.process.name')]} />
 				<span className="inline-flex items-center gap-1.5">
 					{loading ? (
 						<span className="inline-block size-1.5 rounded-full bg-warn" />
@@ -189,7 +191,7 @@ export const ProcessExplorer = () => {
 						<span className="inline-block size-1.5 animate-pulse rounded-full bg-ok" />
 					)}
 					<span className="text-[11px] text-fg-muted">
-						{loading ? "加载中…" : "实时 · 2s"}
+						{loading ? t('common.loading') : t('processExplorer.refreshInterval')}
 					</span>
 				</span>
 				<div className="flex-1" />
@@ -204,7 +206,7 @@ export const ProcessExplorer = () => {
 					<Input
 						value={query}
 						onChange={(e) => setQuery(e.target.value)}
-						placeholder="名称 或 PID…"
+						placeholder={t('processExplorer.searchPlaceholder')}
 						className="w-[220px] pl-7"
 					/>
 				</div>
@@ -214,21 +216,21 @@ export const ProcessExplorer = () => {
 				{/* 视图切换 */}
 				<Segmented
 					options={[
-						{ label: "树状", value: "tree" },
-						{ label: "平铺", value: "flat" },
+						{ label: t('processExplorer.viewTree', '树状'), value: "tree" },
+						{ label: t('processExplorer.viewFlat', '平铺'), value: "flat" },
 					]}
 					value={view}
 					onChange={(v) => setView(v as "tree" | "flat")}
 				/>
 
-				<Button variant="default" size="icon-sm" title="过滤" aria-label="过滤">
+				<Button variant="default" size="icon-sm" title={t('common.search', '过滤')} aria-label={t('common.search', '过滤')}>
 					<FilterIcon size={11} strokeWidth={1.5} />
 				</Button>
 				<Button
 					variant="default"
 					size="icon-sm"
-					title="刷新"
-					aria-label="刷新"
+					title={t('common.refresh')}
+					aria-label={t('common.refresh')}
 					onClick={refresh}
 				>
 					<RefreshCw size={11} strokeWidth={1.5} className={loading ? "animate-spin" : ""} />
@@ -260,7 +262,7 @@ export const ProcessExplorer = () => {
 					statusClassName="bg-ok"
 				/>
 				<Stat
-					label="内存"
+					label={t('processExplorer.columns.memory')}
 					value={totals.memGb}
 					unit="GB"
 					series={memHistory.current}
@@ -268,16 +270,16 @@ export const ProcessExplorer = () => {
 					statusClassName="bg-warn"
 				/>
 				<Stat
-					label="进程数"
+					label={t('processExplorer.procCount', '进程数')}
 					value={String(processes.length)}
-					unit="个"
+					unit={t('processExplorer.procUnit', '个')}
 					series={[]}
 					seriesClassName="text-fg-subtle"
 				/>
 				<Stat
-					label="线程数"
+					label={t('processExplorer.threadCount', '线程数')}
 					value={String(processes.reduce((s, p) => s + (p.threads || 0), 0))}
-					unit="条"
+					unit={t('processExplorer.threadUnit', '条')}
 					series={[]}
 					seriesClassName="text-fg-subtle"
 				/>
@@ -301,12 +303,12 @@ export const ProcessExplorer = () => {
 						<table className="w-full border-collapse text-[12px]">
 							<thead className="sticky top-0 z-10">
 								<tr className="bg-bg-surface">
-									<Th className="w-[64px]">PID</Th>
-									<Th>名称</Th>
-									<Th className="w-[80px]">用户</Th>
-									<Th className="w-[140px]">CPU</Th>
-									<Th className="w-[140px]">内存</Th>
-									<Th className="w-[80px]">状态</Th>
+									<Th className="w-[64px]">{t('processExplorer.columns.pid')}</Th>
+									<Th>{t('processExplorer.columns.name')}</Th>
+									<Th className="w-[80px]">{t('processExplorer.columns.user')}</Th>
+									<Th className="w-[140px]">{t('processExplorer.columns.cpu')}</Th>
+									<Th className="w-[140px]">{t('processExplorer.columns.memory')}</Th>
+									<Th className="w-[80px]">{t('processExplorer.columns.status')}</Th>
 								</tr>
 							</thead>
 							<tbody>
@@ -332,7 +334,7 @@ export const ProcessExplorer = () => {
 											colSpan={6}
 											className="py-8 text-center text-[12px] text-fg-subtle"
 										>
-											{query ? "未找到匹配的进程" : "暂无进程数据"}
+											{query ? t('common.notFound', '未找到匹配的进程') : t('common.noData')}
 										</td>
 									</tr>
 								)}
@@ -417,17 +419,17 @@ export const ProcessExplorer = () => {
 												{p.status === "running" ? (
 													<span className="inline-flex items-center gap-1 text-[11px] text-ok">
 														<span className="inline-block size-1.5 rounded-full bg-ok" />
-														运行
+														{t('processExplorer.statusRunning', '运行')}
 													</span>
 												) : p.status === "zombie" ? (
 													<span className="inline-flex items-center gap-1 text-[11px] text-danger">
 														<span className="inline-block size-1.5 rounded-full bg-danger" />
-														僵尸
+														{t('processExplorer.statusZombie', '僵尸')}
 													</span>
 												) : (
 													<span className="inline-flex items-center gap-1 text-[11px] text-fg-subtle">
 														<span className="inline-block size-1.5 rounded-full bg-fg-faint" />
-														休眠
+														{t('processExplorer.statusSleeping', '休眠')}
 													</span>
 												)}
 											</Td>
@@ -445,11 +447,11 @@ export const ProcessExplorer = () => {
 							"font-mono text-[11px] text-fg-muted",
 						)}
 					>
-						<span>{filtered.length} 条</span>
+						<span>{filtered.length} {t('processExplorer.rowUnit', '条')}</span>
 						<span className="text-fg-faint">│</span>
-						<span>共 {processes.length} 进程</span>
+						<span>{t('processExplorer.totalProc', '共')} {processes.length} {t('processExplorer.procUnit', '进程')}</span>
 						<span className="flex-1" />
-						<span className="text-fg-subtle">点击行选中, 右侧查看详情</span>
+						<span className="text-fg-subtle">{t('processExplorer.clickHint', '点击行选中, 右侧查看详情')}</span>
 					</div>
 				</div>
 
@@ -483,7 +485,7 @@ export const ProcessExplorer = () => {
 
 							<div className="mt-3 flex flex-col">
 								<KV
-									k="命令"
+									k={t('processExplorer.detailCmd', '命令')}
 									v={
 										selected.cmd ? (
 											<span className="font-mono text-[11px] break-all">
@@ -494,9 +496,9 @@ export const ProcessExplorer = () => {
 										)
 									}
 								/>
-								<KV k="用户" v={selected.user || <span className="text-fg-faint">—</span>} />
+								<KV k={t('processExplorer.columns.user')} v={selected.user || <span className="text-fg-faint">—</span>} />
 								<KV
-									k="状态"
+									k={t('processExplorer.columns.status')}
 									v={
 										<Chip
 											variant={selected.status === "running" ? "ok" : "default"}
@@ -512,7 +514,7 @@ export const ProcessExplorer = () => {
 									}
 								/>
 								<KV
-									k="父进程"
+									k={t('processExplorer.detailParent', '父进程')}
 									v={
 										selected.parent ? (
 											<button
@@ -529,9 +531,9 @@ export const ProcessExplorer = () => {
 										)
 									}
 								/>
-								<KV k="启动时间" v={formatCreateTime(selected.createMs)} />
+								<KV k={t('processExplorer.detailCreated', '启动时间')} v={formatCreateTime(selected.createMs)} />
 								<KV
-									k="线程"
+									k={t('processExplorer.detailThreads', '线程')}
 									v={
 										selected.threads > 0 ? (
 											<span className="font-mono">{selected.threads}</span>
@@ -544,7 +546,7 @@ export const ProcessExplorer = () => {
 
 							{/* CPU/Mem 趋势 (系统总量历史, 非单进程) */}
 							<div className="mt-4">
-								<Label className="mb-1.5">系统 CPU 趋势</Label>
+								<Label className="mb-1.5">{t('processExplorer.cpuTrend', '系统 CPU 趋势')}</Label>
 								<div className="text-accent">
 									<Sparkline
 										data={cpuHistory.current}
@@ -555,7 +557,7 @@ export const ProcessExplorer = () => {
 							</div>
 
 							<div className="mt-4">
-								<Label className="mb-1.5">系统内存趋势 (GB)</Label>
+								<Label className="mb-1.5">{t('processExplorer.memTrend', '系统内存趋势 (GB)')}</Label>
 								<div className="text-fg-muted">
 									<Sparkline
 										data={memHistory.current}
@@ -573,9 +575,9 @@ export const ProcessExplorer = () => {
 									leftIcon={<Pause size={11} strokeWidth={1.5} />}
 									className="flex-1"
 									disabled
-									title="暂不支持"
+									title={t('processExplorer.suspendBtn', '暂不支持')}
 								>
-									挂起
+									{t('processExplorer.suspendBtn', '挂起')}
 								</Button>
 								<Button
 									variant="danger"
@@ -585,13 +587,13 @@ export const ProcessExplorer = () => {
 									onClick={handleKill}
 									disabled={killing}
 								>
-									{killing ? "终止中…" : "结束进程"}
+									{killing ? t('processExplorer.killing', '终止中…') : t('processExplorer.killProcess')}
 								</Button>
 							</div>
 						</div>
 					) : (
 						<div className="flex flex-1 items-center justify-center text-[12px] text-fg-subtle">
-							{loading ? "加载中…" : "选择左侧进程查看详情"}
+							{loading ? t('common.loading') : t('processExplorer.selectHint', '选择左侧进程查看详情')}
 						</div>
 					)}
 				</aside>

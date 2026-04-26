@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Check,
 	Copy,
@@ -62,6 +63,7 @@ const runDecode = (input: string): DecodeResult => {
 };
 
 export const Safelink = () => {
+	const { t } = useTranslation();
 	const [input, setInput] = useState<string>(SAMPLE_SAFELINK);
 	const [copied, setCopied] = useState(false);
 
@@ -87,20 +89,20 @@ export const Safelink = () => {
 	 * 3. 未被识别为已知 wrapper → 普通 URL 透传
 	 */
 	const renderStatus = () => {
-		if (!hasInput) return <StatusBadge state="idle">等待输入</StatusBadge>;
+		if (!hasInput) return <StatusBadge state="idle">{t("common.waitingInput")}</StatusBadge>;
 		if (result.wrapped && result.changed) {
-			return <StatusBadge state="ok">已识别并解码</StatusBadge>;
+			return <StatusBadge state="ok">{t("safelink.statusDecoded", "已识别并解码")}</StatusBadge>;
 		}
 		if (result.wrapped && !result.changed) {
-			return <StatusBadge state="warn">已识别但无可解码内容</StatusBadge>;
+			return <StatusBadge state="warn">{t("safelink.statusRecognized", "已识别但无可解码内容")}</StatusBadge>;
 		}
-		return <StatusBadge state="idle">非已知 safelink</StatusBadge>;
+		return <StatusBadge state="idle">{t("safelink.statusUnknown", "非已知 safelink")}</StatusBadge>;
 	};
 
 	return (
 		<ToolLayout
-			title="Safelink 解码"
-			category="Web 工具"
+			title={t("tools.safelink.name")}
+			category={t("groups.web")}
 			icon={<Link2 size={13} strokeWidth={1.5} />}
 			flush={false}
 			toolbar={
@@ -111,7 +113,7 @@ export const Safelink = () => {
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
 					>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button
 						variant="default"
@@ -119,7 +121,7 @@ export const Safelink = () => {
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
 					>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button
 						variant="primary"
@@ -134,22 +136,22 @@ export const Safelink = () => {
 						onClick={handleCopy}
 						disabled={!result.decoded}
 					>
-						{copied ? "已复制" : "复制原 URL"}
+						{copied ? t("common.copied", "已复制") : t("safelink.copyBtn", "复制原 URL")}
 					</Button>
 				</>
 			}
 		>
 			<div className="flex flex-col gap-3 px-4 py-4">
 				{/* ─── 输入区 ─── */}
-				<Section title="安全链接 (Safelink)">
-					<FormRow label="待解码 URL">
+				<Section title={t("safelink.inputSection", "安全链接 (Safelink)")}>
+					<FormRow label={t("safelink.inputLabel", "待解码 URL")}>
 						<Input
 							value={input}
 							onChange={(e) => setInput(e.target.value)}
-							placeholder="https://nam01.safelinks.protection.outlook.com/?url=…"
+							placeholder={t("safelink.inputPlaceholder")}
 							mono
 							spellCheck={false}
-							aria-label="Safelink 输入"
+							aria-label={t("safelink.inputPlaceholder")}
 						/>
 					</FormRow>
 					<div className="flex items-center gap-1.5">{renderStatus()}</div>
@@ -157,7 +159,7 @@ export const Safelink = () => {
 
 				{/* ─── 解码结果 ─── */}
 				{hasInput && (
-					<Section title="原始 URL">
+					<Section title={t("safelink.outputSection", "原始 URL")}>
 						{result.changed ? (
 							<button
 								type="button"
@@ -167,7 +169,7 @@ export const Safelink = () => {
 									"rounded-sm border border-border bg-bg-code hover:bg-bg-hover transition-colors",
 									"font-mono text-[12.5px] text-fg break-all min-w-0",
 								)}
-								title="点击复制"
+								title={t("safelink.clickToCopy", "点击复制")}
 							>
 								<Link2
 									size={14}
@@ -198,8 +200,8 @@ export const Safelink = () => {
 								/>
 								<span>
 									{result.wrapped
-										? "已识别 wrapper 域名, 但未能从 url 参数中提取原始链接 (可能缺少 url 字段或编码格式不支持)"
-										: "未识别为已知的 safelink wrapper, 输入将原样视为最终 URL"}
+										? t("safelink.noUrlParam", "已识别 wrapper 域名, 但未能从 url 参数中提取原始链接 (可能缺少 url 字段或编码格式不支持)")
+										: t("safelink.notSafelink", "未识别为已知的 safelink wrapper, 输入将原样视为最终 URL")}
 								</span>
 							</div>
 						)}
@@ -207,7 +209,7 @@ export const Safelink = () => {
 				)}
 
 				{/* ─── 支持的 wrapper 列表 ─── */}
-				<Section title="支持识别的 wrapper">
+				<Section title={t("safelink.wrapperSection", "支持识别的 wrapper")}>
 					<div className="flex flex-wrap gap-1.5">
 						<Chip variant="default" size="sm">
 							safelinks.protection.outlook.com
@@ -235,9 +237,7 @@ export const Safelink = () => {
 							className="mt-0.5 shrink-0"
 						/>
 						<span>
-							所有解码均在本地完成, 不会向任何 wrapper 服务器发起网络请求.
-							对于 Mimecast / Proofpoint v3 等使用私有编码的 wrapper,
-							可能无法 100% 还原原始 URL.
+							{t("safelink.localNote", "所有解码均在本地完成, 不会向任何 wrapper 服务器发起网络请求. 对于 Mimecast / Proofpoint v3 等使用私有编码的 wrapper, 可能无法 100% 还原原始 URL.")}
 						</span>
 					</div>
 				</Section>

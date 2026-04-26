@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Copy, Replace, Check, Trash2 } from "lucide-react";
 import {
 	ToolLayout,
@@ -35,6 +36,7 @@ const MIN_KEEP = 0;
 const MAX_KEEP = 16;
 
 export const StringObfuscator = () => {
+	const { t } = useTranslation();
 	const [input, setInput] = useState<string>(SAMPLE_INPUT);
 	const [keepStart, setKeepStart] = useState<number>(4);
 	const [keepEnd, setKeepEnd] = useState<number>(4);
@@ -83,13 +85,13 @@ export const StringObfuscator = () => {
 
 	return (
 		<ToolLayout
-			title="字符串混淆"
-			category="文本"
+			title={t("tools.string-obfuscator.name")}
+			category={t("groups.text")}
 			icon={<Replace size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
 					<Button variant="default" size="sm" onClick={handleSample}>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button
 						variant="default"
@@ -97,7 +99,7 @@ export const StringObfuscator = () => {
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
 					>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button
 						variant="primary"
@@ -112,7 +114,7 @@ export const StringObfuscator = () => {
 						onClick={handleCopy}
 						disabled={!result.ok || !result.value}
 					>
-						{copied ? "已复制" : "复制"}
+						{copied ? t("common.copied") : t("common.copy")}
 					</Button>
 				</>
 			}
@@ -125,7 +127,8 @@ export const StringObfuscator = () => {
 						className="border-r border-border"
 						rightMeta={
 							<span className="font-mono text-[10.5px] text-fg-muted">
-								{inputStats.bytes} B · {input.length} 字符
+								{inputStats.bytes} B · {input.length}{" "}
+								{t("stringObfuscator.charsUnit", "字符")}
 							</span>
 						}
 					>
@@ -134,8 +137,11 @@ export const StringObfuscator = () => {
 								<CodeArea
 									value={input}
 									onChange={setInput}
-									placeholder="在此输入需要脱敏的字符串…"
-									aria-label="待脱敏文本"
+									placeholder={t("stringObfuscator.inputPlaceholder")}
+									aria-label={t(
+										"stringObfuscator.inputAriaLabel",
+										"待脱敏文本",
+									)}
 								/>
 							</div>
 							{/* 选项面板 */}
@@ -149,7 +155,7 @@ export const StringObfuscator = () => {
 								<div className="flex flex-col gap-1">
 									<div className="flex items-baseline justify-between">
 										<span className="text-[10.5px] font-medium uppercase tracking-[0.06em] text-fg-muted">
-											保留开头
+											{t("stringObfuscator.options.keepStart")}
 										</span>
 										<span className="font-mono text-[11px] text-fg">
 											{keepStart}{" "}
@@ -166,7 +172,10 @@ export const StringObfuscator = () => {
 										value={keepStart}
 										onChange={(e) => setKeepStart(Number(e.target.value))}
 										className="w-full accent-accent"
-										aria-label="保留开头字符数"
+										aria-label={t(
+											"stringObfuscator.keepStartAria",
+											"保留开头字符数",
+										)}
 									/>
 								</div>
 
@@ -174,7 +183,7 @@ export const StringObfuscator = () => {
 								<div className="flex flex-col gap-1">
 									<div className="flex items-baseline justify-between">
 										<span className="text-[10.5px] font-medium uppercase tracking-[0.06em] text-fg-muted">
-											保留末尾
+											{t("stringObfuscator.options.keepEnd")}
 										</span>
 										<span className="font-mono text-[11px] text-fg">
 											{keepEnd}{" "}
@@ -191,13 +200,16 @@ export const StringObfuscator = () => {
 										value={keepEnd}
 										onChange={(e) => setKeepEnd(Number(e.target.value))}
 										className="w-full accent-accent"
-										aria-label="保留末尾字符数"
+										aria-label={t(
+											"stringObfuscator.keepEndAria",
+											"保留末尾字符数",
+										)}
 									/>
 								</div>
 
 								{/* mask + keepSpaces */}
 								<div className="grid grid-cols-2 gap-2">
-									<FormRow label="替换字符">
+									<FormRow label={t("stringObfuscator.options.mask")}>
 										<Input
 											value={mask}
 											onChange={(e) => setMask(e.target.value)}
@@ -205,10 +217,12 @@ export const StringObfuscator = () => {
 											mono
 											inputSize="sm"
 											maxLength={4}
-											aria-label="替换字符"
+											aria-label={t("stringObfuscator.options.mask")}
 										/>
 									</FormRow>
-									<FormRow label="空白">
+									<FormRow
+										label={t("stringObfuscator.keepSpacesLabel", "空白")}
+									>
 										<label
 											className={cn(
 												"flex items-center gap-2 cursor-pointer select-none",
@@ -224,14 +238,17 @@ export const StringObfuscator = () => {
 												className="accent-accent"
 											/>
 											<span className="flex-1 text-[11.5px] text-fg">
-												保留空白
+												{t("stringObfuscator.keepSpaces", "保留空白")}
 											</span>
 										</label>
 									</FormRow>
 								</div>
 
 								<div className="text-[10.5px] text-fg-faint leading-[1.6]">
-									仅做视觉遮挡, 不是密码学脱敏. 输入长度 ≤ keepStart+keepEnd 时全部显示.
+									{t(
+										"stringObfuscator.hint",
+										"仅做视觉遮挡, 不是密码学脱敏. 输入长度 ≤ keepStart+keepEnd 时全部显示.",
+									)}
 								</div>
 							</div>
 						</div>
@@ -245,16 +262,22 @@ export const StringObfuscator = () => {
 							result.ok ? (
 								result.value ? (
 									<div className="flex items-center gap-1.5">
-										<StatusBadge state="ok">已脱敏</StatusBadge>
+										<StatusBadge state="ok">
+											{t("stringObfuscator.obfuscated", "已脱敏")}
+										</StatusBadge>
 										<span className="font-mono text-[10.5px] text-fg-muted">
 											{outputStats.bytes} B
 										</span>
 									</div>
 								) : (
-									<StatusBadge state="idle">等待输入</StatusBadge>
+									<StatusBadge state="idle">
+										{t("common.waitingInput")}
+									</StatusBadge>
 								)
 							) : (
-								<StatusBadge state="err">参数错误</StatusBadge>
+								<StatusBadge state="err">
+									{t("stringObfuscator.paramError", "参数错误")}
+								</StatusBadge>
 							)
 						}
 					>
@@ -262,7 +285,7 @@ export const StringObfuscator = () => {
 							<CodeView
 								value={result.value}
 								whitespace="pre-wrap"
-								emptyText="(等待输入)"
+								emptyText={t("common.waitingInput")}
 							/>
 						) : (
 							<div
@@ -271,7 +294,9 @@ export const StringObfuscator = () => {
 									"px-4 py-4 font-mono text-[12px] leading-[1.6] text-err",
 								)}
 							>
-								<span className="font-medium">脱敏失败</span>
+								<span className="font-medium">
+									{t("stringObfuscator.obfuscateFailed", "脱敏失败")}
+								</span>
 								<span className="text-fg-muted">{result.error}</span>
 							</div>
 						)}

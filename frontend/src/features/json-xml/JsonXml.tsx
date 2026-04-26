@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	ArrowLeftRight,
 	Check,
@@ -79,6 +80,7 @@ const runConvert = (input: string, direction: Direction): ConvertResult => {
 };
 
 export const JsonXml = () => {
+	const { t } = useTranslation();
 	const [direction, setDirection] = useState<Direction>("encode");
 	const [input, setInput] = useState<string>(SAMPLE_JSON);
 	const [copied, setCopied] = useState(false);
@@ -119,8 +121,8 @@ export const JsonXml = () => {
 
 	return (
 		<ToolLayout
-			title="JSON ↔ XML"
-			category="数据"
+			title={t('tools.json-xml.name')}
+			category={t('groups.data')}
 			icon={<FileCode2 size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -130,10 +132,10 @@ export const JsonXml = () => {
 						variant="default"
 						size="sm"
 						leftIcon={<ArrowLeftRight size={11} strokeWidth={1.5} />}
-						onClick={handleSwap}
-						title="切换方向并把输出搬到输入侧"
-					>
-						互换
+							onClick={handleSwap}
+							title={t('common.swap')}
+						>
+							{t('common.swap')}
 					</Button>
 					<Button
 						variant="default"
@@ -141,7 +143,7 @@ export const JsonXml = () => {
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
 					>
-						示例
+						{t('common.sample')}
 					</Button>
 					<Button
 						variant="default"
@@ -149,7 +151,7 @@ export const JsonXml = () => {
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
 					>
-						清空
+						{t('common.clear')}
 					</Button>
 					<Button
 						variant="primary"
@@ -164,7 +166,7 @@ export const JsonXml = () => {
 						onClick={handleCopy}
 						disabled={!result.ok || !result.output}
 					>
-						{copied ? "已复制" : "复制"}
+						{copied ? t('common.copied') : t('common.copy')}
 					</Button>
 				</>
 			}
@@ -185,12 +187,8 @@ export const JsonXml = () => {
 								value={input}
 								onChange={setInput}
 								language={direction === "encode" ? "json" : "xml"}
-								placeholder={
-									direction === "encode"
-										? "在此粘贴 JSON…"
-										: "在此粘贴 XML…"
-								}
-								aria-label="输入"
+								placeholder={t('jsonXml.inputPlaceholder')}
+								aria-label={t('common.input')}
 							/>
 					</Panel>
 				}
@@ -202,14 +200,14 @@ export const JsonXml = () => {
 							<div className="flex items-center gap-1.5">
 								{result.ok ? (
 									result.output ? (
-										<StatusBadge state="ok">有效</StatusBadge>
+											<StatusBadge state="ok">{t('common.valid')}</StatusBadge>
+										) : (
+											<Chip variant="default" size="sm">
+												{t('common.waitingInput')}
+											</Chip>
+										)
 									) : (
-										<Chip variant="default" size="sm">
-											等待输入
-										</Chip>
-									)
-								) : (
-									<StatusBadge state="err">解析错误</StatusBadge>
+										<StatusBadge state="err">{t('jsonFormatter.error.parse', '解析错误')}</StatusBadge>
 								)}
 								{result.ok && result.output && (
 									<span className="font-mono text-[10.5px] text-fg-muted">
@@ -222,12 +220,12 @@ export const JsonXml = () => {
 						{result.ok ? (
 							<CodeView
 								value={result.output}
-								language={direction === "encode" ? "xml" : "json"}
-								whitespace="pre-wrap"
-								emptyText="(等待输入)"
+									language={direction === "encode" ? "xml" : "json"}
+									whitespace="pre-wrap"
+									emptyText={t('common.waitingInput')}
 							/>
 						) : (
-							<ErrorPane message={result.error ?? "未知错误"} />
+							<ErrorPane message={result.error ?? t('common.unknown')} />
 						)}
 					</Panel>
 				}
@@ -248,9 +246,10 @@ interface DirectionSwitchProps {
 }
 
 const DirectionSwitch = ({ value, onChange }: DirectionSwitchProps) => {
+	const { t } = useTranslation();
 	const options: { label: string; value: Direction }[] = [
-		{ label: "JSON → XML", value: "encode" },
-		{ label: "XML → JSON", value: "decode" },
+		{ label: t('jsonXml.toXml'), value: "encode" },
+		{ label: t('jsonXml.toJson'), value: "decode" },
 	];
 	return (
 		<div
@@ -289,6 +288,7 @@ interface ErrorPaneProps {
 }
 
 const ErrorPane = ({ message }: ErrorPaneProps) => {
+	const { t } = useTranslation();
 	return (
 		<div className="flex h-full flex-col gap-3 overflow-auto bg-bg-code px-4 py-4 font-mono text-[12px] leading-[1.6]">
 			<div className="flex items-start gap-2 text-err">
@@ -298,7 +298,7 @@ const ErrorPane = ({ message }: ErrorPaneProps) => {
 					className="mt-0.5 shrink-0"
 				/>
 				<div className="flex flex-col gap-1">
-					<span className="font-medium">转换失败</span>
+					<span className="font-medium">{t('jsonXml.convertError', '转换失败')}</span>
 					<span className="text-fg-muted whitespace-pre-wrap">{message}</span>
 				</div>
 			</div>

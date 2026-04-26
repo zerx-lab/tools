@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Check,
 	Copy,
@@ -29,14 +30,6 @@ import {
  */
 type CategoryFilter = "all" | "1xx" | "2xx" | "3xx" | "4xx" | "5xx";
 
-const CATEGORY_LABEL: Record<Exclude<CategoryFilter, "all">, string> = {
-	"1xx": "信息",
-	"2xx": "成功",
-	"3xx": "重定向",
-	"4xx": "客户端错误",
-	"5xx": "服务端错误",
-};
-
 /**
  * 根据状态码大类映射到 Chip 颜色
  */
@@ -58,9 +51,19 @@ const categoryChipVariant = (
 };
 
 export const HttpStatus = () => {
+	const { t } = useTranslation();
 	const [query, setQuery] = useState("");
 	const [filter, setFilter] = useState<CategoryFilter>("all");
 	const [copiedCode, setCopiedCode] = useState<number | null>(null);
+
+	/* 本地化分类标签 */
+	const CATEGORY_LABEL: Record<Exclude<CategoryFilter, "all">, string> = {
+		"1xx": t("httpStatus.categories.1xx"),
+		"2xx": t("httpStatus.categories.2xx"),
+		"3xx": t("httpStatus.categories.3xx"),
+		"4xx": t("httpStatus.categories.4xx"),
+		"5xx": t("httpStatus.categories.5xx"),
+	};
 
 	/* 先按搜索过滤, 再按大类过滤 */
 	const list = useMemo(() => {
@@ -102,8 +105,8 @@ export const HttpStatus = () => {
 
 	return (
 		<ToolLayout
-			title="HTTP 状态码"
-			category="Web 工具"
+			title={t("tools.http-status.name")}
+			category={t("groups.web")}
 			icon={<Globe size={13} strokeWidth={1.5} />}
 			flush={false}
 			toolbar={
@@ -115,7 +118,7 @@ export const HttpStatus = () => {
 						onClick={handleClearSearch}
 						disabled={query.length === 0 && filter === "all"}
 					>
-						清空筛选
+						{t("httpStatus.clearFilter", "清空筛选")}
 					</Button>
 					<Chip variant="default" size="sm">
 						{list.length} / {HTTP_STATUSES.length}
@@ -136,9 +139,9 @@ export const HttpStatus = () => {
 							<Input
 								value={query}
 								onChange={(e) => setQuery(e.target.value)}
-								placeholder="搜索状态码 / phrase / 描述 / 分类…"
+								placeholder={t("httpStatus.searchPlaceholder")}
 								className="pl-7"
-								aria-label="搜索 HTTP 状态码"
+								aria-label={t("httpStatus.searchPlaceholder")}
 							/>
 						</div>
 
@@ -151,7 +154,9 @@ export const HttpStatus = () => {
 								(cat) => {
 									const active = cat === filter;
 									const label =
-										cat === "all" ? "全部" : `${cat} ${CATEGORY_LABEL[cat]}`;
+										cat === "all"
+											? t("httpStatus.filterAll", "全部")
+											: `${cat} ${CATEGORY_LABEL[cat]}`;
 									return (
 										<button
 											key={cat}
@@ -179,7 +184,7 @@ export const HttpStatus = () => {
 				{list.length === 0 ? (
 					<Section>
 						<div className="text-fg-faint text-[12px] py-6 text-center">
-							无匹配结果
+							{t("common.noMatch", "无匹配结果")}
 						</div>
 					</Section>
 				) : (
@@ -203,7 +208,7 @@ export const HttpStatus = () => {
 													"flex items-start gap-3 px-3 py-2 text-left bg-bg-raised hover:bg-bg-hover transition-colors",
 													"min-w-0",
 												)}
-												title={`复制 ${s.code} ${s.phrase}`}
+												title={`${t("common.copy")} ${s.code} ${s.phrase}`}
 											>
 												<Chip
 													variant={categoryChipVariant(s.category)}
@@ -245,9 +250,9 @@ export const HttpStatus = () => {
 				{/* 底部状态条 */}
 				<div className="flex items-center justify-between text-[11px] text-fg-faint pt-1">
 					<span>
-						共 {HTTP_STATUSES.length} 条状态码 · 当前显示 {list.length} 条
+						{t("httpStatus.totalCount", { total: HTTP_STATUSES.length, shown: list.length, defaultValue: `共 ${HTTP_STATUSES.length} 条状态码 · 当前显示 ${list.length} 条` })}
 					</span>
-					<StatusBadge state="ok">点击任意条目复制</StatusBadge>
+					<StatusBadge state="ok">{t("httpStatus.clickToCopy", "点击任意条目复制")}</StatusBadge>
 				</div>
 			</div>
 		</ToolLayout>

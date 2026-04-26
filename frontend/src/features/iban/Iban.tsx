@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Check,
 	Copy,
@@ -67,6 +68,7 @@ const runParse = (input: string): ParseResult => {
 };
 
 export const Iban = () => {
+	const { t } = useTranslation();
 	const [input, setInput] = useState<string>(SAMPLE_IBAN);
 	const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
@@ -106,8 +108,8 @@ export const Iban = () => {
 
 	return (
 		<ToolLayout
-			title="IBAN 校验"
-			category="校验"
+			title={t('tools.iban.name')}
+			category={t('groups.validator')}
 			icon={<IdCard size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -115,19 +117,19 @@ export const Iban = () => {
 						variant="default"
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
-						onClick={handleSample}
-						title="加载示例 IBAN"
-					>
-						示例
+							onClick={handleSample}
+							title={t('common.sample')}
+						>
+							{t('common.sample')}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
-						onClick={handleClear}
-						title="清空输入"
-					>
-						清空
+							onClick={handleClear}
+							title={t('common.clear')}
+						>
+							{t('common.clear')}
 					</Button>
 					<Button
 						variant="primary"
@@ -142,7 +144,7 @@ export const Iban = () => {
 						onClick={handleCopyAll}
 						disabled={empty}
 					>
-						{copiedKey === "all" ? "已复制" : "复制全部"}
+						{copiedKey === "all" ? t('common.copied') : t('common.copyAll')}
 					</Button>
 				</>
 			}
@@ -157,12 +159,12 @@ export const Iban = () => {
 				lang={info.country || "IBAN"}
 				rightMeta={
 					status === "ok" ? (
-						<StatusBadge state="ok">通过校验</StatusBadge>
+						<StatusBadge state="ok">{t('iban.status.valid')}</StatusBadge>
 					) : status === "err" ? (
-						<StatusBadge state="err">校验未通过</StatusBadge>
+						<StatusBadge state="err">{t('iban.status.invalid')}</StatusBadge>
 					) : (
 						<Chip variant="default" size="sm">
-							等待输入
+							{t('common.waitingInput')}
 						</Chip>
 					)
 				}
@@ -172,18 +174,18 @@ export const Iban = () => {
 					<div className="mb-3 flex items-center gap-2">
 						<label
 							htmlFor="iban-input"
-							className="text-[11px] font-medium text-fg-muted uppercase tracking-[0.06em] shrink-0"
-						>
-							IBAN
+								className="text-[11px] font-medium text-fg-muted uppercase tracking-[0.06em] shrink-0"
+							>
+								{t('iban.inputLabel')}
 						</label>
 						<Input
 							id="iban-input"
 							mono
 							value={input}
 							onChange={(e) => setInput(e.target.value)}
-							placeholder="例如 GB82 WEST 1234 5698 7654 32"
+							placeholder={t('iban.inputPlaceholder')}
 							className="flex-1"
-							aria-label="IBAN 输入"
+							aria-label={t('iban.inputLabel')}
 						/>
 					</div>
 
@@ -203,23 +205,23 @@ export const Iban = () => {
 
 					{!empty && (
 						<div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-							<Section title="字段拆分">
+							<Section title={t('iban.fieldsTitle', '字段拆分')}>
 								<FieldRow
-									label="国家码"
+									label={t('iban.labels.country')}
 									value={info.country || "—"}
 									hint="ISO 3166 2 字母"
 									copied={copiedKey === "country"}
 									onCopy={() => handleCopy("country", info.country)}
 								/>
 								<FieldRow
-									label="校验位"
+									label={t('iban.labels.bank', '校验位')}
 									value={info.checkDigits || "—"}
 									hint="第 3-4 字符"
 									copied={copiedKey === "check"}
 									onCopy={() => handleCopy("check", info.checkDigits)}
 								/>
 								<FieldRow
-									label="BBAN"
+									label={t('iban.labels.account', 'BBAN')}
 									value={info.bban || "—"}
 									hint="国别相关账户主体"
 									copied={copiedKey === "bban"}
@@ -227,9 +229,9 @@ export const Iban = () => {
 								/>
 							</Section>
 
-							<Section title="规范化">
+							<Section title={t('iban.normalizeTitle', '规范化')}>
 								<FieldRow
-									label="格式化"
+									label={t('iban.labels.valid', '格式化')}
 									value={info.formatted || "—"}
 									hint="每 4 字符空格分隔"
 									copied={copiedKey === "formatted"}

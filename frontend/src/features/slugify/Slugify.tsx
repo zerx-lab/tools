@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Copy, Tag, Check } from "lucide-react";
 import {
 	ToolLayout,
@@ -28,6 +29,7 @@ import { slugify } from "./lib";
 const SAMPLE_INPUT = "Hello, World! Café au lait — résumé 你好 世界";
 
 export const Slugify = () => {
+	const { t } = useTranslation();
 	const [input, setInput] = useState<string>(SAMPLE_INPUT);
 	const [separator, setSeparator] = useState<string>("-");
 	const [lowercase, setLowercase] = useState<boolean>(true);
@@ -57,16 +59,16 @@ export const Slugify = () => {
 
 	return (
 		<ToolLayout
-			title="Slugify"
-			category="文本"
+			title={t("tools.slugify.name")}
+			category={t("groups.text")}
 			icon={<Tag size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
 					<Button variant="default" size="sm" onClick={handleSample}>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button variant="default" size="sm" onClick={handleClear}>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button
 						variant="primary"
@@ -81,7 +83,7 @@ export const Slugify = () => {
 						onClick={handleCopy}
 						disabled={!output}
 					>
-						{copied ? "已复制" : "复制"}
+						{copied ? t("common.copied") : t("common.copy")}
 					</Button>
 				</>
 			}
@@ -94,7 +96,7 @@ export const Slugify = () => {
 						className="border-r border-border"
 						rightMeta={
 							<span className="font-mono text-[10.5px] text-fg-muted">
-								{inputStats.bytes} B · {inputStats.lines} 行
+								{inputStats.bytes} B · {inputStats.lines} {t("common.lines")}
 							</span>
 						}
 					>
@@ -103,8 +105,8 @@ export const Slugify = () => {
 								<CodeArea
 									value={input}
 									onChange={setInput}
-									placeholder="在此输入待转换的字符串…"
-									aria-label="待转换文本"
+									placeholder={t("slugify.inputPlaceholder")}
+									aria-label={t("slugify.inputPlaceholder")}
 								/>
 							</div>
 							{/* 选项面板 */}
@@ -114,7 +116,7 @@ export const Slugify = () => {
 									"flex flex-col gap-3 px-3 py-3",
 								)}
 							>
-								<FormRow label="分隔符">
+								<FormRow label={t("slugify.options.separator")}>
 									<div className="flex items-center gap-1.5">
 										{["-", "_", "."].map((sep) => {
 											const active = sep === separator;
@@ -139,24 +141,24 @@ export const Slugify = () => {
 										<Input
 											value={separator}
 											onChange={(e) => setSeparator(e.target.value)}
-											placeholder="自定义"
+											placeholder={t("slugify.customSeparator", "自定义")}
 											mono
 											inputSize="sm"
 											className="flex-1"
-											aria-label="自定义分隔符"
+											aria-label={t("slugify.customSeparatorAria", "自定义分隔符")}
 										/>
 									</div>
 								</FormRow>
 
 								<div className="grid grid-cols-2 gap-1.5">
 									<OptionToggle
-										label="小写"
+										label={t("slugify.options.lowercase")}
 										hint="lowercase"
 										checked={lowercase}
 										onChange={setLowercase}
 									/>
 									<OptionToggle
-										label="严格 ASCII"
+										label={t("slugify.strictAscii", "严格 ASCII")}
 										hint="strict"
 										checked={strict}
 										onChange={setStrict}
@@ -164,7 +166,10 @@ export const Slugify = () => {
 								</div>
 
 								<div className="text-[10.5px] text-fg-faint leading-[1.6]">
-									严格模式仅保留 a-z 0-9 - _ ; 关闭时保留 unicode 字母 (中日韩等).
+									{t(
+										"slugify.strictHint",
+										"严格模式仅保留 a-z 0-9 - _ ; 关闭时保留 unicode 字母 (中日韩等).",
+									)}
 								</div>
 							</div>
 						</div>
@@ -177,20 +182,22 @@ export const Slugify = () => {
 						rightMeta={
 							output ? (
 								<div className="flex items-center gap-1.5">
-									<StatusBadge state="ok">已生成</StatusBadge>
+									<StatusBadge state="ok">
+										{t("slugify.generated", "已生成")}
+									</StatusBadge>
 									<span className="font-mono text-[10.5px] text-fg-muted">
 										{outputStats.bytes} B
 									</span>
 								</div>
 							) : (
-								<StatusBadge state="idle">等待输入</StatusBadge>
+								<StatusBadge state="idle">{t("common.waitingInput")}</StatusBadge>
 							)
 						}
 					>
 						<CodeView
 							value={output}
 							whitespace="pre-wrap"
-							emptyText="(等待输入)"
+							emptyText={t("common.waitingInput")}
 						/>
 					</Panel>
 				}

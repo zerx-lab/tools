@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Check,
 	Copy,
@@ -42,25 +43,22 @@ import {
 /** 三类参与者的展示配置 */
 const ROLES: ReadonlyArray<{
 	key: "user" | "group" | "other";
-	label: string;
 	short: string;
-	hint: string;
 }> = [
-	{ key: "user", label: "用户 (User)", short: "u", hint: "文件所有者权限" },
-	{ key: "group", label: "用户组 (Group)", short: "g", hint: "所属用户组权限" },
-	{ key: "other", label: "其他 (Other)", short: "o", hint: "其他用户权限" },
+	{ key: "user", short: "u" },
+	{ key: "group", short: "g" },
+	{ key: "other", short: "o" },
 ];
 
 /** 三种权限位 */
 const PERMS: ReadonlyArray<{
 	key: keyof ChmodPerm;
-	label: string;
 	short: string;
 	weight: number;
 }> = [
-	{ key: "read", label: "读 (Read)", short: "r", weight: 4 },
-	{ key: "write", label: "写 (Write)", short: "w", weight: 2 },
-	{ key: "exec", label: "执行 (Exec)", short: "x", weight: 1 },
+	{ key: "read", short: "r", weight: 4 },
+	{ key: "write", short: "w", weight: 2 },
+	{ key: "exec", short: "x", weight: 1 },
 ];
 
 /** 默认 755 (rwxr-xr-x) */
@@ -84,6 +82,7 @@ const cloneValue = (v: ChmodValue): ChmodValue => ({
 });
 
 export const Chmod = () => {
+	const { t } = useTranslation();
 	const [value, setValue] = useState<ChmodValue>(() => cloneValue(DEFAULT_VALUE));
 	const [octalInput, setOctalInput] = useState<string>(() =>
 		chmodToOctal(DEFAULT_VALUE),
@@ -94,6 +93,27 @@ export const Chmod = () => {
 	const [octalError, setOctalError] = useState<string | null>(null);
 	const [symbolicError, setSymbolicError] = useState<string | null>(null);
 	const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+	/** 本地化角色标签映射 */
+	const ROLE_LABELS: Record<"user" | "group" | "other", string> = {
+		user: t("chmod.labels.owner"),
+		group: t("chmod.labels.group"),
+		other: t("chmod.labels.others"),
+	};
+
+	/** 本地化角色提示映射 */
+	const ROLE_HINTS: Record<"user" | "group" | "other", string> = {
+		user: t("chmod.ownerHint", "文件所有者权限"),
+		group: t("chmod.groupHint", "所属用户组权限"),
+		other: t("chmod.othersHint", "其他用户权限"),
+	};
+
+	/** 本地化权限位标签映射 */
+	const PERM_LABELS: Record<keyof ChmodPerm, string> = {
+		read: t("chmod.labels.read"),
+		write: t("chmod.labels.write"),
+		exec: t("chmod.labels.execute"),
+	};
 
 	/** 同步派生表示 (矩阵变动时调用) */
 	const syncFromMatrix = (next: ChmodValue) => {
@@ -185,8 +205,8 @@ export const Chmod = () => {
 
 	return (
 		<ToolLayout
-			title="Chmod 计算"
-			category="网络"
+			title={t("tools.chmod.name")}
+			category={t("groups.network")}
 			icon={<FileLock2 size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -195,18 +215,18 @@ export const Chmod = () => {
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="加载默认 755 (rwxr-xr-x)"
+						title={t("chmod.sampleTitle", "加载默认 755 (rwxr-xr-x)")}
 					>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
-						title="清空所有权限位"
+						title={t("chmod.clearTitle", "清空所有权限位")}
 					>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button
 						variant="primary"
@@ -225,13 +245,18 @@ export const Chmod = () => {
 							)
 						}
 					>
-						{copiedKey === "all" ? "已复制" : "复制全部"}
+						{copiedKey === "all"
+							? t("common.copied", "已复制")
+							: t("chmod.copyAll", "复制全部")}
 					</Button>
 				</>
 			}
 			footer={
 				<span>
-					setuid (4000) · setgid (2000) · sticky (1000); 符号位 s/S 表 setuid/setgid, t/T 表 sticky
+					{t(
+						"chmod.footer",
+						"setuid (4000) · setgid (2000) · sticky (1000); 符号位 s/S 表 setuid/setgid, t/T 表 sticky",
+					)}
 				</span>
 			}
 		>
@@ -240,7 +265,7 @@ export const Chmod = () => {
 				lang="UNIX PERM"
 				rightMeta={
 					<div className="flex items-center gap-1.5">
-						<StatusBadge state="ok">已同步</StatusBadge>
+						<StatusBadge state="ok">{t("chmod.synced", "已同步")}</StatusBadge>
 						<Chip variant="accent" size="sm">
 							{derivedOctal}
 						</Chip>
@@ -249,24 +274,24 @@ export const Chmod = () => {
 			>
 				<div className="scrollbar-thin h-full overflow-auto bg-bg-app px-4 py-4">
 					<div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-						<Section title="权限矩阵">
+						<Section title={t("chmod.permMatrix", "权限矩阵")}>
 							<table className="w-full border-separate border-spacing-y-1">
 								<thead>
 									<tr>
 										<th className="text-left text-[11px] font-medium text-fg-subtle uppercase tracking-[0.06em]">
-											角色
+											{t("chmod.roleHeader", "角色")}
 										</th>
 										{PERMS.map((p) => (
 											<th
 												key={p.key}
 												className="text-center text-[11px] font-medium text-fg-subtle uppercase tracking-[0.06em] w-16"
-												title={p.label}
+												title={PERM_LABELS[p.key]}
 											>
 												{p.short} ({p.weight})
 											</th>
 										))}
 										<th className="text-right text-[11px] font-medium text-fg-subtle uppercase tracking-[0.06em] w-12">
-											数值
+											{t("chmod.valueHeader", "数值")}
 										</th>
 									</tr>
 								</thead>
@@ -281,9 +306,9 @@ export const Chmod = () => {
 											<tr key={r.key}>
 												<td
 													className="text-[12px] text-fg pr-2"
-													title={r.hint}
+													title={ROLE_HINTS[r.key]}
 												>
-													<span className="font-medium">{r.label}</span>
+													<span className="font-medium">{ROLE_LABELS[r.key]}</span>
 												</td>
 												{PERMS.map((p) => {
 													const checked = perm[p.key];
@@ -291,7 +316,7 @@ export const Chmod = () => {
 														<td key={p.key} className="text-center">
 															<label
 																className="inline-flex items-center justify-center cursor-pointer select-none"
-																title={`${r.short}+${p.short} (${p.label})`}
+																title={`${r.short}+${p.short} (${PERM_LABELS[p.key]})`}
 															>
 																<input
 																	type="checkbox"
@@ -314,45 +339,45 @@ export const Chmod = () => {
 							</table>
 						</Section>
 
-						<Section title="特殊位">
+						<Section title={t("chmod.specialBits", "特殊位")}>
 							<div className="flex flex-col gap-1.5">
 								<SpecialRow
 									label="setuid (4000)"
-									hint="以文件所有者身份执行 (符号位 s/S)"
+									hint={t("chmod.setuidHint", "以文件所有者身份执行 (符号位 s/S)")}
 									checked={value.setuid ?? false}
 									onToggle={() => toggleSpecial("setuid")}
 								/>
 								<SpecialRow
 									label="setgid (2000)"
-									hint="以所属组身份执行 / 目录继承组 (符号位 s/S)"
+									hint={t("chmod.setgidHint", "以所属组身份执行 / 目录继承组 (符号位 s/S)")}
 									checked={value.setgid ?? false}
 									onToggle={() => toggleSpecial("setgid")}
 								/>
 								<SpecialRow
 									label="sticky (1000)"
-									hint="目录限定删除 (符号位 t/T)"
+									hint={t("chmod.stickyHint", "目录限定删除 (符号位 t/T)")}
 									checked={value.sticky ?? false}
 									onToggle={() => toggleSpecial("sticky")}
 								/>
 							</div>
 						</Section>
 
-						<Section title="八进制" className="lg:col-span-1">
+						<Section title={t("chmod.labels.octal")} className="lg:col-span-1">
 							<div className="flex flex-col gap-2">
 								<div className="flex items-center gap-2">
 									<Input
 										mono
 										value={octalInput}
 										onChange={(e) => handleOctalChange(e.target.value)}
-										placeholder="例如 755 / 0755 / 4755"
-										aria-label="八进制输入"
+										placeholder={t("chmod.octalPlaceholder", "例如 755 / 0755 / 4755")}
+										aria-label={t("chmod.labels.octal")}
 										className="flex-1"
 									/>
 									<button
 										type="button"
 										onClick={() => handleCopy("octal", derivedOctal)}
 										className="inline-flex items-center gap-1 h-[26px] px-2 rounded-sm border border-border-strong bg-bg-raised text-fg-muted hover:text-fg hover:bg-bg-hover text-[11px] transition-colors duration-100"
-										title="复制八进制"
+										title={t("chmod.copyOctal", "复制八进制")}
 									>
 										{copiedKey === "octal" ? (
 											<Check size={11} strokeWidth={2} />
@@ -365,28 +390,29 @@ export const Chmod = () => {
 									<span className="text-err text-[11px]">{octalError}</span>
 								) : (
 									<span className="text-fg-faint text-[11px]">
-										当前: <span className="font-mono text-fg">{derivedOctal}</span>
+										{t("chmod.current", "当前")}:{" "}
+										<span className="font-mono text-fg">{derivedOctal}</span>
 									</span>
 								)}
 							</div>
 						</Section>
 
-						<Section title="符号" className="lg:col-span-1">
+						<Section title={t("chmod.labels.symbolic")} className="lg:col-span-1">
 							<div className="flex flex-col gap-2">
 								<div className="flex items-center gap-2">
 									<Input
 										mono
 										value={symbolicInput}
 										onChange={(e) => handleSymbolicChange(e.target.value)}
-										placeholder="例如 rwxr-xr-x"
-										aria-label="符号输入"
+										placeholder={t("chmod.symbolicPlaceholder", "例如 rwxr-xr-x")}
+										aria-label={t("chmod.labels.symbolic")}
 										className="flex-1"
 									/>
 									<button
 										type="button"
 										onClick={() => handleCopy("symbolic", derivedSymbolic)}
 										className="inline-flex items-center gap-1 h-[26px] px-2 rounded-sm border border-border-strong bg-bg-raised text-fg-muted hover:text-fg hover:bg-bg-hover text-[11px] transition-colors duration-100"
-										title="复制符号串"
+										title={t("chmod.copySymbolic", "复制符号串")}
 									>
 										{copiedKey === "symbolic" ? (
 											<Check size={11} strokeWidth={2} />
@@ -399,14 +425,14 @@ export const Chmod = () => {
 									<span className="text-err text-[11px]">{symbolicError}</span>
 								) : (
 									<span className="text-fg-faint text-[11px]">
-										当前:{" "}
+										{t("chmod.current", "当前")}:{" "}
 										<span className="font-mono text-fg">{derivedSymbolic}</span>
 									</span>
 								)}
 							</div>
 						</Section>
 
-						<Section title="预览" className="lg:col-span-2">
+						<Section title={t("chmod.preview", "预览")} className="lg:col-span-2">
 							<div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[14px]">
 								<div className="flex items-baseline gap-2">
 									<span className="text-fg-subtle text-[11px] uppercase tracking-[0.06em]">
@@ -428,7 +454,7 @@ export const Chmod = () => {
 								<span className="text-fg-faint">·</span>
 								<div className="flex items-baseline gap-2">
 									<span className="text-fg-subtle text-[11px] uppercase tracking-[0.06em]">
-										等价命令
+										{t("chmod.equivCmd", "等价命令")}
 									</span>
 									<span className="text-fg text-[12.5px]">
 										chmod {derivedOctal} file

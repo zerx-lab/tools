@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Check,
 	Copy,
@@ -47,6 +48,7 @@ const PRESETS: ReadonlyArray<{ email: string; hint: string }> = [
 ];
 
 export const EmailNormalize = () => {
+	const { t } = useTranslation();
 	const [input, setInput] = useState<string>(SAMPLE_EMAIL);
 	const [opts, setOpts] = useState<Required<NormalizeOpts>>({
 		lowercase: true,
@@ -110,8 +112,8 @@ export const EmailNormalize = () => {
 
 	return (
 		<ToolLayout
-			title="邮箱归一化"
-			category="校验"
+			title={t('tools.email-normalize.name')}
+			category={t('groups.validator')}
 			icon={<Mail size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -120,18 +122,18 @@ export const EmailNormalize = () => {
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="加载示例邮箱"
+						title={t('common.sample')}
 					>
-						示例
+						{t('common.sample')}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
-						title="清空输入"
+						title={t('common.clear')}
 					>
-						清空
+						{t('common.clear')}
 					</Button>
 					<Button
 						variant="primary"
@@ -146,7 +148,7 @@ export const EmailNormalize = () => {
 						onClick={() => handleCopy("out", output)}
 						disabled={!output}
 					>
-						{copiedKey === "out" ? "已复制" : "复制结果"}
+						{copiedKey === "out" ? t('common.copied') : t('emailNormalize.copyResult', '复制结果')}
 					</Button>
 				</>
 			}
@@ -162,12 +164,12 @@ export const EmailNormalize = () => {
 				rightMeta={
 					isEmpty ? (
 						<Chip variant="default" size="sm">
-							等待输入
+							{t('common.waitingInput')}
 						</Chip>
 					) : valid ? (
-						<StatusBadge state="ok">输入有效</StatusBadge>
+						<StatusBadge state="ok">{t('common.valid')}</StatusBadge>
 					) : (
-						<StatusBadge state="err">输入无效</StatusBadge>
+						<StatusBadge state="err">{t('common.invalid')}</StatusBadge>
 					)
 				}
 			>
@@ -178,16 +180,16 @@ export const EmailNormalize = () => {
 							htmlFor="email-input"
 							className="text-[11px] font-medium text-fg-muted uppercase tracking-[0.06em] shrink-0"
 						>
-							邮箱
+							{t('emailNormalize.inputLabel', '邮箱')}
 						</label>
 						<Input
 							id="email-input"
 							mono
 							value={input}
 							onChange={(e) => setInput(e.target.value)}
-							placeholder="例如 John.Doe+newsletter@gmail.com"
+							placeholder={t('emailNormalize.inputPlaceholder')}
 							className="flex-1"
-							aria-label="邮箱输入"
+							aria-label={t('emailNormalize.inputPlaceholder')}
 						/>
 					</div>
 
@@ -207,25 +209,25 @@ export const EmailNormalize = () => {
 					<div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
 						<Section title="选项">
 							<OptToggle
-								label="转小写 (lowercase)"
+								label={t('emailNormalize.options.toLowerCase')}
 								hint="整体转为小写, 减少大小写差异导致的别名"
 								checked={opts.lowercase}
 								onToggle={() => toggle("lowercase")}
 							/>
 							<OptToggle
-								label="Gmail 去点 (gmailDots)"
+								label={t('emailNormalize.options.removeDots')}
 								hint="@gmail.com 邮箱本地部分忽略点 (a.b@gmail.com → ab@gmail.com)"
 								checked={opts.gmailDots}
 								onToggle={() => toggle("gmailDots")}
 							/>
 							<OptToggle
-								label="Gmail 去 +tag (gmailPlus)"
+								label={t('emailNormalize.options.removeSubaddress')}
 								hint="@gmail.com 邮箱本地部分剥离 +tag 后缀"
 								checked={opts.gmailPlus}
 								onToggle={() => toggle("gmailPlus")}
 							/>
 							<OptToggle
-								label="所有域 去 +tag (cutPlus)"
+								label={t('emailNormalize.options.removeSubaddress', '所有域去+tag')}
 								hint="对任意域名都剥离本地部分的 +tag 后缀"
 								checked={opts.cutPlus}
 								onToggle={() => toggle("cutPlus")}
@@ -246,19 +248,19 @@ export const EmailNormalize = () => {
 											type="button"
 											onClick={() => handleCopy("out2", output)}
 											className="inline-flex items-center gap-1 h-[22px] px-2 rounded-xs text-fg-muted hover:text-fg hover:bg-bg-hover text-[11px] transition-colors duration-100"
-											title="复制结果"
+											title={t('common.copy')}
 										>
 											{copiedKey === "out2" ? (
 												<Check size={11} strokeWidth={2} />
 											) : (
 												<Copy size={11} strokeWidth={1.5} />
 											)}
-											{copiedKey === "out2" ? "已复制" : "复制"}
+											{copiedKey === "out2" ? t('common.copied') : t('common.copy')}
 										</button>
 									</div>
 								) : (
 									<span className="font-mono text-[14px] text-fg-faint">
-										(等待输入)
+										{t('common.waitingInput')}
 									</span>
 								)}
 							</div>
@@ -266,29 +268,29 @@ export const EmailNormalize = () => {
 							{output && (
 								<div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-fg-muted">
 									<span>
-										输入校验:{" "}
-										<span
-											className={
-												valid
-													? "text-ok font-medium"
-													: "text-err font-medium"
-											}
-										>
-											{valid ? "有效" : "无效"}
+											输入校验:{" "}
+											<span
+												className={
+													valid
+														? "text-ok font-medium"
+														: "text-err font-medium"
+												}
+											>
+												{valid ? t('common.valid') : t('common.invalid')}
+											</span>
 										</span>
-									</span>
-									<span>
-										输出校验:{" "}
-										<span
-											className={
-												validOutput
-													? "text-ok font-medium"
-													: "text-err font-medium"
-											}
-										>
-											{validOutput ? "有效" : "无效"}
+										<span>
+											输出校验:{" "}
+											<span
+												className={
+													validOutput
+														? "text-ok font-medium"
+														: "text-err font-medium"
+												}
+											>
+												{validOutput ? t('common.valid') : t('common.invalid')}
+											</span>
 										</span>
-									</span>
 									<span>
 										长度: <span className="font-mono text-fg">{output.length}</span>
 									</span>

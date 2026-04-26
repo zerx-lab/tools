@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Check,
 	Copy,
@@ -32,6 +33,7 @@ const SAMPLE_UA =
 	"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 
 export const UserAgent = () => {
+	const { t } = useTranslation();
 	const [input, setInput] = useState<string>(SAMPLE_UA);
 	const [copied, setCopied] = useState(false);
 
@@ -56,8 +58,8 @@ export const UserAgent = () => {
 
 	return (
 		<ToolLayout
-			title="User-Agent 解析"
-			category="Web 工具"
+			title={t("tools.user-agent.name")}
+			category={t("groups.web")}
 			icon={<Smartphone size={13} strokeWidth={1.5} />}
 			flush={false}
 			toolbar={
@@ -67,9 +69,9 @@ export const UserAgent = () => {
 						size="sm"
 						leftIcon={<Globe size={11} strokeWidth={1.5} />}
 						onClick={handleUseCurrent}
-						title="使用当前浏览器的 navigator.userAgent"
+						title={t("userAgent.currentBtn")}
 					>
-						当前 UA
+						{t("userAgent.currentBtn")}
 					</Button>
 					<Button
 						variant="default"
@@ -77,7 +79,7 @@ export const UserAgent = () => {
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
 					>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button
 						variant="default"
@@ -85,7 +87,7 @@ export const UserAgent = () => {
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
 					>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button
 						variant="primary"
@@ -100,7 +102,7 @@ export const UserAgent = () => {
 						onClick={handleCopy}
 						disabled={!hasInput}
 					>
-						{copied ? "已复制" : "复制 JSON"}
+						{copied ? t("common.copied", "已复制") : t("userAgent.copyJson", "复制 JSON")}
 					</Button>
 				</>
 			}
@@ -108,28 +110,28 @@ export const UserAgent = () => {
 			<div className="flex flex-col gap-3 px-4 py-4">
 				{/* ─── UA 输入 ─── */}
 				<Section title="User-Agent">
-					<FormRow label="UA 字符串">
+					<FormRow label={t("userAgent.inputLabel", "UA 字符串")}>
 						<Input
 							value={input}
 							onChange={(e) => setInput(e.target.value)}
-							placeholder="Mozilla/5.0 (...) ..."
+							placeholder={t("userAgent.inputPlaceholder")}
 							mono
 							spellCheck={false}
-							aria-label="User-Agent 输入"
+							aria-label={t("userAgent.inputPlaceholder")}
 						/>
 					</FormRow>
 					<div className="flex items-center gap-1.5">
 						{hasInput ? (
 							<>
-								<StatusBadge state="ok">已解析</StatusBadge>
+								<StatusBadge state="ok">{t("userAgent.parsed", "已解析")}</StatusBadge>
 								{result.isBot && (
 									<Chip variant="warn" size="sm">
-										爬虫 / 机器人
+										{t("userAgent.bot", "爬虫 / 机器人")}
 									</Chip>
 								)}
 							</>
 						) : (
-							<StatusBadge state="idle">等待输入</StatusBadge>
+							<StatusBadge state="idle">{t("common.waitingInput")}</StatusBadge>
 						)}
 					</div>
 				</Section>
@@ -142,47 +144,45 @@ export const UserAgent = () => {
 								strokeWidth={1.5}
 								className="mt-0.5 shrink-0"
 							/>
-							<span>
-								在上方粘贴一个 User-Agent 字符串, 或点击"当前 UA"使用浏览器自身的 UA
-							</span>
+							<span>{t("userAgent.hint", '在上方粘贴一个 User-Agent 字符串, 或点击"当前 UA"使用浏览器自身的 UA')}</span>
 						</div>
 					</Section>
 				)}
 
 				{hasInput && (
 					<>
-						<Section title="浏览器 (Browser)">
+						<Section title={t("userAgent.labels.browser")}>
 							<KvGrid
 								items={[
-									{ label: "name", value: result.browser.name ?? "—" },
-									{ label: "version", value: result.browser.version ?? "—" },
+									{ label: t("userAgent.labels.browser", "name"), value: result.browser.name ?? "—" },
+									{ label: t("userAgent.labels.version"), value: result.browser.version ?? "—" },
 								]}
 							/>
 						</Section>
 
-						<Section title="引擎 (Engine)">
+						<Section title={t("userAgent.labels.engine")}>
 							<KvGrid
 								items={[
-									{ label: "name", value: result.engine.name ?? "—" },
-									{ label: "version", value: result.engine.version ?? "—" },
+									{ label: t("userAgent.labels.engine", "name"), value: result.engine.name ?? "—" },
+									{ label: t("userAgent.labels.version"), value: result.engine.version ?? "—" },
 								]}
 							/>
 						</Section>
 
-						<Section title="操作系统 (OS)">
+						<Section title={t("userAgent.labels.os")}>
 							<KvGrid
 								items={[
-									{ label: "name", value: result.os.name ?? "—" },
-									{ label: "version", value: result.os.version ?? "—" },
+									{ label: t("userAgent.labels.os", "name"), value: result.os.name ?? "—" },
+									{ label: t("userAgent.labels.version"), value: result.os.version ?? "—" },
 								]}
 							/>
 						</Section>
 
-						<Section title="设备 (Device)">
+						<Section title={t("userAgent.labels.device")}>
 							<KvGrid
 								items={[
-									{ label: "type", value: result.device.type ?? "—" },
-									{ label: "vendor", value: result.device.vendor ?? "—" },
+									{ label: t("userAgent.labels.deviceType", "type"), value: result.device.type ?? "—" },
+									{ label: t("userAgent.labels.vendor", "vendor"), value: result.device.vendor ?? "—" },
 									{ label: "isBot", value: result.isBot ? "true" : "false" },
 								]}
 							/>
@@ -210,6 +210,7 @@ interface KvGridProps {
 }
 
 const KvGrid = ({ items }: KvGridProps) => {
+	const { t } = useTranslation();
 	const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
 	const handleCopy = async (label: string, value: string) => {
@@ -234,7 +235,7 @@ const KvGrid = ({ items }: KvGridProps) => {
 							"flex items-center gap-3 px-3 py-2 text-left bg-bg-raised hover:bg-bg-hover transition-colors",
 							"font-mono text-[12px] min-w-0",
 						)}
-						title={`复制 ${it.label}`}
+						title={`${t("common.copy")} ${it.label}`}
 					>
 						<span className="w-[80px] min-w-[80px] text-[11px] font-medium uppercase tracking-[0.04em] text-fg-muted">
 							{it.label}

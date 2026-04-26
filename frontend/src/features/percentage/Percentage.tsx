@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Check,
 	Copy,
@@ -109,6 +110,7 @@ const computeBinary = (
    ═══════════════════════════════════════════════════════════════ */
 
 export const Percentage = () => {
+	const { t } = useTranslation();
 	// 三组独立输入对
 	const [a1, setA1] = useState<string>("20");
 	const [b1, setB1] = useState<string>("150");
@@ -171,8 +173,8 @@ export const Percentage = () => {
 
 	return (
 		<ToolLayout
-			title="百分比计算"
-			category="数学"
+			title={t('tools.percentage.name')}
+			category={t('groups.math')}
 			icon={<Percent size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -180,19 +182,19 @@ export const Percentage = () => {
 						variant="default"
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
-						onClick={handleSample}
-						title="加载示例数据"
-					>
-						示例
+							onClick={handleSample}
+							title={t('common.sample')}
+						>
+							{t('common.sample')}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
-						onClick={handleClear}
-						title="清空所有输入"
-					>
-						清空
+							onClick={handleClear}
+							title={t('common.clear')}
+						>
+							{t('common.clear')}
 					</Button>
 					<Button
 						variant="primary"
@@ -207,7 +209,7 @@ export const Percentage = () => {
 						onClick={() => handleCopy("all", allText)}
 						disabled={allText.length === 0}
 					>
-						{copiedKey === "all" ? "已复制" : "复制全部"}
+						{copiedKey === "all" ? t('common.copied') : t('common.copyAll')}
 					</Button>
 				</>
 			}
@@ -223,10 +225,10 @@ export const Percentage = () => {
 				rightMeta={
 					<div className="flex items-center gap-1.5">
 						{anyError(r1, r2, r3) ? (
-							<StatusBadge state="err">含错误</StatusBadge>
+							<StatusBadge state="err">{t('common.error', '含错误')}</StatusBadge>
 						) : (
 							<Chip variant="default" size="sm">
-								就绪
+								{t('common.ok', '就绪')}
 							</Chip>
 						)}
 					</div>
@@ -236,14 +238,14 @@ export const Percentage = () => {
 					<div className="grid grid-cols-1 gap-3 lg:grid-cols-3">
 						<ModeCard
 							title="X% of Y"
-							subtitle="X 的百分之多少 = ?"
-							leftLabel="百分比 (X%)"
-							rightLabel="基数 (Y)"
+							subtitle={t('percentage.modes.percentOf')}
+							leftLabel={t('percentage.labels.x')}
+							rightLabel={t('percentage.labels.y')}
 							leftValue={a1}
 							rightValue={b1}
 							onLeftChange={setA1}
 							onRightChange={setB1}
-							resultLabel="结果"
+							resultLabel={t('percentage.labels.result')}
 							resultUnit=""
 							resultExpression={
 								"value" in r1 && (r1 as CalcOk).value !== undefined
@@ -258,14 +260,14 @@ export const Percentage = () => {
 
 						<ModeCard
 							title="X is what % of Y"
-							subtitle="X 是 Y 的百分之多少"
-							leftLabel="部分 (X)"
-							rightLabel="整体 (Y)"
+							subtitle={t('percentage.modes.whatPercent')}
+							leftLabel={t('percentage.labels.x')}
+							rightLabel={t('percentage.labels.y')}
 							leftValue={a2}
 							rightValue={b2}
 							onLeftChange={setA2}
 							onRightChange={setB2}
-							resultLabel="百分比"
+							resultLabel={t('percentage.labels.result')}
 							resultUnit="%"
 							resultExpression={
 								"value" in r2 && (r2 as CalcOk).value !== undefined
@@ -280,14 +282,14 @@ export const Percentage = () => {
 
 						<ModeCard
 							title="From X to Y"
-							subtitle="从 X 变化到 Y, 变化百分比"
-							leftLabel="起始 (X)"
-							rightLabel="终止 (Y)"
+							subtitle={t('percentage.modes.percentChange')}
+							leftLabel={t('percentage.labels.x')}
+							rightLabel={t('percentage.labels.y')}
 							leftValue={a3}
 							rightValue={b3}
 							onLeftChange={setA3}
 							onRightChange={setB3}
-							resultLabel="变化"
+							resultLabel={t('percentage.labels.result')}
 							resultUnit="%"
 							resultExpression={
 								"value" in r3 && (r3 as CalcOk).value !== undefined
@@ -365,6 +367,7 @@ const ModeCard = ({
 	copiedKey,
 	onCopy,
 }: ModeCardProps) => {
+	const { t } = useTranslation();
 	const isOk = result.ok && "value" in result && typeof (result as CalcOk).value === "number";
 	const isEmpty = result.ok && "empty" in result && (result as CalcEmpty).empty === true;
 	const isErr = !result.ok;
@@ -385,12 +388,12 @@ const ModeCard = ({
 					{leftLabel}
 				</span>
 				<Input
-					mono
-					value={leftValue}
-					onChange={(e) => onLeftChange(e.target.value)}
-					placeholder="数字"
-					aria-label={leftLabel}
-				/>
+						mono
+						value={leftValue}
+						onChange={(e) => onLeftChange(e.target.value)}
+						placeholder={t('percentage.inputPlaceholder')}
+						aria-label={leftLabel}
+					/>
 			</label>
 
 			<label className="flex flex-col gap-1">
@@ -398,12 +401,12 @@ const ModeCard = ({
 					{rightLabel}
 				</span>
 				<Input
-					mono
-					value={rightValue}
-					onChange={(e) => onRightChange(e.target.value)}
-					placeholder="数字"
-					aria-label={rightLabel}
-				/>
+						mono
+						value={rightValue}
+						onChange={(e) => onRightChange(e.target.value)}
+						placeholder={t('percentage.inputPlaceholder')}
+						aria-label={rightLabel}
+					/>
 			</label>
 
 			<div className="mt-1 rounded-sm border border-border bg-bg-surface px-3 py-2.5">
@@ -423,21 +426,21 @@ const ModeCard = ({
 							)}
 							<span className="flex-1" />
 							<button
-								type="button"
-								onClick={() => onCopy(valueText)}
-								className="inline-flex items-center gap-1 h-[20px] px-1.5 rounded-xs text-fg-muted hover:text-fg hover:bg-bg-hover text-[10.5px] transition-colors duration-100"
-								title={`复制 ${resultLabel}`}
-							>
-								{copiedKey === copyKey ? (
-									<Check size={10} strokeWidth={2} />
-								) : (
-									<Copy size={10} strokeWidth={1.5} />
-								)}
-								{copiedKey === copyKey ? "已复制" : "复制"}
-							</button>
+									type="button"
+									onClick={() => onCopy(valueText)}
+									className="inline-flex items-center gap-1 h-[20px] px-1.5 rounded-xs text-fg-muted hover:text-fg hover:bg-bg-hover text-[10.5px] transition-colors duration-100"
+									title={t('common.copy')}
+								>
+									{copiedKey === copyKey ? (
+										<Check size={10} strokeWidth={2} />
+									) : (
+										<Copy size={10} strokeWidth={1.5} />
+									)}
+									{copiedKey === copyKey ? t('common.copied') : t('common.copy')}
+								</button>
 						</>
 					) : isEmpty ? (
-						<span className="text-fg-faint text-[12px]">(等待输入)</span>
+						<span className="text-fg-faint text-[12px]">{t('common.waitingInput')}</span>
 					) : (
 						<span className="flex items-start gap-1.5 text-err text-[11.5px]">
 							<AlertCircle

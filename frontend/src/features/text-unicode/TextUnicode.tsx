@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	ArrowLeftRight,
 	Check,
@@ -76,6 +77,7 @@ const runConvert = (
 };
 
 export const TextUnicode = () => {
+	const { t } = useTranslation();
 	const [direction, setDirection] = useState<Direction>("encode");
 	const [format, setFormat] = useState<Format>("u");
 	const [input, setInput] = useState<string>(SAMPLE_TEXT);
@@ -126,8 +128,8 @@ export const TextUnicode = () => {
 
 	return (
 		<ToolLayout
-			title="文本 ↔ Unicode"
-			category="转换器"
+			title={t("tools.text-unicode.name")}
+			category={t("groups.converter")}
 			icon={<Binary size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -145,27 +147,27 @@ export const TextUnicode = () => {
 						size="sm"
 						leftIcon={<ArrowLeftRight size={11} strokeWidth={1.5} />}
 						onClick={handleSwap}
-						title="切换方向 (并把输出搬到输入侧)"
+						title={t("textUnicode.swapTitle", "切换方向（并把输出搬到输入侧）")}
 					>
-						互换
+						{t("common.swap")}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="加载示例数据"
+						title={t("textUnicode.sampleTitle", "加载示例数据")}
 					>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
-						title="清空输入"
+						title={t("textUnicode.clearTitle", "清空输入")}
 					>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button
 						variant="primary"
@@ -180,7 +182,7 @@ export const TextUnicode = () => {
 						onClick={handleCopy}
 						disabled={!result.ok || !result.output}
 					>
-						{copied ? "已复制" : "复制"}
+						{copied ? t("common.copied") : t("common.copy")}
 					</Button>
 				</>
 			}
@@ -193,7 +195,7 @@ export const TextUnicode = () => {
 						className="border-r border-border"
 						rightMeta={
 							<span className="font-mono text-[10.5px] text-fg-muted">
-								{inputStats.bytes} B · {inputStats.lines} 行
+								{inputStats.bytes} B · {inputStats.lines} {t("common.lines")}
 							</span>
 						}
 					>
@@ -202,10 +204,10 @@ export const TextUnicode = () => {
 							onChange={setInput}
 							placeholder={
 								direction === "encode"
-									? "在此输入需要转义的文本 (支持中文 / emoji)…"
-									: "在此粘贴 Unicode 序列 (支持 \\uXXXX / \\u{XXXXX} / 0xXXXX)…"
+									? t("textUnicode.inputPlaceholder")
+									: t("textUnicode.unicodePlaceholder")
 							}
-							aria-label="文本-Unicode 输入"
+							aria-label={t("textUnicode.inputAriaLabel", "文本-Unicode 输入")}
 						/>
 					</Panel>
 				}
@@ -217,18 +219,18 @@ export const TextUnicode = () => {
 							<div className="flex items-center gap-1.5">
 								{result.ok ? (
 									result.output ? (
-										<StatusBadge state="ok">有效</StatusBadge>
+										<StatusBadge state="ok">{t("common.valid")}</StatusBadge>
 									) : (
 										<Chip variant="default" size="sm">
-											等待输入
+											{t("common.waitingInput")}
 										</Chip>
 									)
 								) : (
-									<StatusBadge state="err">解析错误</StatusBadge>
+									<StatusBadge state="err">{t("common.error")}</StatusBadge>
 								)}
 								{result.ok && result.output && (
 									<span className="font-mono text-[10.5px] text-fg-muted">
-										{outputStats.bytes} B · {outputStats.lines} 行
+										{outputStats.bytes} B · {outputStats.lines} {t("common.lines")}
 									</span>
 								)}
 							</div>
@@ -238,10 +240,10 @@ export const TextUnicode = () => {
 							<CodeView
 								value={result.output}
 								whitespace="pre-wrap"
-								emptyText="(等待输入)"
+								emptyText={t("common.empty")}
 							/>
 						) : (
-							<ErrorPane message={result.error ?? "未知错误"} />
+							<ErrorPane message={result.error ?? t("common.unknown", "未知错误")} />
 						)}
 					</Panel>
 				}
@@ -262,9 +264,10 @@ interface DirectionSwitchProps {
 }
 
 const DirectionSwitch = ({ value, onChange }: DirectionSwitchProps) => {
+	const { t } = useTranslation();
 	const options: { label: string; value: Direction }[] = [
-		{ label: "文本→Unicode", value: "encode" },
-		{ label: "Unicode→文本", value: "decode" },
+		{ label: t("textUnicode.direction.encode"), value: "encode" },
+		{ label: t("textUnicode.direction.decode"), value: "decode" },
 	];
 	return (
 		<div
@@ -304,10 +307,23 @@ interface FormatSwitchProps {
 }
 
 const FormatSwitch = ({ value, onChange }: FormatSwitchProps) => {
+	const { t } = useTranslation();
 	const options: { label: string; value: Format; hint: string }[] = [
-		{ label: "\\u", value: "u", hint: "BMP 内 \\uXXXX, 超出 BMP 用 \\u{XXXXX}" },
-		{ label: "0x", value: "hex", hint: "0xXXXX 形式, 空格分隔, 大写" },
-		{ label: "十进制", value: "decimal", hint: "十进制码点, 空格分隔" },
+		{
+			label: "\\u",
+			value: "u",
+			hint: t("textUnicode.formatHintU", "BMP 内 \\uXXXX，超出 BMP 用 \\u{XXXXX}"),
+		},
+		{
+			label: "0x",
+			value: "hex",
+			hint: t("textUnicode.formatHintHex", "0xXXXX 形式，空格分隔，大写"),
+		},
+		{
+			label: t("textUnicode.formatDecimal", "十进制"),
+			value: "decimal",
+			hint: t("textUnicode.formatHintDecimal", "十进制码点，空格分隔"),
+		},
 	];
 	return (
 		<div
@@ -347,6 +363,7 @@ interface ErrorPaneProps {
 }
 
 const ErrorPane = ({ message }: ErrorPaneProps) => {
+	const { t } = useTranslation();
 	return (
 		<div className="flex h-full flex-col gap-3 overflow-auto bg-bg-code px-4 py-4 font-mono text-[12px] leading-[1.6]">
 			<div className="flex items-start gap-2 text-err">
@@ -356,20 +373,22 @@ const ErrorPane = ({ message }: ErrorPaneProps) => {
 					className="mt-0.5 shrink-0"
 				/>
 				<div className="flex flex-col gap-1">
-					<span className="font-medium">Unicode 解析失败</span>
+					<span className="font-medium">
+						{t("textUnicode.parseErrorTitle", "Unicode 解析失败")}
+					</span>
 					<span className="text-fg-muted">{message}</span>
 				</div>
 			</div>
 			<div className="mt-2 rounded-sm border border-border bg-bg-surface px-3 py-2 text-fg-muted text-[11.5px]">
 				<div className="mb-1 font-sans text-fg-subtle text-[10px] uppercase tracking-[0.08em]">
-					支持的格式
+					{t("textUnicode.supportedFormats", "支持的格式")}
 				</div>
 				<ul className="list-disc pl-4 space-y-0.5">
-					<li>\uXXXX — 固定 4 位十六进制 (BMP)</li>
-					<li>\u{"{XXXXX}"} — 1-6 位十六进制, 全 Unicode 范围</li>
-					<li>0xXXXX — 任意位数十六进制前缀</li>
-					<li>未匹配到任何模式的字符会原样保留</li>
-					<li>非法码点 (越界 / 代理区) 会保留原文片段, 不抛错</li>
+					<li>{t("textUnicode.errorIssue1", "\\uXXXX — 固定 4 位十六进制（BMP）")}</li>
+					<li>{t("textUnicode.errorIssue2", "\\u{XXXXX} — 1-6 位十六进制，全 Unicode 范围")}</li>
+					<li>{t("textUnicode.errorIssue3", "0xXXXX — 任意位数十六进制前缀")}</li>
+					<li>{t("textUnicode.errorIssue4", "未匹配到任何模式的字符会原样保留")}</li>
+					<li>{t("textUnicode.errorIssue5", "非法码点（越界 / 代理区）会保留原文片段，不抛错")}</li>
 				</ul>
 			</div>
 		</div>

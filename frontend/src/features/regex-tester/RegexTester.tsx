@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Check,
 	Copy,
@@ -76,6 +77,7 @@ const PRESETS: ReadonlyArray<{
 ];
 
 export const RegexTester = () => {
+	const { t } = useTranslation();
 	const [pattern, setPattern] = useState<string>(SAMPLE_PATTERN);
 	const [flags, setFlags] = useState<string>(SAMPLE_FLAGS);
 	const [text, setText] = useState<string>(SAMPLE_TEXT);
@@ -120,8 +122,8 @@ export const RegexTester = () => {
 
 	return (
 		<ToolLayout
-			title="正则测试"
-			category="校验"
+			title={t('tools.regex-tester.name')}
+			category={t('groups.validator')}
 			icon={<Regex size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -130,18 +132,18 @@ export const RegexTester = () => {
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="加载示例 pattern / flags / text"
+						title={t('common.sample')}
 					>
-						示例
+						{t('common.sample')}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
-						title="清空所有输入"
+						title={t('common.clear')}
 					>
-						清空
+						{t('common.clear')}
 					</Button>
 					<Button
 						variant="primary"
@@ -156,7 +158,7 @@ export const RegexTester = () => {
 						onClick={handleCopyAll}
 						disabled={!result.ok || matchCount === 0}
 					>
-						{copiedKey === "all" ? "已复制" : "复制匹配"}
+						{copiedKey === "all" ? t('common.copied') : t('regexTester.copyMatches', '复制匹配')}
 					</Button>
 				</>
 			}
@@ -171,12 +173,12 @@ export const RegexTester = () => {
 				lang={result.ok ? `${matchCount} MATCH` : "ERR"}
 				rightMeta={
 					!result.ok ? (
-						<StatusBadge state="err">编译错误</StatusBadge>
+						<StatusBadge state="err">{t('common.invalid', '编译错误')}</StatusBadge>
 					) : matchCount > 0 ? (
-						<StatusBadge state="ok">{matchCount} 个匹配</StatusBadge>
+						<StatusBadge state="ok">{t('regexTester.matchCount', { count: matchCount })}</StatusBadge>
 					) : (
 						<Chip variant="default" size="sm">
-							无匹配
+							{t('regexTester.noMatch')}
 						</Chip>
 					)
 				}
@@ -186,26 +188,26 @@ export const RegexTester = () => {
 					<div className="mb-3 flex flex-wrap items-end gap-2">
 						<label className="flex flex-col gap-1 flex-1 min-w-[240px]">
 							<span className="text-[11px] font-medium text-fg-muted uppercase tracking-[0.06em]">
-								pattern
+								{t('regexTester.patternLabel')}
 							</span>
 							<Input
 								mono
 								value={pattern}
 								onChange={(e) => setPattern(e.target.value)}
-								placeholder="例如 \\d+ 或 (?<year>\\d{4})-..."
-								aria-label="正则表达式 pattern"
+								placeholder={t('regexTester.patternPlaceholder')}
+								aria-label={t('regexTester.patternLabel')}
 							/>
 						</label>
 						<label className="flex flex-col gap-1 w-32">
 							<span className="text-[11px] font-medium text-fg-muted uppercase tracking-[0.06em]">
-								flags
+								{t('regexTester.flagsLabel')}
 							</span>
 							<Input
 								mono
 								value={flags}
 								onChange={(e) => setFlags(e.target.value)}
 								placeholder="g i m s u y"
-								aria-label="正则 flags"
+								aria-label={t('regexTester.flagsLabel')}
 							/>
 						</label>
 					</div>
@@ -224,23 +226,23 @@ export const RegexTester = () => {
 
 					<div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
 						{/* 输入文本 */}
-						<Section title="待匹配文本">
+						<Section title={t('regexTester.textLabel')}>
 							<textarea
 								value={text}
 								onChange={(e) => setText(e.target.value)}
 								spellCheck={false}
-								aria-label="待匹配文本"
+								aria-label={t('regexTester.textLabel')}
 								className="scrollbar-thin h-[260px] w-full resize-none bg-bg-code text-fg font-mono text-[12.5px] leading-[1.6] px-3 py-2 border border-border rounded-sm outline-none focus:outline-2 focus:outline focus:outline-accent-line focus:-outline-offset-1 placeholder:text-fg-faint"
-								placeholder="在此粘贴待匹配文本…"
+								placeholder={t('regexTester.textPlaceholder')}
 							/>
 						</Section>
 
 						{/* 高亮预览 */}
-						<Section title={`高亮预览 (${matchCount})`}>
+						<Section title={`${t('regexTester.resultsLabel')} (${matchCount})`}>
 							<div className="scrollbar-thin h-[260px] w-full overflow-auto bg-bg-code rounded-sm border border-border px-3 py-2 font-mono text-[12.5px] leading-[1.6] whitespace-pre-wrap break-words">
 								{result.ok ? (
 									text.length === 0 ? (
-										<span className="text-fg-faint">(等待文本输入)</span>
+										<span className="text-fg-faint">{t('common.waitingInput')}</span>
 									) : matchCount === 0 ? (
 										<span className="text-fg-muted">{text}</span>
 									) : (
@@ -259,7 +261,7 @@ export const RegexTester = () => {
 					{/* 匹配列表 */}
 					{result.ok && matchCount > 0 && (
 						<Section
-							title={`匹配列表 (${matchCount})`}
+							title={`${t('regexTester.matchesPanel')} (${matchCount})`}
 							className="mt-3"
 							bodyClassName="gap-0"
 						>
@@ -278,7 +280,7 @@ export const RegexTester = () => {
 					)}
 
 					{/* 速查表 */}
-					<Section title="速查表 (点击载入)" className="mt-3">
+					<Section title={t('regexTester.presetsTitle', '速查表 (点击载入)')} className="mt-3">
 						<div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
 							{PRESETS.map((p, i) => (
 								<button
@@ -382,6 +384,7 @@ interface MatchRowProps {
 }
 
 const MatchRow = ({ index, m, copied, onCopy }: MatchRowProps) => {
+	const { t } = useTranslation();
 	const named = Object.entries(m.namedGroups);
 	return (
 		<div className="flex flex-col gap-1 border-b border-border-soft py-1.5 px-1 last:border-b-0">
@@ -414,13 +417,13 @@ const MatchRow = ({ index, m, copied, onCopy }: MatchRowProps) => {
 					{m.groups.map((g, gi) => (
 						<Chip key={`g-${gi}`} variant="default" size="sm">
 							<span className="font-mono">${gi + 1}=</span>
-							<span className="font-mono">{g || "(空)"}</span>
+							<span className="font-mono">{g || t('common.empty')}</span>
 						</Chip>
 					))}
 					{named.map(([k, v]) => (
 						<Chip key={`n-${k}`} variant="accent" size="sm">
 							<span className="font-mono">{k}=</span>
-							<span className="font-mono">{v || "(空)"}</span>
+							<span className="font-mono">{v || t('common.empty')}</span>
 						</Chip>
 					))}
 				</div>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Copy, Wand2, RefreshCw, Check } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import {
 	ToolLayout,
 	Panel,
@@ -25,6 +26,7 @@ const MIN_COUNT = 1;
 const MAX_COUNT = 100;
 
 export const Ulid = () => {
+	const { t } = useTranslation();
 	const [count, setCount] = useState<number>(5);
 	const [lowercase, setLowercase] = useState(false);
 	const [results, setResults] = useState<string[]>([]);
@@ -81,8 +83,8 @@ export const Ulid = () => {
 
 	return (
 		<ToolLayout
-			title="ULID 生成"
-			category="生成器"
+			title={t('tools.ulid.name')}
+			category={t('groups.generator')}
 			icon={<Wand2 size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -91,9 +93,9 @@ export const Ulid = () => {
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={regenerate}
-						title="重新生成一组 ULID"
+						title={t('ulid.generateBtn')}
 					>
-						重新生成
+						{t('ulid.generateBtn')}
 					</Button>
 					<Button
 						variant="primary"
@@ -108,7 +110,7 @@ export const Ulid = () => {
 						onClick={handleCopyAll}
 						disabled={results.length === 0}
 					>
-						{copiedAll ? "已复制" : "复制全部"}
+						{copiedAll ? t('common.copied') : t('common.copyAll')}
 					</Button>
 				</>
 			}
@@ -121,7 +123,7 @@ export const Ulid = () => {
 					className="border-r border-border"
 					rightMeta={
 						<span className="font-mono text-[10.5px] text-fg-muted">
-							26 字符
+							26 chars
 						</span>
 					}
 				>
@@ -134,7 +136,7 @@ export const Ulid = () => {
 										htmlFor="ulid-count"
 										className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted"
 									>
-										数量
+										{t('ulid.options.count')}
 									</label>
 									<span className="font-mono text-[11px] text-fg">
 										{count}{" "}
@@ -152,12 +154,12 @@ export const Ulid = () => {
 									value={count}
 									onChange={(e) => setCount(Number(e.target.value))}
 									className="w-full accent-accent"
-									aria-label="生成数量"
+									aria-label={t('ulid.options.count')}
 								/>
 							</div>
 
 							{/* 格式选项 */}
-							<FormRow label="格式">
+							<FormRow label={t('ulid.options.monotonic', '格式')}>
 								<label
 									className={cn(
 										"flex items-center gap-2 cursor-pointer select-none",
@@ -172,7 +174,9 @@ export const Ulid = () => {
 										onChange={(e) => setLowercase(e.target.checked)}
 										className="accent-accent"
 									/>
-									<span className="flex-1 text-[12px] text-fg">小写</span>
+									<span className="flex-1 text-[12px] text-fg">
+										{t('ulid.lowercase', '小写')}
+									</span>
 									<span className="font-mono text-[10.5px] text-fg-faint">
 										a-z
 									</span>
@@ -181,7 +185,7 @@ export const Ulid = () => {
 
 							{/* 时间戳信息 */}
 							{firstDecoded && (
-								<FormRow label="首项时间">
+								<FormRow label={t('ulid.firstTimestamp', '首项时间')}>
 									<div
 										className={cn(
 											"rounded-sm border border-border bg-bg-raised",
@@ -190,7 +194,7 @@ export const Ulid = () => {
 									>
 										<div className="text-fg">{firstDecoded.toISOString()}</div>
 										<div className="text-fg-faint mt-1">
-											本地时间: {firstDecoded.toLocaleString()}
+											{t('ulid.localTime', '本地时间')}: {firstDecoded.toLocaleString()}
 										</div>
 									</div>
 								</FormRow>
@@ -211,11 +215,10 @@ export const Ulid = () => {
 							{/* 提示 */}
 							<div className="text-[11px] text-fg-faint leading-[1.6]">
 								<p>
-									ULID = 时间戳 (10 字符) + 随机熵 (16 字符), Crockford
-									Base32 编码.
+									{t('ulid.hint1', 'ULID = 时间戳 (10 字符) + 随机熵 (16 字符), Crockford Base32 编码.')}
 								</p>
 								<p className="mt-1">
-									批量生成使用 monotonicFactory, 保证同毫秒内字典序严格递增.
+									{t('ulid.hint2', '批量生成使用 monotonicFactory, 保证同毫秒内字典序严格递增.')}
 								</p>
 							</div>
 						</div>
@@ -225,12 +228,12 @@ export const Ulid = () => {
 				{/* ═══ 右: 结果列表 ═══ */}
 				<Panel
 					title="results"
-					lang={`${results.length} 项`}
+					lang={`${results.length} items`}
 					rightMeta={
 						results.length > 0 ? (
-							<StatusBadge state="ok">已生成</StatusBadge>
+							<StatusBadge state="ok">{t('common.ok', '已生成')}</StatusBadge>
 						) : (
-							<StatusBadge state="idle">等待</StatusBadge>
+							<StatusBadge state="idle">{t('common.waitingInput')}</StatusBadge>
 						)
 					}
 				>
@@ -264,8 +267,8 @@ export const Ulid = () => {
 													variant="ghost"
 													size="icon-sm"
 													onClick={() => handleCopyOne(i)}
-													title="复制此 ULID"
-													aria-label="复制此 ULID"
+													title={t('common.copy')}
+													aria-label={t('common.copy')}
 												>
 													{copied ? (
 														<Check

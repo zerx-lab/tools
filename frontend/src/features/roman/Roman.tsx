@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	ArrowLeftRight,
 	Check,
@@ -130,6 +131,7 @@ const runConvert = (input: string, direction: Direction): ConvertResult => {
 };
 
 export const Roman = () => {
+	const { t } = useTranslation();
 	const [direction, setDirection] = useState<Direction>("encode");
 	const [input, setInput] = useState<string>(SAMPLE_NUMBERS);
 	const [copied, setCopied] = useState(false);
@@ -187,8 +189,8 @@ export const Roman = () => {
 
 	return (
 		<ToolLayout
-			title="罗马数字"
-			category="转换器"
+			title={t("tools.roman.name")}
+			category={t("groups.converter")}
 			icon={<ListOrdered size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -201,27 +203,27 @@ export const Roman = () => {
 						size="sm"
 						leftIcon={<ArrowLeftRight size={11} strokeWidth={1.5} />}
 						onClick={handleSwap}
-						title="切换方向 (并把输出搬到输入侧)"
+						title={t("roman.swapTitle", "切换方向（并把输出搬到输入侧）")}
 					>
-						互换
+						{t("common.swap")}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="加载示例数据 (多行)"
+						title={t("roman.sampleTitle", "加载示例数据（多行）")}
 					>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
-						title="清空输入"
+						title={t("roman.clearTitle", "清空输入")}
 					>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button
 						variant="primary"
@@ -236,14 +238,16 @@ export const Roman = () => {
 						onClick={handleCopy}
 						disabled={!result.output}
 					>
-						{copied ? "已复制" : "复制"}
+						{copied ? t("common.copied") : t("common.copy")}
 					</Button>
 				</>
 			}
 			footer={
 				<span>
-					支持范围: 1-3999 · 多行批量转换 · 大小写不敏感 · 减法形式 (IV / IX /
-					XL / XC / CD / CM)
+					{t(
+						"roman.footer",
+						"支持范围: 1-3999 · 多行批量转换 · 大小写不敏感 · 减法形式 (IV / IX / XL / XC / CD / CM)",
+					)}
 				</span>
 			}
 		>
@@ -255,7 +259,7 @@ export const Roman = () => {
 						className="border-r border-border"
 						rightMeta={
 							<span className="font-mono text-[10.5px] text-fg-muted">
-								{inputStats.bytes} B · {inputStats.lines} 行
+								{inputStats.bytes} B · {inputStats.lines} {t("common.lines")}
 							</span>
 						}
 					>
@@ -264,10 +268,10 @@ export const Roman = () => {
 							onChange={setInput}
 							placeholder={
 								direction === "encode"
-									? "在此输入整数 (1-3999), 每行一个…"
-									: "在此输入罗马数字, 每行一个 (大小写不敏感)…"
+									? t("roman.encodePlaceholder", "在此输入整数（1-3999），每行一个…")
+									: t("roman.decodePlaceholder", "在此输入罗马数字，每行一个（大小写不敏感）…")
 							}
-							aria-label="罗马数字输入"
+							aria-label={t("roman.inputAriaLabel", "罗马数字输入")}
 						/>
 					</Panel>
 				}
@@ -279,22 +283,22 @@ export const Roman = () => {
 							<div className="flex items-center gap-1.5">
 								{result.output ? (
 									result.ok ? (
-										<StatusBadge state="ok">有效</StatusBadge>
+										<StatusBadge state="ok">{t("common.valid")}</StatusBadge>
 									) : (
 										<StatusBadge state="warn">
-											{failedLines.length} 行失败
+											{t("roman.failedLines", { count: failedLines.length, defaultValue: `${failedLines.length} 行失败` })}
 										</StatusBadge>
 									)
 								) : failedLines.length > 0 ? (
-									<StatusBadge state="err">解析错误</StatusBadge>
+									<StatusBadge state="err">{t("common.error")}</StatusBadge>
 								) : (
 									<Chip variant="default" size="sm">
-										等待输入
+										{t("common.waitingInput")}
 									</Chip>
 								)}
 								{result.output && (
 									<span className="font-mono text-[10.5px] text-fg-muted">
-										{outputStats.bytes} B · {outputStats.lines} 行
+										{outputStats.bytes} B · {outputStats.lines} {t("common.lines")}
 									</span>
 								)}
 							</div>
@@ -304,7 +308,7 @@ export const Roman = () => {
 							<CodeView
 								value={result.output}
 								whitespace="pre-wrap"
-								emptyText="(等待输入)"
+								emptyText={t("common.empty")}
 							/>
 						) : (
 							<MixedPane
@@ -331,9 +335,10 @@ interface DirectionSwitchProps {
 }
 
 const DirectionSwitch = ({ value, onChange }: DirectionSwitchProps) => {
+	const { t } = useTranslation();
 	const options: { label: string; value: Direction }[] = [
-		{ label: "整数→罗马", value: "encode" },
-		{ label: "罗马→整数", value: "decode" },
+		{ label: t("roman.direction.toRoman"), value: "encode" },
+		{ label: t("roman.direction.fromRoman"), value: "decode" },
 	];
 	return (
 		<div
@@ -373,6 +378,7 @@ interface MixedPaneProps {
 }
 
 const MixedPane = ({ output, failed }: MixedPaneProps) => {
+	const { t } = useTranslation();
 	return (
 		<div className="flex h-full flex-col">
 			{/* 上半: 成功部分 (固定占据约一半高度, 不足时收缩) */}
@@ -381,7 +387,7 @@ const MixedPane = ({ output, failed }: MixedPaneProps) => {
 					<CodeView
 						value={output}
 						whitespace="pre-wrap"
-						emptyText="(无成功的行)"
+						emptyText={t("roman.noSuccessLines", "（无成功的行）")}
 					/>
 				</div>
 			)}
@@ -394,7 +400,7 @@ const MixedPane = ({ output, failed }: MixedPaneProps) => {
 						className="mt-0.5 shrink-0"
 					/>
 					<span className="text-[12px] font-medium">
-						{failed.length} 行解析失败
+						{t("roman.parseFailedCount", { count: failed.length, defaultValue: `${failed.length} 行解析失败` })}
 					</span>
 				</div>
 				<ul className="flex flex-col gap-1.5 font-mono text-[11.5px]">
@@ -403,20 +409,22 @@ const MixedPane = ({ output, failed }: MixedPaneProps) => {
 							key={`${i}-${l.raw}`}
 							className="rounded-sm border border-border bg-bg-surface px-2.5 py-1.5"
 						>
-							<div className="text-fg truncate">{l.raw || "(空行)"}</div>
+							<div className="text-fg truncate">
+								{l.raw || t("roman.emptyLine", "（空行）")}
+							</div>
 							<div className="text-err text-[11px]">{l.error}</div>
 						</li>
 					))}
 				</ul>
 				<div className="mt-3 rounded-sm border border-border bg-bg-surface px-3 py-2 text-fg-muted text-[11.5px]">
 					<div className="mb-1 font-sans text-fg-subtle text-[10px] uppercase tracking-[0.08em]">
-						常见问题
+						{t("roman.commonIssues", "常见问题")}
 					</div>
 					<ul className="list-disc pl-4 space-y-0.5">
-						<li>整数→罗马: 仅支持 1-3999 之间的整数</li>
-						<li>罗马→整数: 仅允许字符 I V X L C D M (大小写不敏感)</li>
-						<li>不允许 IIII / VV / IL / IC 等不合法形态</li>
-						<li>支持减法形式: IV (4) / IX (9) / XL (40) / XC (90) / CD (400) / CM (900)</li>
+						<li>{t("roman.errorIssue1", "整数→罗马：仅支持 1-3999 之间的整数")}</li>
+						<li>{t("roman.errorIssue2", "罗马→整数：仅允许字符 I V X L C D M（大小写不敏感）")}</li>
+						<li>{t("roman.errorIssue3", "不允许 IIII / VV / IL / IC 等不合法形态")}</li>
+						<li>{t("roman.errorIssue4", "支持减法形式：IV (4) / IX (9) / XL (40) / XC (90) / CD (400) / CM (900)")}</li>
 					</ul>
 				</div>
 			</div>

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	ArrowLeftRight,
 	Check,
@@ -86,6 +87,7 @@ const runConvert = (input: string, direction: Direction): ConvertResult => {
 };
 
 export const YamlToml = () => {
+	const { t } = useTranslation();
 	const [direction, setDirection] = useState<Direction>("encode");
 	const [input, setInput] = useState<string>(SAMPLE_YAML);
 	const [copied, setCopied] = useState(false);
@@ -126,8 +128,8 @@ export const YamlToml = () => {
 
 	return (
 		<ToolLayout
-			title="YAML ↔ TOML"
-			category="数据"
+			title={t('tools.yaml-toml.name')}
+			category={t('groups.data')}
 			icon={<FileCode2 size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -138,9 +140,9 @@ export const YamlToml = () => {
 						size="sm"
 						leftIcon={<ArrowLeftRight size={11} strokeWidth={1.5} />}
 						onClick={handleSwap}
-						title="切换方向并把输出搬到输入侧"
+						title={t('common.swap')}
 					>
-						互换
+						{t('common.swap')}
 					</Button>
 					<Button
 						variant="default"
@@ -148,7 +150,7 @@ export const YamlToml = () => {
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
 					>
-						示例
+						{t('common.sample')}
 					</Button>
 					<Button
 						variant="default"
@@ -156,7 +158,7 @@ export const YamlToml = () => {
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
 					>
-						清空
+						{t('common.clear')}
 					</Button>
 					<Button
 						variant="primary"
@@ -171,7 +173,7 @@ export const YamlToml = () => {
 						onClick={handleCopy}
 						disabled={!result.ok || !result.output}
 					>
-						{copied ? "已复制" : "复制"}
+						{copied ? t('common.copied') : t('common.copy')}
 					</Button>
 				</>
 			}
@@ -192,12 +194,8 @@ export const YamlToml = () => {
 							value={input}
 							onChange={setInput}
 							language={direction === "encode" ? "yaml" : undefined}
-							placeholder={
-								direction === "encode"
-									? "在此粘贴 YAML (顶层必须是映射)…"
-									: "在此粘贴 TOML…"
-							}
-							aria-label="输入"
+							placeholder={t('yamlToml.inputPlaceholder')}
+							aria-label={t('common.input')}
 						/>
 					</Panel>
 				}
@@ -209,14 +207,14 @@ export const YamlToml = () => {
 							<div className="flex items-center gap-1.5">
 								{result.ok ? (
 									result.output ? (
-										<StatusBadge state="ok">有效</StatusBadge>
+										<StatusBadge state="ok">{t('common.valid')}</StatusBadge>
 									) : (
 										<Chip variant="default" size="sm">
-											等待输入
+											{t('common.waitingInput')}
 										</Chip>
 									)
 								) : (
-									<StatusBadge state="err">解析错误</StatusBadge>
+									<StatusBadge state="err">{t('jsonFormatter.error.parse', '解析错误')}</StatusBadge>
 								)}
 								{result.ok && result.output && (
 									<span className="font-mono text-[10.5px] text-fg-muted">
@@ -231,10 +229,10 @@ export const YamlToml = () => {
 								value={result.output}
 								language={direction === "encode" ? undefined : "yaml"}
 								whitespace="pre-wrap"
-								emptyText="(等待输入)"
+									emptyText={t('common.waitingInput')}
 							/>
 						) : (
-							<ErrorPane message={result.error ?? "未知错误"} />
+							<ErrorPane message={result.error ?? t('common.unknown')} />
 						)}
 					</Panel>
 				}
@@ -255,9 +253,10 @@ interface DirectionSwitchProps {
 }
 
 const DirectionSwitch = ({ value, onChange }: DirectionSwitchProps) => {
+	const { t } = useTranslation();
 	const options: { label: string; value: Direction }[] = [
-		{ label: "YAML → TOML", value: "encode" },
-		{ label: "TOML → YAML", value: "decode" },
+		{ label: t('yamlToml.toToml'), value: "encode" },
+		{ label: t('yamlToml.toYaml'), value: "decode" },
 	];
 	return (
 		<div
@@ -296,6 +295,7 @@ interface ErrorPaneProps {
 }
 
 const ErrorPane = ({ message }: ErrorPaneProps) => {
+	const { t } = useTranslation();
 	return (
 		<div className="flex h-full flex-col gap-3 overflow-auto bg-bg-code px-4 py-4 font-mono text-[12px] leading-[1.6]">
 			<div className="flex items-start gap-2 text-err">
@@ -305,7 +305,7 @@ const ErrorPane = ({ message }: ErrorPaneProps) => {
 					className="mt-0.5 shrink-0"
 				/>
 				<div className="flex flex-col gap-1">
-					<span className="font-medium">转换失败</span>
+					<span className="font-medium">{t('yamlToml.convertError', '转换失败')}</span>
 					<span className="text-fg-muted whitespace-pre-wrap">{message}</span>
 				</div>
 			</div>

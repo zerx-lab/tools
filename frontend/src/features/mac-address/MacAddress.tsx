@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Copy, Network, RefreshCw, Check } from "lucide-react";
 import {
 	ToolLayout,
@@ -38,6 +39,7 @@ const SEPARATOR_OPTIONS: Array<{
 ];
 
 export const MacAddress = () => {
+	const { t } = useTranslation();
 	const [count, setCount] = useState<number>(5);
 	const [separator, setSeparator] =
 		useState<NonNullable<MacOpts["separator"]>>(":");
@@ -113,8 +115,8 @@ export const MacAddress = () => {
 
 	return (
 		<ToolLayout
-			title="MAC 地址"
-			category="生成器"
+			title={t('tools.mac-address.name')}
+			category={t('groups.generator')}
 			icon={<Network size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -122,10 +124,10 @@ export const MacAddress = () => {
 						variant="default"
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
-						onClick={regenerate}
-						title="重新生成"
-					>
-						重新生成
+							onClick={regenerate}
+							title={t('macAddress.generateBtn')}
+						>
+							{t('macAddress.generateBtn')}
 					</Button>
 					<Button
 						variant="primary"
@@ -140,7 +142,7 @@ export const MacAddress = () => {
 						onClick={handleCopyAll}
 						disabled={results.length === 0}
 					>
-						{copiedAll ? "已复制" : "复制全部"}
+						{copiedAll ? t('common.copied') : t('common.copyAll')}
 					</Button>
 				</>
 			}
@@ -157,12 +159,12 @@ export const MacAddress = () => {
 							{/* 数量 */}
 							<div className="flex flex-col gap-1.5">
 								<div className="flex items-baseline justify-between">
-									<label
-										htmlFor="mac-count"
-										className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted"
-									>
-										数量
-									</label>
+										<label
+											htmlFor="mac-count"
+											className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted"
+										>
+											{t('macAddress.options.count')}
+										</label>
 									<span className="font-mono text-[11px] text-fg">
 										{count}{" "}
 										<span className="text-fg-faint">
@@ -184,7 +186,7 @@ export const MacAddress = () => {
 							</div>
 
 							{/* 分隔符 */}
-							<FormRow label="分隔符">
+							<FormRow label={t('macAddress.options.separator')}>
 								<div className="grid grid-cols-4 gap-1.5">
 									{SEPARATOR_OPTIONS.map((opt) => {
 										const active = opt.value === separator;
@@ -238,7 +240,7 @@ export const MacAddress = () => {
 
 							{/* 前缀 */}
 							<FormRow
-								label="前缀 (OUI)"
+								label={t('macAddress.options.prefix')}
 								hint="可选, 例如 00:1A:2B"
 							>
 								<Input
@@ -252,8 +254,8 @@ export const MacAddress = () => {
 
 							{/* 归一化 */}
 							<FormRow
-								label="归一化"
-								hint="粘贴任意格式 → 转为当前格式"
+								label={t('macAddress.normalizeLabel', '归一化')}
+								hint={t('macAddress.normalizeHint', '粘贴任意格式 → 转为当前格式')}
 							>
 								<Input
 									value={normalizeInput}
@@ -273,7 +275,7 @@ export const MacAddress = () => {
 										)}
 									>
 										{normalizeResult.ok
-											? normalizeResult.value || "(等待输入)"
+												? normalizeResult.value || t('common.waitingInput')
 											: normalizeResult.error}
 									</div>
 								)}
@@ -300,9 +302,9 @@ export const MacAddress = () => {
 					lang={`${results.length} 项`}
 					rightMeta={
 						results.length > 0 ? (
-							<StatusBadge state="ok">已生成</StatusBadge>
+							<StatusBadge state="ok">{t('common.valid', '已生成')}</StatusBadge>
 						) : (
-							<StatusBadge state="idle">等待</StatusBadge>
+							<StatusBadge state="idle">{t('common.waitingInput', '等待')}</StatusBadge>
 						)
 					}
 				>
@@ -336,8 +338,8 @@ export const MacAddress = () => {
 													variant="ghost"
 													size="icon-sm"
 													onClick={() => handleCopyOne(i)}
-													title="复制此 MAC"
-													aria-label="复制此 MAC"
+													title={t('common.copy')}
+													aria-label={t('common.copy')}
 												>
 													{copied ? (
 														<Check

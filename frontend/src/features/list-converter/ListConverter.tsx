@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Check,
 	Copy,
@@ -45,20 +46,21 @@ const SAMPLE_INPUT = [
 ].join("\n");
 
 /** 分隔符预设 */
-const JOINER_PRESETS: ReadonlyArray<{
+const JOINER_PRESET_KEYS: ReadonlyArray<{
 	key: string;
-	label: string;
 	value: string;
 }> = [
-	{ key: "lf", label: "换行 \\n", value: "\n" },
-	{ key: "comma", label: "逗号 ,", value: ", " },
-	{ key: "semi", label: "分号 ;", value: "; " },
-	{ key: "pipe", label: "竖线 |", value: " | " },
-	{ key: "tab", label: "制表符 \\t", value: "\t" },
-	{ key: "space", label: "空格", value: " " },
+	{ key: "lf", value: "\n" },
+	{ key: "comma", value: ", " },
+	{ key: "semi", value: "; " },
+	{ key: "pipe", value: " | " },
+	{ key: "tab", value: "\t" },
+	{ key: "space", value: " " },
 ];
 
 export const ListConverter = () => {
+	const { t } = useTranslation();
+
 	const [input, setInput] = useState<string>(SAMPLE_INPUT);
 	const [opts, setOpts] = useState<Required<Omit<ListOpts, "sort">> & { sort: NonNullable<ListOpts["sort"]> }>({
 		trim: true,
@@ -73,10 +75,20 @@ export const ListConverter = () => {
 	const [customJoiner, setCustomJoiner] = useState<string>("");
 	const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
+	/** 分隔符预设含本地化标签 */
+	const JOINER_PRESETS = useMemo(() => [
+		{ key: "lf",    label: t("listConverter.joinerLf",    "换行 \\n"),    value: "\n" },
+		{ key: "comma", label: t("listConverter.joinerComma", "逗号 ,"),       value: ", " },
+		{ key: "semi",  label: t("listConverter.joinerSemi",  "分号 ;"),       value: "; " },
+		{ key: "pipe",  label: t("listConverter.joinerPipe",  "竖线 |"),       value: " | " },
+		{ key: "tab",   label: t("listConverter.joinerTab",   "制表符 \\t"),   value: "\t" },
+		{ key: "space", label: t("listConverter.joinerSpace", "空格"),          value: " " },
+	], [t]);
+
 	/** 实际生效的分隔符: custom 非空时优先, 否则取预设 */
 	const effectiveJoiner = useMemo(() => {
 		if (customJoiner.length > 0) return customJoiner;
-		const p = JOINER_PRESETS.find((x) => x.key === joinerKey);
+		const p = JOINER_PRESET_KEYS.find((x) => x.key === joinerKey);
 		return p ? p.value : "\n";
 	}, [joinerKey, customJoiner]);
 
@@ -148,8 +160,8 @@ export const ListConverter = () => {
 
 	return (
 		<ToolLayout
-			title="列表转换"
-			category="转换器"
+			title={t("tools.list-converter.name")}
+			category={t("groups.converter")}
 			icon={<ListOrdered size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -158,18 +170,18 @@ export const ListConverter = () => {
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="加载示例输入与默认开关"
+						title={t("listConverter.sampleTitle", "加载示例输入与默认开关")}
 					>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
-						title="清空输入"
+						title={t("listConverter.clearTitle", "清空输入")}
 					>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button
 						variant="primary"
@@ -184,13 +196,18 @@ export const ListConverter = () => {
 						onClick={() => handleCopy("out", output)}
 						disabled={items.length === 0}
 					>
-						{copiedKey === "out" ? "已复制" : "复制结果"}
+						{copiedKey === "out"
+							? t("common.copied")
+							: t("listConverter.copyResult", "复制结果")}
 					</Button>
 				</>
 			}
 			footer={
 				<span>
-					处理顺序: trim → removeEmpty → 大小写 → unique → sort → reverse · 分隔符可自定义
+					{t(
+						"listConverter.footer",
+						"处理顺序: trim → removeEmpty → 大小写 → unique → sort → reverse · 分隔符可自定义",
+					)}
 				</span>
 			}
 		>
@@ -198,22 +215,22 @@ export const ListConverter = () => {
 				{/* 开关栏 (横贯整宽) */}
 				<div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border bg-bg-surface px-3 py-2 text-[11px]">
 					<SwitchChip
-						label="trim 每行"
+						label={t("listConverter.options.trim")}
 						active={opts.trim}
 						onClick={() => toggle("trim")}
 					/>
 					<SwitchChip
-						label="去空行"
+						label={t("listConverter.options.filter")}
 						active={opts.removeEmpty}
 						onClick={() => toggle("removeEmpty")}
 					/>
 					<SwitchChip
-						label="去重"
+						label={t("listConverter.options.unique")}
 						active={opts.unique}
 						onClick={() => toggle("unique")}
 					/>
 					<SwitchChip
-						label="反转"
+						label={t("listConverter.options.reverse")}
 						active={opts.reverse}
 						onClick={() => toggle("reverse")}
 					/>
@@ -221,13 +238,15 @@ export const ListConverter = () => {
 					<span className="h-3.5 w-px bg-border" aria-hidden="true" />
 
 					{/* 大小写 */}
-					<span className="text-fg-muted">大小写:</span>
+					<span className="text-fg-muted">
+						{t("listConverter.caseLabel", "大小写")}:
+					</span>
 					<SegmentedControl
 						value={caseMode}
 						items={[
-							{ key: "none", label: "原样" },
-							{ key: "lower", label: "小写" },
-							{ key: "upper", label: "大写" },
+							{ key: "none",  label: t("listConverter.caseNone",  "原样") },
+							{ key: "lower", label: t("listConverter.caseLower", "小写") },
+							{ key: "upper", label: t("listConverter.caseUpper", "大写") },
 						]}
 						onChange={(k) => setCase(k as "none" | "lower" | "upper")}
 					/>
@@ -235,14 +254,14 @@ export const ListConverter = () => {
 					<span className="h-3.5 w-px bg-border" aria-hidden="true" />
 
 					{/* 排序 */}
-					<span className="text-fg-muted">排序:</span>
+					<span className="text-fg-muted">{t("listConverter.options.sort")}:</span>
 					<SegmentedControl
 						value={opts.sort}
 						items={[
-							{ key: "none", label: "无" },
-							{ key: "asc", label: "升序" },
-							{ key: "desc", label: "降序" },
-							{ key: "natural", label: "自然" },
+							{ key: "none",    label: t("listConverter.sortNone",    "无") },
+							{ key: "asc",     label: t("listConverter.sortAsc",     "升序") },
+							{ key: "desc",    label: t("listConverter.sortDesc",    "降序") },
+							{ key: "natural", label: t("listConverter.sortNatural", "自然") },
 						]}
 						onChange={(k) =>
 							setSortMode(k as NonNullable<ListOpts["sort"]>)
@@ -252,7 +271,7 @@ export const ListConverter = () => {
 					<span className="h-3.5 w-px bg-border" aria-hidden="true" />
 
 					{/* 分隔符 */}
-					<span className="text-fg-muted">分隔符:</span>
+					<span className="text-fg-muted">{t("listConverter.options.joinWith")}:</span>
 					<select
 						value={joinerKey}
 						onChange={(e) => {
@@ -260,7 +279,7 @@ export const ListConverter = () => {
 							setCustomJoiner("");
 						}}
 						className="h-[22px] px-1.5 rounded-sm border border-border-strong bg-bg-raised text-fg text-[11px] font-mono outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-line focus-visible:outline-offset-1"
-						aria-label="分隔符预设"
+						aria-label={t("listConverter.joinerAriaLabel", "分隔符预设")}
 					>
 						{JOINER_PRESETS.map((p) => (
 							<option key={p.key} value={p.key}>
@@ -272,8 +291,8 @@ export const ListConverter = () => {
 						type="text"
 						value={customJoiner}
 						onChange={(e) => setCustomJoiner(e.target.value)}
-						placeholder="或自定义…"
-						aria-label="自定义分隔符"
+						placeholder={t("listConverter.customJoinerPlaceholder", "或自定义…")}
+						aria-label={t("listConverter.customJoinerAriaLabel", "自定义分隔符")}
 						className="h-[22px] w-28 px-1.5 rounded-sm border border-border-strong bg-bg-raised text-fg text-[11px] font-mono outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-line focus-visible:outline-offset-1 placeholder:text-fg-faint"
 					/>
 				</div>
@@ -287,15 +306,15 @@ export const ListConverter = () => {
 							className="border-r border-border"
 							rightMeta={
 								<span className="font-mono text-[10.5px] text-fg-muted">
-									{inputStats.lines} 行 · {inputStats.bytes} B
+									{inputStats.lines} {t("common.lines")} · {inputStats.bytes} B
 								</span>
 							}
 						>
 							<CodeArea
 								value={input}
 								onChange={setInput}
-								placeholder="每行一项, 在此粘贴待处理列表…"
-								aria-label="列表输入"
+								placeholder={t("listConverter.inputPlaceholder")}
+								aria-label={t("listConverter.inputAriaLabel", "列表输入")}
 							/>
 						</Panel>
 					}
@@ -307,11 +326,14 @@ export const ListConverter = () => {
 								<div className="flex items-center gap-1.5">
 									{items.length > 0 ? (
 										<StatusBadge state="ok">
-											{items.length} 项
+											{t("listConverter.itemsCount", {
+												count: items.length,
+												defaultValue: `${items.length} 项`,
+											})}
 										</StatusBadge>
 									) : (
 										<Chip variant="default" size="sm">
-											空
+											{t("common.empty")}
 										</Chip>
 									)}
 									<span className="font-mono text-[10.5px] text-fg-muted">
@@ -325,7 +347,10 @@ export const ListConverter = () => {
 							) : (
 								<CodeView
 									value=""
-									emptyText="(无输出 — 请检查输入与开关)"
+									emptyText={t(
+										"listConverter.emptyOutput",
+										"（无输出 — 请检查输入与开关）",
+									)}
 								/>
 							)}
 						</Panel>

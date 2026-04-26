@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Copy, GitCompare, Check, Trash2, ArrowLeftRight } from "lucide-react";
 import {
 	ToolLayout,
@@ -42,6 +43,7 @@ greet(user);
 console.log("done");`;
 
 export const TextDiff = () => {
+	const { t } = useTranslation();
 	const [left, setLeft] = useState<string>(SAMPLE_LEFT);
 	const [right, setRight] = useState<string>(SAMPLE_RIGHT);
 	const [copied, setCopied] = useState(false);
@@ -97,8 +99,8 @@ export const TextDiff = () => {
 
 	return (
 		<ToolLayout
-			title="文本对比"
-			category="文本"
+			title={t("tools.text-diff.name")}
+			category={t("groups.text")}
 			icon={<GitCompare size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -107,18 +109,18 @@ export const TextDiff = () => {
 						size="sm"
 						leftIcon={<ArrowLeftRight size={11} strokeWidth={1.5} />}
 						onClick={handleSwap}
-						title="互换原文与新文"
+						title={t("textDiff.swapTitle", "互换原文与新文")}
 					>
-						互换
+						{t("common.swap")}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
-						title="清空两侧"
+						title={t("textDiff.clearTitle", "清空两侧")}
 					>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button
 						variant="primary"
@@ -133,7 +135,7 @@ export const TextDiff = () => {
 						onClick={handleCopy}
 						disabled={diff.length === 0}
 					>
-						{copied ? "已复制" : "复制 diff"}
+						{copied ? t("common.copied") : t("textDiff.copyDiff", "复制 diff")}
 					</Button>
 				</>
 			}
@@ -143,35 +145,35 @@ export const TextDiff = () => {
 				<div className="grid min-h-0 flex-1 grid-cols-2">
 					<Panel
 						title="left.txt"
-						lang="原文"
+						lang={t("textDiff.leftPanel")}
 						className="border-r border-border"
 						rightMeta={
 							<span className="font-mono text-[10.5px] text-fg-muted">
-								{left.split("\n").length} 行
+								{left.split("\n").length} {t("common.lines")}
 							</span>
 						}
 					>
 						<CodeArea
 							value={left}
 							onChange={setLeft}
-							placeholder="在此输入原文…"
-							aria-label="原文"
+							placeholder={t("textDiff.leftPlaceholder")}
+							aria-label={t("textDiff.leftPanel")}
 						/>
 					</Panel>
 					<Panel
 						title="right.txt"
-						lang="新文"
+						lang={t("textDiff.rightPanel")}
 						rightMeta={
 							<span className="font-mono text-[10.5px] text-fg-muted">
-								{right.split("\n").length} 行
+								{right.split("\n").length} {t("common.lines")}
 							</span>
 						}
 					>
 						<CodeArea
 							value={right}
 							onChange={setRight}
-							placeholder="在此输入新文…"
-							aria-label="新文"
+							placeholder={t("textDiff.rightPlaceholder")}
+							aria-label={t("textDiff.rightPanel")}
 						/>
 					</Panel>
 				</div>
@@ -202,9 +204,9 @@ export const TextDiff = () => {
 								<span className="text-fg-muted">={counts.equal}</span>
 							</div>
 						) : diff.length > 0 ? (
-							<StatusBadge state="ok">完全一致</StatusBadge>
+							<StatusBadge state="ok">{t("textDiff.noDiff")}</StatusBadge>
 						) : (
-							<StatusBadge state="idle">等待输入</StatusBadge>
+							<StatusBadge state="idle">{t("common.waitingInput")}</StatusBadge>
 						)}
 					</div>
 
@@ -212,7 +214,7 @@ export const TextDiff = () => {
 					<div className="scrollbar-thin min-h-0 flex-1 overflow-auto">
 						{diff.length === 0 ? (
 							<div className="px-3 py-2 font-mono text-[12px] text-fg-faint">
-								(等待输入)
+								{t("common.waitingInput")}
 							</div>
 						) : (
 							<table className="w-full font-mono text-[12px] leading-[1.55]">

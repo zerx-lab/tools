@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Copy, Type, Check, Trash2 } from "lucide-react";
 import {
 	ToolLayout,
@@ -28,13 +29,14 @@ import { toNato, NATO_MAP } from "./lib";
 const SAMPLE_INPUT = "Hello 911!";
 
 /** joiner 预设 */
-const JOINER_OPTIONS: Array<{ label: string; value: string; hint: string }> = [
-	{ label: "空格", value: " ", hint: "Alpha Bravo" },
-	{ label: "短横", value: " - ", hint: "Alpha - Bravo" },
-	{ label: "换行", value: "\n", hint: "每行一个" },
+const JOINER_OPTIONS: Array<{ key: string; value: string; hint: string }> = [
+	{ key: "space", value: " ", hint: "Alpha Bravo" },
+	{ key: "dash", value: " - ", hint: "Alpha - Bravo" },
+	{ key: "newline", value: "\n", hint: "perLine" },
 ];
 
 export const Nato = () => {
+	const { t } = useTranslation();
 	const [input, setInput] = useState<string>(SAMPLE_INPUT);
 	const [joiner, setJoiner] = useState<string>(" ");
 	const [copied, setCopied] = useState(false);
@@ -60,15 +62,28 @@ export const Nato = () => {
 	/* NATO 字母表条目 (用于速查表) */
 	const mapEntries = useMemo(() => Object.entries(NATO_MAP), []);
 
+	/** 根据 key 获取 joiner 选项的本地化标签 */
+	const getJoinerLabel = (key: string) => {
+		if (key === "space") return t("nato.joinerSpace", "空格");
+		if (key === "dash") return t("nato.joinerDash", "短横");
+		return t("nato.joinerNewline", "换行");
+	};
+
+	/** 根据 key 获取 joiner 选项的本地化 hint */
+	const getJoinerHint = (key: string, fallback: string) => {
+		if (key === "newline") return t("nato.joinerNewlineHint", "每行一个");
+		return fallback;
+	};
+
 	return (
 		<ToolLayout
-			title="NATO 字母表"
-			category="文本"
+			title={t("tools.nato.name")}
+			category={t("groups.text")}
 			icon={<Type size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
 					<Button variant="default" size="sm" onClick={handleSample}>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button
 						variant="default"
@@ -76,7 +91,7 @@ export const Nato = () => {
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
 					>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button
 						variant="primary"
@@ -91,7 +106,7 @@ export const Nato = () => {
 						onClick={handleCopy}
 						disabled={!output}
 					>
-						{copied ? "已复制" : "复制"}
+						{copied ? t("common.copied") : t("common.copy")}
 					</Button>
 				</>
 			}
@@ -104,7 +119,8 @@ export const Nato = () => {
 						className="border-r border-border"
 						rightMeta={
 							<span className="font-mono text-[10.5px] text-fg-muted">
-								{inputStats.bytes} B · {input.length} 字符
+								{inputStats.bytes} B · {input.length}{" "}
+								{t("nato.charsUnit", "字符")}
 							</span>
 						}
 					>
@@ -113,8 +129,8 @@ export const Nato = () => {
 								<CodeArea
 									value={input}
 									onChange={setInput}
-									placeholder="在此输入需要拼读的文本 (例如: ABC 123)…"
-									aria-label="待拼读文本"
+									placeholder={t("nato.inputPlaceholder")}
+									aria-label={t("nato.inputAriaLabel", "待拼读文本")}
 								/>
 							</div>
 							{/* 选项面板 */}
@@ -124,14 +140,14 @@ export const Nato = () => {
 									"flex flex-col gap-3 px-3 py-3",
 								)}
 							>
-								<FormRow label="连接符">
+								<FormRow label={t("nato.joinerLabel", "连接符")}>
 									<div className="flex flex-col gap-1.5">
 										<div className="grid grid-cols-3 gap-1.5">
 											{JOINER_OPTIONS.map((opt) => {
 												const active = opt.value === joiner;
 												return (
 													<button
-														key={opt.label}
+														key={opt.key}
 														type="button"
 														onClick={() => setJoiner(opt.value)}
 														className={cn(
@@ -143,10 +159,10 @@ export const Nato = () => {
 														)}
 													>
 														<span className="text-[11.5px] font-medium">
-															{opt.label}
+															{getJoinerLabel(opt.key)}
 														</span>
 														<span className="font-mono text-[10px] text-fg-faint truncate w-full">
-															{opt.hint}
+															{getJoinerHint(opt.key, opt.hint)}
 														</span>
 													</button>
 												);
@@ -155,16 +171,19 @@ export const Nato = () => {
 										<Input
 											value={joiner}
 											onChange={(e) => setJoiner(e.target.value)}
-											placeholder="自定义连接符"
+											placeholder={t("nato.customJoiner", "自定义连接符")}
 											mono
 											inputSize="sm"
-											aria-label="自定义连接符"
+											aria-label={t("nato.customJoinerAria", "自定义连接符")}
 										/>
 									</div>
 								</FormRow>
 
 								<div className="text-[10.5px] text-fg-faint leading-[1.6]">
-									不区分大小写; 空白被跳过; 未知字符 (中文 / emoji / 标点) 用 [unknown] 占位.
+									{t(
+										"nato.hint",
+										"不区分大小写; 空白被跳过; 未知字符 (中文 / emoji / 标点) 用 [unknown] 占位.",
+									)}
 								</div>
 							</div>
 						</div>
@@ -177,13 +196,15 @@ export const Nato = () => {
 						rightMeta={
 							output ? (
 								<div className="flex items-center gap-1.5">
-									<StatusBadge state="ok">已拼读</StatusBadge>
+									<StatusBadge state="ok">
+										{t("nato.spelled", "已拼读")}
+									</StatusBadge>
 									<span className="font-mono text-[10.5px] text-fg-muted">
 										{outputStats.bytes} B
 									</span>
 								</div>
 							) : (
-								<StatusBadge state="idle">等待输入</StatusBadge>
+								<StatusBadge state="idle">{t("common.waitingInput")}</StatusBadge>
 							)
 						}
 					>
@@ -193,7 +214,7 @@ export const Nato = () => {
 								<CodeView
 									value={output}
 									whitespace="pre-wrap"
-									emptyText="(等待输入)"
+									emptyText={t("common.waitingInput")}
 								/>
 							</div>
 							{/* 速查表 */}
@@ -205,7 +226,7 @@ export const Nato = () => {
 								)}
 							>
 								<div className="text-[10.5px] font-medium uppercase tracking-[0.06em] text-fg-muted mb-1.5">
-									速查表 ({mapEntries.length})
+									{t("nato.referenceTable", "速查表")} ({mapEntries.length})
 								</div>
 								<div className="grid grid-cols-4 gap-1">
 									{mapEntries.map(([key, value]) => (

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	ArrowLeftRight,
 	Check,
@@ -74,6 +75,7 @@ const runConvert = (
 };
 
 export const HtmlEntities = () => {
+	const { t } = useTranslation();
 	const [direction, setDirection] = useState<Direction>("encode");
 	const [input, setInput] = useState<string>(SAMPLE_TEXT);
 	const [copied, setCopied] = useState(false);
@@ -123,8 +125,8 @@ export const HtmlEntities = () => {
 
 	return (
 		<ToolLayout
-			title="HTML 实体"
-			category="转换器"
+			title={t('tools.html-entities.name')}
+			category={t('groups.converter')}
 			icon={<Code2 size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -137,27 +139,27 @@ export const HtmlEntities = () => {
 						size="sm"
 						leftIcon={<ArrowLeftRight size={11} strokeWidth={1.5} />}
 						onClick={handleSwap}
-						title="切换方向 (并把输出搬到输入侧)"
+						title={t('htmlEntities.swapTitle', '切换方向（并把输出搬到输入侧）')}
 					>
-						互换
+						{t('common.swap')}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="加载示例数据"
+						title={t('htmlEntities.sampleTitle', '加载示例数据')}
 					>
-						示例
+						{t('common.sample')}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
-						title="清空输入"
+						title={t('htmlEntities.clearTitle', '清空输入')}
 					>
-						清空
+						{t('common.clear')}
 					</Button>
 					<Button
 						variant="primary"
@@ -172,7 +174,7 @@ export const HtmlEntities = () => {
 						onClick={handleCopy}
 						disabled={!result.ok || !result.output}
 					>
-						{copied ? "已复制" : "复制"}
+						{copied ? t('common.copied') : t('common.copy')}
 					</Button>
 				</>
 			}
@@ -185,21 +187,21 @@ export const HtmlEntities = () => {
 						className="border-r border-border"
 						rightMeta={
 							<span className="font-mono text-[10.5px] text-fg-muted">
-								{inputStats.bytes} B · {inputStats.lines} 行
+								{inputStats.bytes} B · {inputStats.lines} {t('common.lines')}
 							</span>
 						}
 					>
 						<CodeArea
-								value={input}
-								onChange={setInput}
-								language={direction === "decode" ? "html" : undefined}
-								placeholder={
-									direction === "encode"
-										? "在此输入需要转义的 HTML 文本…"
-										: "在此粘贴含 HTML 实体的字符串 (支持 &amp; &#NN; &#xNN;)…"
-								}
-								aria-label="HTML 实体输入"
-							/>
+							value={input}
+							onChange={setInput}
+							language={direction === "decode" ? "html" : undefined}
+							placeholder={
+								direction === "encode"
+									? t('htmlEntities.encodePlaceholder', '在此输入需要转义的 HTML 文本…')
+									: t('htmlEntities.decodePlaceholder', '在此粘贴含 HTML 实体的字符串（支持 &amp; &#NN; &#xNN;）…')
+							}
+							aria-label={t('htmlEntities.inputAriaLabel', 'HTML 实体输入')}
+						/>
 					</Panel>
 				}
 				right={
@@ -210,18 +212,18 @@ export const HtmlEntities = () => {
 							<div className="flex items-center gap-1.5">
 								{result.ok ? (
 									result.output ? (
-										<StatusBadge state="ok">有效</StatusBadge>
+										<StatusBadge state="ok">{t('common.valid')}</StatusBadge>
 									) : (
 										<Chip variant="default" size="sm">
-											等待输入
+											{t('common.waitingInput')}
 										</Chip>
 									)
 								) : (
-									<StatusBadge state="err">解析错误</StatusBadge>
+									<StatusBadge state="err">{t('common.error')}</StatusBadge>
 								)}
 								{result.ok && result.output && (
 									<span className="font-mono text-[10.5px] text-fg-muted">
-										{outputStats.bytes} B · {outputStats.lines} 行
+										{outputStats.bytes} B · {outputStats.lines} {t('common.lines')}
 									</span>
 								)}
 							</div>
@@ -229,13 +231,13 @@ export const HtmlEntities = () => {
 					>
 						{result.ok ? (
 							<CodeView
-									value={result.output}
-									language={direction === "encode" ? "html" : undefined}
-									whitespace="pre-wrap"
-									emptyText="(等待输入)"
-								/>
+								value={result.output}
+								language={direction === "encode" ? "html" : undefined}
+								whitespace="pre-wrap"
+								emptyText={t('common.empty')}
+							/>
 						) : (
-							<ErrorPane message={result.error ?? "未知错误"} />
+							<ErrorPane message={result.error ?? t('common.unknown')} />
 						)}
 					</Panel>
 				}
@@ -256,9 +258,10 @@ interface DirectionSwitchProps {
 }
 
 const DirectionSwitch = ({ value, onChange }: DirectionSwitchProps) => {
+	const { t } = useTranslation();
 	const options: { label: string; value: Direction }[] = [
-		{ label: "编码", value: "encode" },
-		{ label: "解码", value: "decode" },
+		{ label: t('htmlEntities.direction.encode'), value: "encode" },
+		{ label: t('htmlEntities.direction.decode'), value: "decode" },
 	];
 	return (
 		<div
@@ -297,6 +300,7 @@ interface ErrorPaneProps {
 }
 
 const ErrorPane = ({ message }: ErrorPaneProps) => {
+	const { t } = useTranslation();
 	return (
 		<div className="flex h-full flex-col gap-3 overflow-auto bg-bg-code px-4 py-4 font-mono text-[12px] leading-[1.6]">
 			<div className="flex items-start gap-2 text-err">
@@ -306,19 +310,31 @@ const ErrorPane = ({ message }: ErrorPaneProps) => {
 					className="mt-0.5 shrink-0"
 				/>
 				<div className="flex flex-col gap-1">
-					<span className="font-medium">HTML 实体解析失败</span>
+					<span className="font-medium">
+						{t('htmlEntities.parseErrorTitle', 'HTML 实体解析失败')}
+					</span>
 					<span className="text-fg-muted">{message}</span>
 				</div>
 			</div>
 			<div className="mt-2 rounded-sm border border-border bg-bg-surface px-3 py-2 text-fg-muted text-[11.5px]">
 				<div className="mb-1 font-sans text-fg-subtle text-[10px] uppercase tracking-[0.08em]">
-					支持的实体形式
+					{t('htmlEntities.supportedFormats', '支持的实体形式')}
 				</div>
 				<ul className="list-disc pl-4 space-y-0.5">
-					<li>命名实体: &amp;amp; &amp;lt; &amp;gt; &amp;quot; &amp;apos; &amp;nbsp; &amp;copy; &amp;reg; &amp;trade; &amp;hellip; &amp;mdash; &amp;ndash; &amp;lsquo; &amp;rsquo; &amp;ldquo; &amp;rdquo;</li>
-					<li>十进制数字实体: &amp;#65; → A</li>
-					<li>十六进制数字实体: &amp;#x4E2D; → 中</li>
-					<li>未知 / 非法实体保持原样, 不会破坏其它部分</li>
+					<li>
+						{t(
+							'htmlEntities.formatNamed',
+							'命名实体：&amp;amp; &amp;lt; &amp;gt; &amp;quot; &amp;apos; &amp;nbsp; &amp;copy; &amp;reg; &amp;trade; &amp;hellip; &amp;mdash; &amp;ndash; &amp;lsquo; &amp;rsquo; &amp;ldquo; &amp;rdquo;',
+						)}
+					</li>
+					<li>{t('htmlEntities.formatDecimal', '十进制数字实体：&#65; → A')}</li>
+					<li>{t('htmlEntities.formatHex', '十六进制数字实体：&#x4E2D; → 中')}</li>
+					<li>
+						{t(
+							'htmlEntities.formatUnknown',
+							'未知 / 非法实体保持原样，不会破坏其它部分',
+						)}
+					</li>
 				</ul>
 			</div>
 		</div>

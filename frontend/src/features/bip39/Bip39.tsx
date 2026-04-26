@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Copy, KeyRound, RefreshCw, Check, ShieldCheck, ShieldAlert } from "lucide-react";
 import {
 	ToolLayout,
@@ -29,6 +30,7 @@ import {
 const WORD_COUNT_OPTIONS: WordCount[] = [12, 15, 18, 21, 24];
 
 export const Bip39 = () => {
+	const { t } = useTranslation();
 	const [wordCount, setWordCount] = useState<WordCount>(12);
 	const [mnemonic, setMnemonic] = useState<string>("");
 	const [verifyInput, setVerifyInput] = useState<string>("");
@@ -106,8 +108,8 @@ export const Bip39 = () => {
 
 	return (
 		<ToolLayout
-			title="BIP39 助记词"
-			category="生成器"
+			title={t('tools.bip39.name')}
+			category={t('groups.generator')}
 			icon={<KeyRound size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -115,10 +117,10 @@ export const Bip39 = () => {
 						variant="default"
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
-						onClick={regenerate}
-						title="重新生成助记词"
-					>
-						重新生成
+							onClick={regenerate}
+							title={t('bip39.generateBtn')}
+						>
+							{t('bip39.generateBtn')}
 					</Button>
 					<Button
 						variant="primary"
@@ -133,7 +135,7 @@ export const Bip39 = () => {
 						onClick={handleCopy}
 						disabled={!mnemonic}
 					>
-						{copied ? "已复制" : "复制助记词"}
+						{copied ? t('common.copied') : t('common.copy')}
 					</Button>
 				</>
 			}
@@ -148,7 +150,7 @@ export const Bip39 = () => {
 					<div className="scrollbar-thin h-full overflow-auto">
 						<div className="flex flex-col gap-5 px-4 py-4">
 							{/* 单词数选择 */}
-							<FormRow label="单词数">
+							<FormRow label={t('bip39.options.wordCount')}>
 								<div className="grid grid-cols-5 gap-1.5">
 									{WORD_COUNT_OPTIONS.map((opt) => {
 										const active = opt === wordCount;
@@ -201,13 +203,13 @@ export const Bip39 = () => {
 
 							{/* 验证模式 */}
 							<FormRow
-								label="验证助记词"
-								hint="粘贴外部助记词以校验"
+								label={t('bip39.verifyMode')}
+								hint={t('bip39.verifyHint', '粘贴外部助记词以校验')}
 							>
 								<textarea
 									value={verifyInput}
 									onChange={(e) => setVerifyInput(e.target.value)}
-									placeholder="例如: abandon abandon abandon ... about"
+									placeholder={t('bip39.verifyPlaceholder')}
 									className={cn(
 										"scrollbar-thin min-h-[60px] w-full resize-y",
 										"rounded-sm border border-border-strong bg-bg-input",
@@ -216,7 +218,7 @@ export const Bip39 = () => {
 										"focus:outline-2 focus:outline focus:outline-accent-line focus:-outline-offset-1",
 										"focus:border-accent",
 									)}
-									aria-label="待验证助记词"
+									aria-label={t('bip39.verifyPlaceholder')}
 								/>
 								{verifyResult && (
 									<div
@@ -229,21 +231,21 @@ export const Bip39 = () => {
 										)}
 									>
 										{verifyResult.ok ? (
-											<div className="flex flex-col gap-0.5">
+												<div className="flex flex-col gap-0.5">
+													<div className="flex items-center gap-1.5">
+														<ShieldCheck size={12} strokeWidth={1.5} />
+														<span>{t('bip39.status.valid')} · {verifyResult.wordCount} {t('bip39.wordUnit', '词')}</span>
+													</div>
+													<div className="text-fg-muted break-all">
+														{t('bip39.entropyLabel', '熵')}: {verifyResult.entropy}
+													</div>
+												</div>
+											) : (
 												<div className="flex items-center gap-1.5">
-													<ShieldCheck size={12} strokeWidth={1.5} />
-													<span>校验通过 · {verifyResult.wordCount} 词</span>
+													<ShieldAlert size={12} strokeWidth={1.5} />
+													<span>{t('bip39.status.invalid')}</span>
 												</div>
-												<div className="text-fg-muted break-all">
-													熵: {verifyResult.entropy}
-												</div>
-											</div>
-										) : (
-											<div className="flex items-center gap-1.5">
-												<ShieldAlert size={12} strokeWidth={1.5} />
-												<span>校验失败 (单词或校验和不正确)</span>
-											</div>
-										)}
+											)}
 									</div>
 								)}
 							</FormRow>
@@ -266,16 +268,16 @@ export const Bip39 = () => {
 				{/* ═══ 右: 助记词卡片 + 熵 ═══ */}
 				<Panel
 					title="mnemonic"
-					lang={`${words.length} 词`}
+					lang={`${words.length} ${t('bip39.wordUnit', '词')}`}
 					rightMeta={
 						mnemonic ? (
 							ownValid ? (
-								<StatusBadge state="ok">校验通过</StatusBadge>
+								<StatusBadge state="ok">{t('bip39.status.valid')}</StatusBadge>
 							) : (
-								<StatusBadge state="err">校验失败</StatusBadge>
+								<StatusBadge state="err">{t('bip39.status.invalid')}</StatusBadge>
 							)
 						) : (
-							<StatusBadge state="idle">等待</StatusBadge>
+							<StatusBadge state="idle">{t('common.waitingInput', '等待')}</StatusBadge>
 						)
 					}
 				>
@@ -302,7 +304,7 @@ export const Bip39 = () => {
 									))}
 								</div>
 							) : (
-								<div className="text-[12px] text-fg-faint">(等待生成)</div>
+								<div className="text-[12px] text-fg-faint">{t('common.waitingInput')}</div>
 							)}
 
 							{/* 熵 hex */}
@@ -316,8 +318,8 @@ export const Bip39 = () => {
 											variant="ghost"
 											size="icon-sm"
 											onClick={handleCopyHex}
-											title="复制熵 hex"
-											aria-label="复制熵 hex"
+											title={t('common.copy')}
+											aria-label={t('common.copy')}
 										>
 											{copiedHex ? (
 												<Check
@@ -340,7 +342,7 @@ export const Bip39 = () => {
 										{ownEntropy}
 									</div>
 									<span className="text-[10.5px] text-fg-faint">
-										{ownEntropy.length / 2} 字节 · {ownEntropy.length * 4} bit
+										{ownEntropy.length / 2} {t('bip39.byteUnit', '字节')} · {ownEntropy.length * 4} bit
 									</span>
 								</div>
 							)}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Copy, Type, RefreshCw, Check } from "lucide-react";
 import {
 	ToolLayout,
@@ -30,6 +31,7 @@ const MAX_SENTENCES = 12;
 const MAX_WORDS = 24;
 
 export const Lorem = () => {
+	const { t } = useTranslation();
 	const [paragraphs, setParagraphs] = useState<number>(3);
 	const [sentMin, setSentMin] = useState<number>(3);
 	const [sentMax, setSentMax] = useState<number>(6);
@@ -88,8 +90,8 @@ export const Lorem = () => {
 
 	return (
 		<ToolLayout
-			title="Lorem Ipsum"
-			category="文本"
+			title={t("tools.lorem.name")}
+			category={t("groups.text")}
 			icon={<Type size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -98,9 +100,9 @@ export const Lorem = () => {
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={regenerate}
-						title="重新生成"
+						title={t("lorem.generateBtn")}
 					>
-						重新生成
+						{t("lorem.generateBtn")}
 					</Button>
 					<Button
 						variant="primary"
@@ -115,7 +117,7 @@ export const Lorem = () => {
 						onClick={handleCopy}
 						disabled={!output}
 					>
-						{copied ? "已复制" : "复制"}
+						{copied ? t("common.copied") : t("common.copy")}
 					</Button>
 				</>
 			}
@@ -136,7 +138,7 @@ export const Lorem = () => {
 										htmlFor="lorem-paragraphs"
 										className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted"
 									>
-										段落数
+										{t("lorem.options.paragraphs")}
 									</label>
 									<span className="font-mono text-[11px] text-fg">
 										{paragraphs}{" "}
@@ -154,13 +156,13 @@ export const Lorem = () => {
 									value={paragraphs}
 									onChange={(e) => setParagraphs(Number(e.target.value))}
 									className="w-full accent-accent"
-									aria-label="段落数"
+									aria-label={t("lorem.options.paragraphs")}
 								/>
 							</div>
 
 							{/* 每段句数区间 */}
 							<FormRow
-								label="每段句数"
+								label={t("lorem.sentencesPerParagraph", "每段句数")}
 								hint={`${Math.min(sentMin, sentMax)}..${Math.max(sentMin, sentMax)}`}
 							>
 								<div className="grid grid-cols-2 gap-2">
@@ -185,7 +187,7 @@ export const Lorem = () => {
 
 							{/* 每句词数区间 */}
 							<FormRow
-								label="每句词数"
+								label={t("lorem.wordsPerSentence", "每句词数")}
 								hint={`${Math.min(wordMin, wordMax)}..${Math.max(wordMin, wordMax)}`}
 							>
 								<div className="grid grid-cols-2 gap-2">
@@ -209,7 +211,7 @@ export const Lorem = () => {
 							</FormRow>
 
 							{/* 经典开头 */}
-							<FormRow label="开头">
+							<FormRow label={t("lorem.classicStartLabel", "开头")}>
 								<label
 									className={cn(
 										"flex items-center gap-2 cursor-pointer select-none",
@@ -225,7 +227,7 @@ export const Lorem = () => {
 										className="accent-accent"
 									/>
 									<span className="flex-1 text-[12px] text-fg">
-										经典开头
+										{t("lorem.startWithLorem", "经典开头")}
 									</span>
 									<span className="font-mono text-[10.5px] text-fg-faint">
 										Lorem ipsum…
@@ -248,8 +250,15 @@ export const Lorem = () => {
 							{/* 提示 */}
 							<div className="text-[11px] text-fg-faint leading-[1.6]">
 								<p>
-									纯 100 词拉丁词库内嵌, 段落用 <code className="font-mono">\n\n</code>{" "}
-									分隔, 适合直接粘到 Markdown / 富文本.
+									{t(
+										"lorem.hint",
+										"纯 100 词拉丁词库内嵌, 段落用",
+									)}{" "}
+									<code className="font-mono">\n\n</code>{" "}
+									{t(
+										"lorem.hintSuffix",
+										"分隔, 适合直接粘到 Markdown / 富文本.",
+									)}
 								</p>
 							</div>
 						</div>
@@ -263,14 +272,18 @@ export const Lorem = () => {
 					rightMeta={
 						output ? (
 							<div className="flex items-center gap-1.5">
-								<StatusBadge state="ok">已生成</StatusBadge>
+								<StatusBadge state="ok">
+									{t("lorem.generated", "已生成")}
+								</StatusBadge>
 								<span className="font-mono text-[10.5px] text-fg-muted">
-									{stats.paras} 段 · {stats.sents} 句 · {stats.words} 词 ·{" "}
+									{stats.paras} {t("lorem.unitPara", "段")} ·{" "}
+									{stats.sents} {t("lorem.unitSent", "句")} ·{" "}
+									{stats.words} {t("lorem.unitWord", "词")} ·{" "}
 									{outputBytes} B
 								</span>
 							</div>
 						) : (
-							<StatusBadge state="idle">等待</StatusBadge>
+							<StatusBadge state="idle">{t("common.waitingInput")}</StatusBadge>
 						)
 					}
 				>
@@ -282,7 +295,9 @@ export const Lorem = () => {
 							)}
 						>
 							{output || (
-								<span className="text-fg-faint">(等待生成)</span>
+								<span className="text-fg-faint">
+									({t("lorem.waitingGenerate", "等待生成")})
+								</span>
 							)}
 						</div>
 					</div>
@@ -315,6 +330,8 @@ const RangeInput = ({
 	max,
 	onChange,
 }: RangeInputProps) => {
+	const { t } = useTranslation();
+
 	return (
 		<div className="flex flex-col gap-1">
 			<div className="flex items-baseline justify-between">
@@ -330,7 +347,7 @@ const RangeInput = ({
 				value={value}
 				onChange={(e) => onChange(Number(e.target.value))}
 				className="w-full accent-accent"
-				aria-label={`${label} 端点`}
+				aria-label={`${label} ${t("lorem.endpoint", "端点")}`}
 			/>
 		</div>
 	);

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Check,
 	Copy,
@@ -76,6 +77,7 @@ const runRender = (input: string): RenderResult => {
 };
 
 export const Markdown = () => {
+	const { t } = useTranslation();
 	const [input, setInput] = useState<string>(SAMPLE_MD);
 	const [copied, setCopied] = useState(false);
 
@@ -97,8 +99,8 @@ export const Markdown = () => {
 
 	return (
 		<ToolLayout
-			title="Markdown"
-			category="开发者"
+			title={t('tools.markdown.name')}
+			category={t('groups.dev')}
 			icon={<ScrollText size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -108,7 +110,7 @@ export const Markdown = () => {
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
 					>
-						示例
+						{t('common.sample')}
 					</Button>
 					<Button
 						variant="default"
@@ -116,7 +118,7 @@ export const Markdown = () => {
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
 					>
-						清空
+						{t('common.clear')}
 					</Button>
 					<Button
 						variant="primary"
@@ -131,7 +133,7 @@ export const Markdown = () => {
 						onClick={handleCopy}
 						disabled={!result.ok || !result.html}
 					>
-						{copied ? "已复制" : "复制 HTML"}
+						{copied ? t('common.copied') : t('markdown.copyHtml', '复制 HTML')}
 					</Button>
 				</>
 			}
@@ -152,8 +154,8 @@ export const Markdown = () => {
 							value={input}
 							onChange={setInput}
 							language="markdown"
-							placeholder="在此输入 Markdown…"
-							aria-label="Markdown 输入"
+							placeholder={t('markdown.inputPlaceholder')}
+							aria-label={t('markdown.inputPlaceholder')}
 						/>
 					</Panel>
 				}
@@ -165,10 +167,10 @@ export const Markdown = () => {
 							<div className="flex items-center gap-1.5">
 								{result.ok ? (
 									result.html ? (
-										<StatusBadge state="ok">已净化</StatusBadge>
+										<StatusBadge state="ok">{t('markdown.sanitized', '已净化')}</StatusBadge>
 									) : (
 										<Chip variant="default" size="sm">
-											等待输入
+											{t('common.waitingInput')}
 										</Chip>
 									)
 								) : (
@@ -191,7 +193,7 @@ export const Markdown = () => {
 									/>
 								) : (
 									<div className="flex h-full items-center justify-center text-fg-faint text-[12px]">
-										(等待输入)
+										{t('common.waitingInput')}
 									</div>
 								)}
 							</div>

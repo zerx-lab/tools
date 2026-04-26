@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Copy, Wand2, RefreshCw, Check } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import {
 	ToolLayout,
 	Panel,
@@ -37,6 +38,7 @@ const MIN_COUNT = 1;
 const MAX_COUNT = 100;
 
 export const Uuid = () => {
+	const { t } = useTranslation();
 	const [version, setVersion] = useState<UuidVersion>("v4");
 	const [count, setCount] = useState<number>(5);
 	const [uppercase, setUppercase] = useState(false);
@@ -94,8 +96,8 @@ export const Uuid = () => {
 
 	return (
 		<ToolLayout
-			title="UUID 生成"
-			category="生成器"
+			title={t('tools.uuid.name')}
+			category={t('groups.generator')}
 			icon={<Wand2 size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -104,9 +106,9 @@ export const Uuid = () => {
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={regenerate}
-						title="重新生成一组 UUID"
+						title={t('uuid.generateBtn')}
 					>
-						重新生成
+						{t('uuid.generateBtn')}
 					</Button>
 					<Button
 						variant="primary"
@@ -121,7 +123,7 @@ export const Uuid = () => {
 						onClick={handleCopyAll}
 						disabled={results.length === 0}
 					>
-						{copiedAll ? "已复制" : "复制全部"}
+						{copiedAll ? t('common.copied') : t('uuid.copyAll')}
 					</Button>
 				</>
 			}
@@ -141,7 +143,7 @@ export const Uuid = () => {
 					<div className="scrollbar-thin h-full overflow-auto">
 						<div className="flex flex-col gap-5 px-4 py-4">
 							{/* 版本选择 */}
-							<FormRow label="版本">
+							<FormRow label={t('uuid.options.version')}>
 								<div className="grid grid-cols-4 gap-1.5">
 									{VERSION_OPTIONS.map((opt) => {
 										const active = opt.value === version;
@@ -177,7 +179,7 @@ export const Uuid = () => {
 										htmlFor="uuid-count"
 										className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted"
 									>
-										数量
+										{t('uuid.options.count')}
 									</label>
 									<span className="font-mono text-[11px] text-fg">
 										{count}{" "}
@@ -195,22 +197,22 @@ export const Uuid = () => {
 									value={count}
 									onChange={(e) => setCount(Number(e.target.value))}
 									className="w-full accent-accent"
-									aria-label="生成数量"
+									aria-label={t('uuid.options.count')}
 								/>
 							</div>
 
 							{/* 格式选项 */}
-							<FormRow label="格式">
+							<FormRow label={t('uuid.format', '格式')}>
 								<div className="flex flex-col gap-1.5">
 									<OptionCheckbox
-										label="大写"
+										label={t('uuid.options.uppercase')}
 										hint="A-F"
 										checked={uppercase}
 										onChange={setUppercase}
 									/>
 									<OptionCheckbox
-										label="去除横线"
-										hint="去掉 4 个 -"
+										label={t('uuid.options.hyphens')}
+										hint={t('uuid.removeHyphensHint', '去掉 4 个 -')}
 										checked={stripDashes}
 										onChange={setStripDashes}
 									/>
@@ -235,12 +237,12 @@ export const Uuid = () => {
 				{/* ═══ 右: 结果列表 ═══ */}
 				<Panel
 					title="results"
-					lang={`${results.length} 项`}
+					lang={`${results.length} ${t('uuid.items', '项')}`}
 					rightMeta={
 						results.length > 0 ? (
-							<StatusBadge state="ok">已生成</StatusBadge>
+							<StatusBadge state="ok">{t('uuid.generated', '已生成')}</StatusBadge>
 						) : (
-							<StatusBadge state="idle">等待</StatusBadge>
+							<StatusBadge state="idle">{t('common.waitingInput')}</StatusBadge>
 						)
 					}
 				>
@@ -274,8 +276,8 @@ export const Uuid = () => {
 													variant="ghost"
 													size="icon-sm"
 													onClick={() => handleCopyOne(i)}
-													title="复制此 UUID"
-													aria-label="复制此 UUID"
+													title={t('common.copy')}
+													aria-label={t('common.copy')}
 												>
 													{copied ? (
 														<Check

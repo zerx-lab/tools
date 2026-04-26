@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Check,
 	Copy,
@@ -33,40 +34,34 @@ const SAMPLE_INPUT = "192.168.1.1";
 
 interface OutputRowDef {
 	key: keyof Ipv4Forms;
-	label: string;
 	short: string;
 	hint: string;
 }
 
-/** 输出侧并行展示的 5 种表达 */
+/** 输出侧并行展示的 5 种表达 (hint 为技术说明, 不需要本地化) */
 const OUTPUT_ROWS: ReadonlyArray<OutputRowDef> = [
 	{
 		key: "dotted",
-		label: "点分十进制",
 		short: "Dotted",
 		hint: "标准 IPv4 写法 (人类可读)",
 	},
 	{
 		key: "decimal",
-		label: "十进制整数",
 		short: "Decimal",
 		hint: "32 位无符号整数",
 	},
 	{
 		key: "hex",
-		label: "十六进制",
 		short: "Hex",
 		hint: "0x 前缀, 8 位 hex 字符",
 	},
 	{
 		key: "binary",
-		label: "二进制点分",
 		short: "Binary",
 		hint: "每段 8 bit, 共 32 bit",
 	},
 	{
 		key: "octal",
-		label: "八进制点分",
 		short: "Octal",
 		hint: "每段 0o 前缀, 三位八进制",
 	},
@@ -94,10 +89,20 @@ const runConvert = (input: string): ConvertResult => {
 };
 
 export const Ipv4Converter = () => {
+	const { t } = useTranslation();
 	const [input, setInput] = useState<string>(SAMPLE_INPUT);
 	const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
 	const result = useMemo(() => runConvert(input), [input]);
+
+	/** 本地化输出行标签映射 */
+	const OUTPUT_LABELS: Record<keyof Ipv4Forms, string> = {
+		dotted: t("ipv4Converter.labels.dotted"),
+		decimal: t("ipv4Converter.labels.decimal"),
+		hex: t("ipv4Converter.labels.hex"),
+		binary: t("ipv4Converter.labels.binary"),
+		octal: t("ipv4Converter.labels.octal", "八进制点分"),
+	};
 
 	const handleClear = () => setInput("");
 	const handleSample = () => setInput(SAMPLE_INPUT);
@@ -115,7 +120,7 @@ export const Ipv4Converter = () => {
 		if (!result.forms) return;
 		const f = result.forms;
 		const text = OUTPUT_ROWS.map(
-			(r) => `${r.label.padEnd(12)} ${String(f[r.key])}`,
+			(r) => `${OUTPUT_LABELS[r.key].padEnd(12)} ${String(f[r.key])}`,
 		).join("\n");
 		const ok = await copyToClipboard(text);
 		if (ok) {
@@ -126,8 +131,8 @@ export const Ipv4Converter = () => {
 
 	return (
 		<ToolLayout
-			title="IPv4 进制转换"
-			category="网络"
+			title={t("tools.ipv4-converter.name")}
+			category={t("groups.network")}
 			icon={<Network size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -136,18 +141,18 @@ export const Ipv4Converter = () => {
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="加载示例 IPv4"
+						title={t("ipv4Converter.sampleTitle", "加载示例 IPv4")}
 					>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
-						title="清空输入"
+						title={t("ipv4Converter.clearTitle", "清空输入")}
 					>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button
 						variant="primary"
@@ -162,13 +167,18 @@ export const Ipv4Converter = () => {
 						onClick={handleCopyAll}
 						disabled={!result.forms}
 					>
-						{copiedKey === "all" ? "已复制" : "复制全部"}
+						{copiedKey === "all"
+							? t("common.copied", "已复制")
+							: t("ipv4Converter.copyAll", "复制全部")}
 					</Button>
 				</>
 			}
 			footer={
 				<span>
-					自动识别输入格式: 点分十进制 / 十进制 / 0x 十六进制 / 二进制点分 / 八进制点分
+					{t(
+						"ipv4Converter.footer",
+						"自动识别输入格式: 点分十进制 / 十进制 / 0x 十六进制 / 二进制点分 / 八进制点分",
+					)}
 				</span>
 			}
 		>
@@ -181,24 +191,24 @@ export const Ipv4Converter = () => {
 						rightMeta={
 							result.ok ? (
 								result.forms ? (
-									<StatusBadge state="ok">有效</StatusBadge>
+									<StatusBadge state="ok">{t("common.valid")}</StatusBadge>
 								) : (
 									<Chip variant="default" size="sm">
-										等待输入
+										{t("common.waitingInput")}
 									</Chip>
 								)
 							) : (
-								<StatusBadge state="err">解析错误</StatusBadge>
+								<StatusBadge state="err">{t("common.invalid")}</StatusBadge>
 							)
 						}
 					>
 						<CodeArea
 							value={input}
 							onChange={setInput}
-							placeholder={
-								"在此输入 IPv4 (任意格式)\n例如:\n  192.168.1.1\n  3232235777\n  0xC0A80101\n  11000000.10101000.00000001.00000001"
-							}
-							aria-label="IPv4 输入"
+							placeholder={t(
+								"ipv4Converter.inputPlaceholder",
+							)}
+							aria-label={t("ipv4Converter.inputPlaceholder")}
 						/>
 					</Panel>
 				}
@@ -208,7 +218,7 @@ export const Ipv4Converter = () => {
 						lang="ALL FORMS"
 						rightMeta={
 							!result.ok ? (
-								<StatusBadge state="err">解析错误</StatusBadge>
+								<StatusBadge state="err">{t("common.invalid")}</StatusBadge>
 							) : null
 						}
 					>
@@ -220,23 +230,29 @@ export const Ipv4Converter = () => {
 										return (
 											<OutputRow
 												key={r.key}
-												label={r.label}
+												label={OUTPUT_LABELS[r.key]}
 												short={r.short}
 												hint={r.hint}
 												text={v}
 												copied={copiedKey === r.key}
+												copyLabel={t("common.copy")}
+												copiedLabel={t("common.copied", "已复制")}
 												onCopy={() => handleCopyOne(r.key, v)}
 											/>
 										);
 									})
 								) : (
 									<div className="px-4 py-4 text-fg-faint text-[12px] font-mono">
-										(等待输入)
+										{t("common.waitingInput")}
 									</div>
 								)}
 							</div>
 						) : (
-							<ErrorPane message={result.error ?? "未知错误"} />
+							<ErrorPane
+								message={result.error ?? t("common.error", "未知错误")}
+								title={t("ipv4Converter.parseError", "IPv4 解析失败")}
+								formatsLabel={t("ipv4Converter.supportedFormats", "支持格式")}
+							/>
 						)}
 					</Panel>
 				}
@@ -257,6 +273,8 @@ interface OutputRowProps {
 	hint: string;
 	text: string;
 	copied: boolean;
+	copyLabel: string;
+	copiedLabel: string;
 	onCopy: () => void;
 }
 
@@ -266,6 +284,8 @@ const OutputRow = ({
 	hint,
 	text,
 	copied,
+	copyLabel,
+	copiedLabel,
 	onCopy,
 }: OutputRowProps) => {
 	return (
@@ -283,14 +303,14 @@ const OutputRow = ({
 					onClick={onCopy}
 					disabled={!text}
 					className="inline-flex items-center gap-1 h-[20px] px-1.5 rounded-xs text-fg-muted hover:text-fg hover:bg-bg-hover text-[10.5px] disabled:opacity-50 disabled:pointer-events-none transition-colors duration-100"
-					title={`复制 ${label}`}
+					title={`${copyLabel} ${label}`}
 				>
 					{copied ? (
 						<Check size={10} strokeWidth={2} />
 					) : (
 						<Copy size={10} strokeWidth={1.5} />
 					)}
-					{copied ? "已复制" : "复制"}
+					{copied ? copiedLabel : copyLabel}
 				</button>
 			</div>
 			<div
@@ -309,21 +329,23 @@ const OutputRow = ({
 
 interface ErrorPaneProps {
 	message: string;
+	title: string;
+	formatsLabel: string;
 }
 
-const ErrorPane = ({ message }: ErrorPaneProps) => {
+const ErrorPane = ({ message, title, formatsLabel }: ErrorPaneProps) => {
 	return (
 		<div className="flex h-full flex-col gap-3 overflow-auto bg-bg-code px-4 py-4 font-mono text-[12px] leading-[1.6]">
 			<div className="flex items-start gap-2 text-err">
 				<AlertCircle size={14} strokeWidth={1.5} className="mt-0.5 shrink-0" />
 				<div className="flex flex-col gap-1">
-					<span className="font-medium">IPv4 解析失败</span>
+					<span className="font-medium">{title}</span>
 					<span className="text-fg-muted">{message}</span>
 				</div>
 			</div>
 			<div className="mt-2 rounded-sm border border-border bg-bg-surface px-3 py-2 text-fg-muted text-[11.5px]">
 				<div className="mb-1 font-sans text-fg-subtle text-[10px] uppercase tracking-[0.08em]">
-					支持格式
+					{formatsLabel}
 				</div>
 				<ul className="list-disc pl-4 space-y-0.5">
 					<li>点分十进制: 192.168.1.1</li>

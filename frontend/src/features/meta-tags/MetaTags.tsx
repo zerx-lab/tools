@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Check,
 	Copy,
@@ -60,6 +61,7 @@ const EMPTY_INPUT: MetaInput = {
 };
 
 export const MetaTags = () => {
+	const { t } = useTranslation();
 	const [data, setData] = useState<MetaInput>(SAMPLE_INPUT);
 	const [copied, setCopied] = useState(false);
 
@@ -89,8 +91,8 @@ export const MetaTags = () => {
 
 	return (
 		<ToolLayout
-			title="Meta 标签"
-			category="Web 工具"
+			title={t("tools.meta-tags.name")}
+			category={t("groups.web")}
 			icon={<Tag size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -100,7 +102,7 @@ export const MetaTags = () => {
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
 					>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button
 						variant="default"
@@ -108,7 +110,7 @@ export const MetaTags = () => {
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
 					>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button
 						variant="primary"
@@ -123,7 +125,7 @@ export const MetaTags = () => {
 						onClick={handleCopy}
 						disabled={!html}
 					>
-						{copied ? "已复制" : "复制 HTML"}
+						{copied ? t("common.copied", "已复制") : t("metaTags.copyHtml", "复制 HTML")}
 					</Button>
 				</>
 			}
@@ -131,24 +133,27 @@ export const MetaTags = () => {
 			<div className="grid flex-1 min-h-0 grid-cols-1 lg:grid-cols-2">
 				{/* ─── 左侧表单 ─── */}
 				<div className="scrollbar-thin flex flex-col gap-3 overflow-auto border-r border-border bg-bg-app px-4 py-4 min-h-0">
-					<Section title="基础信息">
-						<FormRow label="标题 (title)">
+					<Section title={t("metaTags.basicInfo", "基础信息")}>
+						<FormRow label={t("metaTags.labels.title")}>
 							<Input
 								value={data.title ?? ""}
 								onChange={(e) => update("title", e.target.value)}
-								placeholder="页面 / 站点标题"
+								placeholder={t("metaTags.placeholders.title")}
 								aria-label="title"
 							/>
 						</FormRow>
-						<FormRow label="描述 (description)">
+						<FormRow label={t("metaTags.labels.description")}>
 							<Input
 								value={data.description ?? ""}
 								onChange={(e) => update("description", e.target.value)}
-								placeholder="一句话描述, 推荐 60-160 字符"
+								placeholder={t("metaTags.placeholders.description")}
 								aria-label="description"
 							/>
 						</FormRow>
-						<FormRow label="关键字 (keywords)" hint="逗号分隔">
+						<FormRow
+							label={t("metaTags.keywordsLabel", "关键字 (keywords)")}
+							hint={t("metaTags.keywordsHint", "逗号分隔")}
+						>
 							<Input
 								value={data.keywords ?? ""}
 								onChange={(e) => update("keywords", e.target.value)}
@@ -159,33 +164,39 @@ export const MetaTags = () => {
 					</Section>
 
 					<Section title="Open Graph">
-						<FormRow label="规范 URL (og:url)">
+						<FormRow label={t("metaTags.labels.url")}>
 							<Input
 								value={data.url ?? ""}
 								onChange={(e) => update("url", e.target.value)}
-								placeholder="https://example.com/page"
+								placeholder={t("metaTags.placeholders.url")}
 								mono
 								aria-label="og:url"
 							/>
 						</FormRow>
-						<FormRow label="主图 URL (og:image)" hint="绝对地址">
+						<FormRow
+							label={t("metaTags.labels.image")}
+							hint={t("metaTags.imageHint", "绝对地址")}
+						>
 							<Input
 								value={data.image ?? ""}
 								onChange={(e) => update("image", e.target.value)}
-								placeholder="https://example.com/cover.png"
+								placeholder={t("metaTags.placeholders.image")}
 								mono
 								aria-label="og:image"
 							/>
 						</FormRow>
-						<FormRow label="站点名 (og:site_name)">
+						<FormRow label={t("metaTags.labels.siteName")}>
 							<Input
 								value={data.siteName ?? ""}
 								onChange={(e) => update("siteName", e.target.value)}
-								placeholder="My Site"
+								placeholder={t("metaTags.placeholders.siteName")}
 								aria-label="og:site_name"
 							/>
 						</FormRow>
-						<FormRow label="类型 (og:type)" hint="留空默认 website">
+						<FormRow
+							label={t("metaTags.ogTypeLabel", "类型 (og:type)")}
+							hint={t("metaTags.ogTypeHint", "留空默认 website")}
+						>
 							<Input
 								value={data.type ?? ""}
 								onChange={(e) => update("type", e.target.value)}
@@ -194,7 +205,7 @@ export const MetaTags = () => {
 								aria-label="og:type"
 							/>
 						</FormRow>
-						<FormRow label="语言 (og:locale)">
+						<FormRow label={t("metaTags.ogLocaleLabel", "语言 (og:locale)")}>
 							<Input
 								value={data.locale ?? ""}
 								onChange={(e) => update("locale", e.target.value)}
@@ -206,11 +217,11 @@ export const MetaTags = () => {
 					</Section>
 
 					<Section title="Twitter Card">
-						<FormRow label="卡片类型 (twitter:card)">
+						<FormRow label={t("metaTags.labels.twitterCard")}>
 							<div
 								className="inline-flex items-center gap-0 rounded-sm border border-border bg-bg-hover p-0.5 self-start"
 								role="tablist"
-								aria-label="Twitter 卡片类型"
+								aria-label={t("metaTags.labels.twitterCard")}
 							>
 								{(
 									[
@@ -247,7 +258,7 @@ export const MetaTags = () => {
 								})}
 							</div>
 						</FormRow>
-						<FormRow label="站点 @handle (twitter:site)">
+						<FormRow label={t("metaTags.twitterSiteLabel", "站点 @handle (twitter:site)")}>
 							<Input
 								value={data.twitterSite ?? ""}
 								onChange={(e) => update("twitterSite", e.target.value)}
@@ -266,26 +277,26 @@ export const MetaTags = () => {
 					rightMeta={
 						<div className="flex items-center gap-1.5">
 							{html ? (
-								<StatusBadge state="ok">已生成</StatusBadge>
+								<StatusBadge state="ok">{t("metaTags.generated", "已生成")}</StatusBadge>
 							) : (
 								<Chip variant="default" size="sm">
-									等待输入
+									{t("common.waitingInput")}
 								</Chip>
 							)}
 							{html && (
 								<span className="font-mono text-[10.5px] text-fg-muted">
-									{stats.bytes} B · {lineCount} 行
+									{stats.bytes} B · {lineCount} {t("common.lines", "行")}
 								</span>
 							)}
 						</div>
 					}
 				>
 					<CodeView
-							value={html}
-							language="html"
-							whitespace="pre-wrap"
-							emptyText="(填写左侧表单后实时生成)"
-						/>
+						value={html}
+						language="html"
+						whitespace="pre-wrap"
+						emptyText={t("metaTags.emptyText", "(填写左侧表单后实时生成)")}
+					/>
 				</Panel>
 			</div>
 		</ToolLayout>

@@ -1,5 +1,6 @@
 import { Search, Plus, ArrowUpRight } from "lucide-react";
-import { Button, Chip, Kbd, Label, Stat } from "../../components/ui";
+import { useTranslation } from "react-i18next";
+import { Button, Chip, Label, Stat } from "../../components/ui";
 import { getHomeTools } from "../../data/toolRegistry";
 import type { MenuItem, ToolId } from "../../types";
 import { useTabsStore } from "../../stores/tabsStore";
@@ -19,6 +20,7 @@ import { cn } from "../../lib/cn";
  * - "打开启动器" 按钮目前为占位 (后续可接入 Ctrl+K 命令面板)
  */
 export const HomePage = () => {
+	const { t } = useTranslation();
 	const openTab = useTabsStore((s) => s.openTab);
 
 	/*
@@ -56,14 +58,14 @@ export const HomePage = () => {
 							"px-5 py-5",
 						)}
 					>
-						<Label>欢迎回来</Label>
+						<Label>{t("home.welcome")}</Label>
 						<h1
 							className={cn(
 								"text-[22px] font-medium tracking-crisp text-fg",
 								"leading-tight",
 							)}
 						>
-							{tools.length} 个工具 · 一次按键即达
+							{t("home.toolsCount", { count: tools.length })}
 						</h1>
 						<p
 							className={cn(
@@ -71,12 +73,10 @@ export const HomePage = () => {
 								"text-fg-muted",
 							)}
 						>
-							基于 Wails3 构建的桌面工具集。按
-							<Kbd className="mx-1 align-middle">Ctrl</Kbd>
-							<Kbd className="mr-1 align-middle">K</Kbd>
-							搜索任何工具, 按<Kbd className="mx-1 align-middle">Ctrl</Kbd>
-							<Kbd className="mr-1 align-middle">,</Kbd>
-							打开设置。所有工具单实例运行, 切换零延迟。
+							{t("home.descriptionShort", {
+								search: "Ctrl+K",
+								settings: "Ctrl+,",
+							})}
 						</p>
 						<div className="mt-1 flex flex-wrap gap-1.5">
 							<Button
@@ -84,21 +84,21 @@ export const HomePage = () => {
 								size="sm"
 								leftIcon={<Search size={12} strokeWidth={1.5} />}
 							>
-								打开启动器
+								{t("home.openLauncher")}
 							</Button>
 							<Button
 								variant="default"
 								size="sm"
 								leftIcon={<Plus size={12} strokeWidth={1.5} />}
 							>
-								新建草稿
+								{t("home.newDraft")}
 							</Button>
 						</div>
 					</div>
 
 					{/* CPU 指标 */}
 					<Stat
-						label="CPU"
+						label={t("home.cpu")}
 						value="32"
 						unit="%"
 						series={[
@@ -111,9 +111,9 @@ export const HomePage = () => {
 
 					{/* 内存 指标 */}
 					<Stat
-						label="内存"
+						label={t("home.memory")}
 						value="9.4"
-						unit="GB / 16"
+						unit={t("home.memoryUnit", { total: "16" })}
 						series={[
 							48, 49, 49, 50, 51, 51, 52, 52, 53, 53, 54, 54, 55, 55, 56, 56,
 							57, 57, 58, 58, 59, 59, 60, 60,
@@ -125,7 +125,7 @@ export const HomePage = () => {
 
 				{/* ═══ 工具网格 ═══ */}
 				<section className="flex flex-col gap-3">
-					<SectionHead title="工具" count={tools.length} />
+					<SectionHead title={t("home.toolsSectionTitle")} count={tools.length} />
 					<div
 						className={cn(
 							"grid gap-2",
@@ -150,10 +150,9 @@ export const HomePage = () => {
 						"bg-bg-surface px-4 py-3",
 					)}
 				>
-					<Label>小提示</Label>
+					<Label>{t("home.tip")}</Label>
 					<p className="text-[12px] leading-[1.6] text-fg-muted">
-						菜单项可以从左侧侧边栏点击, 也可以从顶部 tab 切换。关闭 tab
-						后再次打开会保留之前的状态 (后续接入持久化)。
+						{t("home.tipContent")}
 					</p>
 				</section>
 			</div>
@@ -198,6 +197,7 @@ interface ToolCardProps {
 }
 
 const ToolCard = ({ tool, onOpen }: ToolCardProps) => {
+	const { t } = useTranslation();
 	const Icon = tool.icon;
 	return (
 		<button
@@ -235,10 +235,10 @@ const ToolCard = ({ tool, onOpen }: ToolCardProps) => {
 							"text-fg",
 						)}
 					>
-						{tool.name}
+						{t(`tools.${tool.id}.name`, tool.name)}
 					</span>
 					<span className={cn("truncate text-[11px] text-fg-muted", "mt-0.5")}>
-						{tool.desc}
+						{t(`tools.${tool.id}.desc`, tool.desc)}
 					</span>
 				</div>
 
@@ -246,7 +246,7 @@ const ToolCard = ({ tool, onOpen }: ToolCardProps) => {
 				<div className="flex shrink-0 items-center gap-1.5">
 					{tool.live && (
 						<Chip variant="ok" size="sm" dot>
-							实时
+							{t("home.liveChip")}
 						</Chip>
 					)}
 					<ArrowUpRight

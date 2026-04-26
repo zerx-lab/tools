@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Check,
 	Copy,
@@ -115,6 +116,7 @@ const fmtDate = (d: Date): string => {
 };
 
 export const Eta = () => {
+	const { t } = useTranslation();
 	const [processed, setProcessed] = useState<string>(SAMPLE.processed);
 	const [total, setTotal] = useState<string>(SAMPLE.total);
 	const [elapsed, setElapsed] = useState<string>(SAMPLE.elapsedSec);
@@ -165,8 +167,8 @@ export const Eta = () => {
 
 	return (
 		<ToolLayout
-			title="ETA 估算"
-			category="数学"
+			title={t('tools.eta.name')}
+			category={t('groups.math')}
 			icon={<Timer size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -175,18 +177,18 @@ export const Eta = () => {
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="加载示例数据"
+						title={t('common.sample')}
 					>
-						示例
+						{t('common.sample')}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
-						title="清空所有输入"
+						title={t('common.clear')}
 					>
-						清空
+						{t('common.clear')}
 					</Button>
 					<Button
 						variant="primary"
@@ -201,7 +203,7 @@ export const Eta = () => {
 						onClick={handleCopyAll}
 						disabled={!eta}
 					>
-						{copiedKey === "all" ? "已复制" : "复制全部"}
+						{copiedKey === "all" ? t('common.copied') : t('common.copyAll')}
 					</Button>
 				</>
 			}
@@ -216,14 +218,14 @@ export const Eta = () => {
 				lang="ESTIMATE"
 				rightMeta={
 					hasError ? (
-						<StatusBadge state="err">参数错误</StatusBadge>
-					) : eta ? (
-						<StatusBadge state="ok">已计算</StatusBadge>
-					) : (
-						<Chip variant="default" size="sm">
-							等待输入
-						</Chip>
-					)
+							<StatusBadge state="err">{t('common.error', '参数错误')}</StatusBadge>
+						) : eta ? (
+							<StatusBadge state="ok">{t('common.valid', '已计算')}</StatusBadge>
+						) : (
+							<Chip variant="default" size="sm">
+								{t('common.waitingInput')}
+							</Chip>
+						)
 				}
 			>
 				<div className="scrollbar-thin h-full overflow-auto bg-bg-app px-4 py-4">
@@ -231,39 +233,39 @@ export const Eta = () => {
 						<Section title="输入">
 							<label className="flex flex-col gap-1">
 								<span className="text-[10.5px] font-medium text-fg-subtle uppercase tracking-[0.06em]">
-									已处理 (processed)
-								</span>
-								<Input
-									mono
-									value={processed}
-									onChange={(e) => setProcessed(e.target.value)}
-									placeholder="例如 320"
-									aria-label="已处理"
-								/>
+										{t('eta.labels.done')}
+									</span>
+									<Input
+										mono
+										value={processed}
+										onChange={(e) => setProcessed(e.target.value)}
+										placeholder={t('eta.inputPlaceholder')}
+										aria-label={t('eta.labels.done')}
+									/>
 							</label>
 							<label className="flex flex-col gap-1">
 								<span className="text-[10.5px] font-medium text-fg-subtle uppercase tracking-[0.06em]">
-									总量 (total)
-								</span>
-								<Input
-									mono
-									value={total}
-									onChange={(e) => setTotal(e.target.value)}
-									placeholder="例如 1000"
-									aria-label="总量"
-								/>
+										{t('eta.labels.total')}
+									</span>
+									<Input
+										mono
+										value={total}
+										onChange={(e) => setTotal(e.target.value)}
+										placeholder={t('eta.inputPlaceholder')}
+										aria-label={t('eta.labels.total')}
+									/>
 							</label>
 							<label className="flex flex-col gap-1">
 								<span className="text-[10.5px] font-medium text-fg-subtle uppercase tracking-[0.06em]">
-									已用秒数 (elapsedSec)
-								</span>
-								<Input
-									mono
-									value={elapsed}
-									onChange={(e) => setElapsed(e.target.value)}
-									placeholder="例如 45"
-									aria-label="已用秒数"
-								/>
+										{t('eta.labels.elapsed')}
+									</span>
+									<Input
+										mono
+										value={elapsed}
+										onChange={(e) => setElapsed(e.target.value)}
+										placeholder={t('eta.inputPlaceholder')}
+										aria-label={t('eta.labels.elapsed')}
+									/>
 							</label>
 
 							{hasError && (
@@ -282,7 +284,7 @@ export const Eta = () => {
 							{eta ? (
 								<>
 									<MetricRow
-										label="已完成"
+										label={t('eta.labels.percent')}
 										value={`${fmt2(eta.percent)} %`}
 										copied={copiedKey === "percent"}
 										onCopy={() =>
@@ -290,7 +292,7 @@ export const Eta = () => {
 										}
 									/>
 									<MetricRow
-										label="速率"
+										label={t('eta.labels.rate')}
 										value={`${fmt2(eta.ratePerSec)} /s`}
 										copied={copiedKey === "rate"}
 										onCopy={() =>
@@ -298,7 +300,7 @@ export const Eta = () => {
 										}
 									/>
 									<MetricRow
-										label="剩余时间"
+										label={t('eta.labels.remaining')}
 										value={formatDuration(eta.remainingSec)}
 										copied={copiedKey === "remaining"}
 										onCopy={() =>
@@ -309,7 +311,7 @@ export const Eta = () => {
 										}
 									/>
 									<MetricRow
-										label="剩余秒数"
+										label={t('eta.labels.remaining', '剩余秒数')}
 										value={fmt2(eta.remainingSec)}
 										copied={copiedKey === "remainingSec"}
 										onCopy={() =>
@@ -320,7 +322,7 @@ export const Eta = () => {
 										}
 									/>
 									<MetricRow
-										label="预计完成"
+										label={t('eta.labels.eta')}
 										value={fmtDate(eta.etaDate)}
 										copied={copiedKey === "etaDate"}
 										onCopy={() =>
@@ -330,11 +332,11 @@ export const Eta = () => {
 								</>
 							) : isEmpty ? (
 								<div className="flex items-center gap-2 px-2 py-3 text-fg-faint text-[11.5px]">
-									(请填写三个输入)
+									{t('common.waitingInput')}
 								</div>
 							) : (
 								<div className="flex items-center gap-2 px-2 py-3 text-fg-faint text-[11.5px]">
-									(参数错误, 请检查输入)
+									{t('common.error', '参数错误, 请检查输入')}
 								</div>
 							)}
 						</Section>
@@ -382,6 +384,7 @@ interface MetricRowProps {
 }
 
 const MetricRow = ({ label, value, copied, onCopy }: MetricRowProps) => {
+	const { t } = useTranslation();
 	return (
 		<div className="flex items-center gap-2 border-b border-border-soft py-1.5 last:border-b-0">
 			<span className="text-[11px] text-fg-subtle uppercase tracking-[0.06em] shrink-0 w-24">
@@ -394,14 +397,14 @@ const MetricRow = ({ label, value, copied, onCopy }: MetricRowProps) => {
 				type="button"
 				onClick={onCopy}
 				className="inline-flex items-center gap-1 h-[20px] px-1.5 rounded-xs text-fg-muted hover:text-fg hover:bg-bg-hover text-[10.5px] transition-colors duration-100"
-				title={`复制 ${label}`}
+					title={t('common.copy')}
 			>
 				{copied ? (
 					<Check size={10} strokeWidth={2} />
 				) : (
 					<Copy size={10} strokeWidth={1.5} />
 				)}
-				{copied ? "已复制" : "复制"}
+				{copied ? t('common.copied') : t('common.copy')}
 			</button>
 		</div>
 	);

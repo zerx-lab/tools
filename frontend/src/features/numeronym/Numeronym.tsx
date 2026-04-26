@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Copy, Tag, Check, Trash2 } from "lucide-react";
 import {
 	ToolLayout,
@@ -40,6 +41,7 @@ const MODE_OPTIONS: Array<{ label: string; value: Mode; hint: string }> = [
 ];
 
 export const Numeronym = () => {
+	const { t } = useTranslation();
 	const [input, setInput] = useState<string>(SAMPLE_INPUT);
 	const [mode, setMode] = useState<Mode>("batch");
 	const [copied, setCopied] = useState(false);
@@ -73,13 +75,13 @@ export const Numeronym = () => {
 
 	return (
 		<ToolLayout
-			title="缩略词生成"
-			category="文本"
+			title={t("tools.numeronym.name")}
+			category={t("groups.text")}
 			icon={<Tag size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
 					<Button variant="default" size="sm" onClick={handleSample}>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button
 						variant="default"
@@ -87,7 +89,7 @@ export const Numeronym = () => {
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
 					>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button
 						variant="primary"
@@ -102,7 +104,7 @@ export const Numeronym = () => {
 						onClick={handleCopy}
 						disabled={!output}
 					>
-						{copied ? "已复制" : "复制"}
+						{copied ? t("common.copied") : t("common.copy")}
 					</Button>
 				</>
 			}
@@ -115,7 +117,9 @@ export const Numeronym = () => {
 						className="border-r border-border"
 						rightMeta={
 							<span className="font-mono text-[10.5px] text-fg-muted">
-								{inputStats.bytes} B · {tokens.length || (input ? 1 : 0)} 词
+								{inputStats.bytes} B ·{" "}
+								{tokens.length || (input ? 1 : 0)}{" "}
+								{t("numeronym.wordsUnit", "词")}
 							</span>
 						}
 					>
@@ -124,8 +128,8 @@ export const Numeronym = () => {
 								<CodeArea
 									value={input}
 									onChange={setInput}
-									placeholder="在此输入需要缩写的文本 (例如: internationalization)…"
-									aria-label="待缩写文本"
+									placeholder={t("numeronym.inputPlaceholder")}
+									aria-label={t("numeronym.inputAriaLabel", "待缩写文本")}
 								/>
 							</div>
 							{/* 模式切换 + 提示 */}
@@ -135,7 +139,7 @@ export const Numeronym = () => {
 									"flex flex-col gap-3 px-3 py-3",
 								)}
 							>
-								<FormRow label="模式">
+								<FormRow label={t("numeronym.modeLabel", "模式")}>
 									<div className="grid grid-cols-2 gap-1.5">
 										{MODE_OPTIONS.map((opt) => {
 											const active = opt.value === mode;
@@ -153,10 +157,14 @@ export const Numeronym = () => {
 													)}
 												>
 													<span className="text-[12px] font-medium">
-														{opt.label}
+														{opt.value === "batch"
+															? t("numeronym.modeBatch", "整段批量")
+															: t("numeronym.modeSingle", "单词模式")}
 													</span>
 													<span className="text-[10px] text-fg-faint">
-														{opt.hint}
+														{opt.value === "batch"
+															? t("numeronym.modeBatchHint", "按空白拆词")
+															: t("numeronym.modeSingleHint", "整段视为一词")}
 													</span>
 												</button>
 											);
@@ -165,8 +173,10 @@ export const Numeronym = () => {
 								</FormRow>
 
 								<div className="text-[10.5px] text-fg-faint leading-[1.6]">
-									缩写规则: 首字母 + 中间字符数 + 尾字母. 长度 &lt; 4 的词原样返回.
-									例如: internationalization → i18n, kubernetes → k8s, accessibility → a11y.
+									{t(
+										"numeronym.ruleHint",
+										"缩写规则: 首字母 + 中间字符数 + 尾字母. 长度 < 4 的词原样返回. 例如: internationalization → i18n, kubernetes → k8s, accessibility → a11y.",
+									)}
 								</div>
 							</div>
 						</div>
@@ -179,20 +189,22 @@ export const Numeronym = () => {
 						rightMeta={
 							output ? (
 								<div className="flex items-center gap-1.5">
-									<StatusBadge state="ok">已缩写</StatusBadge>
+									<StatusBadge state="ok">
+										{t("numeronym.abbreviated", "已缩写")}
+									</StatusBadge>
 									<span className="font-mono text-[10.5px] text-fg-muted">
 										{outputStats.bytes} B
 									</span>
 								</div>
 							) : (
-								<StatusBadge state="idle">等待输入</StatusBadge>
+								<StatusBadge state="idle">{t("common.waitingInput")}</StatusBadge>
 							)
 						}
 					>
 						<CodeView
 							value={output}
 							whitespace="pre-wrap"
-							emptyText="(等待输入)"
+							emptyText={t("common.waitingInput")}
 						/>
 					</Panel>
 				}

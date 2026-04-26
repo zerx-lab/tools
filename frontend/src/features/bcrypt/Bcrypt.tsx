@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Copy, Lock, RotateCcw, Check, Shield, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import {
 	ToolLayout,
 	Panel,
@@ -17,17 +18,6 @@ import {
 	BCRYPT_DEFAULT_COST,
 } from "./lib";
 
-/**
- * Bcrypt — bcrypt 密码哈希与校验工具页面
- *
- * 设计要点:
- * - 顶部 toolbar: tab 切换 "哈希 / 校验" 两种模式
- * - 哈希模式: 密码输入 + cost 滑块 + "生成" 按钮 + 结果展示
- * - 校验模式: 密码输入 + 哈希输入 + "校验" 按钮 + ok/err 状态
- * - bcrypt 计算耗时较长 (cost=10 约 50ms, cost=14 约 1s),
- *   全部异步执行并展示 loading / 状态 chip
- */
-
 type Mode = "hash" | "verify";
 
 /* ═══════════════════════════════════════════════════════════════
@@ -40,9 +30,10 @@ interface ModeTabsProps {
 }
 
 const ModeTabs = ({ mode, onChange }: ModeTabsProps) => {
+	const { t } = useTranslation();
 	const options: Array<{ label: string; value: Mode }> = [
-		{ label: "哈希", value: "hash" },
-		{ label: "校验", value: "verify" },
+		{ label: t("bcrypt.mode.hash"), value: "hash" },
+		{ label: t("bcrypt.mode.verify"), value: "verify" },
 	];
 	return (
 		<div
@@ -52,7 +43,7 @@ const ModeTabs = ({ mode, onChange }: ModeTabsProps) => {
 				"p-0.5",
 			)}
 			role="tablist"
-			aria-label="bcrypt 模式"
+			aria-label={t("bcrypt.modeAriaLabel")}
 		>
 			{options.map((opt) => {
 				const active = opt.value === mode;
@@ -84,6 +75,7 @@ const ModeTabs = ({ mode, onChange }: ModeTabsProps) => {
    ═══════════════════════════════════════════════════════════════ */
 
 export const Bcrypt = () => {
+	const { t } = useTranslation();
 	const [mode, setMode] = useState<Mode>("hash");
 
 	/* ─── 哈希模式状态 ─── */
@@ -113,7 +105,7 @@ export const Bcrypt = () => {
 		setHashError("");
 		setHashResult("");
 		if (!password) {
-			setHashError("请输入密码");
+			setHashError(t("bcrypt.error.emptyPassword"));
 			return;
 		}
 		setHashing(true);
@@ -147,15 +139,15 @@ export const Bcrypt = () => {
 		setVerifyError("");
 		setVerifyResult("idle");
 		if (!verifyPwd) {
-			setVerifyError("请输入密码");
+			setVerifyError(t("bcrypt.error.emptyPassword"));
 			return;
 		}
 		if (!verifyHash.trim()) {
-			setVerifyError("请输入待校验的 bcrypt 哈希");
+			setVerifyError(t("bcrypt.error.emptyHash"));
 			return;
 		}
 		if (!isValidBcryptHash(verifyHash.trim())) {
-			setVerifyError("哈希格式不合法 (需形如 $2b$10$...)");
+			setVerifyError(t("bcrypt.error.invalidFormat"));
 			return;
 		}
 		setVerifyResult("checking");
@@ -180,19 +172,17 @@ export const Bcrypt = () => {
 			setPassword("hunter2");
 			setCost(BCRYPT_DEFAULT_COST);
 		} else {
-			// 一个真实生成的 cost=4 哈希, 对应密码 "hunter2"
-			// (此处放占位示例, 用户点 "校验" 后会得到 ok)
 			setVerifyPwd("hunter2");
 			setVerifyHash("");
 			setVerifyResult("idle");
-			setVerifyError("先点击'哈希'生成一个哈希, 复制到下方校验");
+			setVerifyError(t("bcrypt.sampleHint"));
 		}
 	};
 
 	return (
 		<ToolLayout
-			title="Bcrypt"
-			category="加密"
+			title={t("tools.bcrypt.name")}
+			category={t("groups.crypto")}
 			icon={<Lock size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -205,16 +195,16 @@ export const Bcrypt = () => {
 						size="sm"
 						leftIcon={<RotateCcw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="填入示例"
+						title={t("common.sample")}
 					>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						onClick={mode === "hash" ? handleClearHash : handleClearVerify}
 					>
-						清空
+						{t("common.clear")}
 					</Button>
 					{mode === "hash" ? (
 						<Button
@@ -224,7 +214,7 @@ export const Bcrypt = () => {
 							onClick={handleHash}
 							disabled={hashing || !password}
 						>
-							{hashing ? "计算中…" : "生成哈希"}
+							{hashing ? t("bcrypt.action.generating") : t("bcrypt.action.generate")}
 						</Button>
 					) : (
 						<Button
@@ -234,7 +224,9 @@ export const Bcrypt = () => {
 							onClick={handleVerify}
 							disabled={verifyResult === "checking"}
 						>
-							{verifyResult === "checking" ? "校验中…" : "校验"}
+							{verifyResult === "checking"
+								? t("bcrypt.action.verifying")
+								: t("bcrypt.action.verify")}
 						</Button>
 					)}
 				</>
@@ -247,11 +239,11 @@ export const Bcrypt = () => {
 					lang={`cost=${cost}`}
 					rightMeta={
 						hashResult ? (
-							<StatusBadge state="ok">已生成</StatusBadge>
+							<StatusBadge state="ok">{t("bcrypt.status.generated")}</StatusBadge>
 						) : hashError ? (
-							<StatusBadge state="err">错误</StatusBadge>
+							<StatusBadge state="err">{t("common.error")}</StatusBadge>
 						) : (
-							<StatusBadge state="idle">等待输入</StatusBadge>
+							<StatusBadge state="idle">{t("bcrypt.status.waiting")}</StatusBadge>
 						)
 					}
 					className="flex-1"
@@ -264,15 +256,15 @@ export const Bcrypt = () => {
 									htmlFor="bcrypt-pwd"
 									className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted"
 								>
-									密码
+									{t("bcrypt.passwordLabel")}
 								</label>
 								<Input
 									id="bcrypt-pwd"
 									type="password"
 									value={password}
 									onChange={(e) => setPassword(e.target.value)}
-									placeholder="待哈希的密码…"
-									aria-label="待哈希密码"
+									placeholder={t("bcrypt.passwordPlaceholder")}
+									aria-label={t("bcrypt.passwordLabel")}
 								/>
 							</div>
 
@@ -283,12 +275,15 @@ export const Bcrypt = () => {
 										htmlFor="bcrypt-cost"
 										className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted"
 									>
-										Cost (工作因子)
+										{t("bcrypt.costLabel")}
 									</label>
 									<span className="font-mono text-[11px] text-fg">
 										{cost}{" "}
 										<span className="text-fg-faint">
-											({BCRYPT_MIN_COST}..{BCRYPT_MAX_COST})
+											{t("bcrypt.costRange", {
+												min: BCRYPT_MIN_COST,
+												max: BCRYPT_MAX_COST,
+											})}
 										</span>
 									</span>
 								</div>
@@ -304,7 +299,7 @@ export const Bcrypt = () => {
 									aria-label="bcrypt cost"
 								/>
 								<span className="text-[10.5px] text-fg-faint">
-									cost 越大越安全, 但耗时呈指数增长 (10≈50ms, 14≈1s)
+									{t("bcrypt.costHint")}
 								</span>
 							</div>
 
@@ -326,7 +321,7 @@ export const Bcrypt = () => {
 							<div className="flex flex-col gap-1.5">
 								<div className="flex items-baseline justify-between">
 									<span className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted">
-										哈希输出
+										{t("bcrypt.hashOutputLabel")}
 									</span>
 									<Button
 										variant="ghost"
@@ -341,7 +336,7 @@ export const Bcrypt = () => {
 										onClick={handleCopyHash}
 										disabled={!hashResult}
 									>
-										{copiedHash ? "已复制" : "复制"}
+										{copiedHash ? t("common.copied") : t("common.copy")}
 									</Button>
 								</div>
 								<pre
@@ -357,8 +352,8 @@ export const Bcrypt = () => {
 									{hashResult || (
 										<span className="text-fg-faint">
 											{hashing
-												? "计算中, 请稍候…"
-												: '点击 "生成哈希" 后此处显示结果'}
+												? t("common.loading")
+												: t("bcrypt.hashResultPlaceholder")}
 										</span>
 									)}
 								</pre>
@@ -373,13 +368,13 @@ export const Bcrypt = () => {
 					lang="compare"
 					rightMeta={
 						verifyResult === "ok" ? (
-							<StatusBadge state="ok">匹配</StatusBadge>
+							<StatusBadge state="ok">{t("bcrypt.status.matched")}</StatusBadge>
 						) : verifyResult === "err" ? (
-							<StatusBadge state="err">不匹配</StatusBadge>
+							<StatusBadge state="err">{t("bcrypt.status.notMatched")}</StatusBadge>
 						) : verifyResult === "checking" ? (
-							<StatusBadge state="warn">校验中</StatusBadge>
+							<StatusBadge state="warn">{t("bcrypt.status.checking")}</StatusBadge>
 						) : (
-							<StatusBadge state="idle">等待校验</StatusBadge>
+							<StatusBadge state="idle">{t("bcrypt.status.waitingVerify")}</StatusBadge>
 						)
 					}
 					className="flex-1"
@@ -392,15 +387,15 @@ export const Bcrypt = () => {
 									htmlFor="bcrypt-verify-pwd"
 									className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted"
 								>
-									待校验密码
+									{t("bcrypt.verifyPasswordLabel")}
 								</label>
 								<Input
 									id="bcrypt-verify-pwd"
 									type="password"
 									value={verifyPwd}
 									onChange={(e) => setVerifyPwd(e.target.value)}
-									placeholder="输入要校验的明文密码…"
-									aria-label="待校验明文密码"
+									placeholder={t("bcrypt.verifyPasswordPlaceholder")}
+									aria-label={t("bcrypt.verifyPasswordLabel")}
 								/>
 							</div>
 
@@ -411,7 +406,7 @@ export const Bcrypt = () => {
 										htmlFor="bcrypt-verify-hash"
 										className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted"
 									>
-										bcrypt 哈希
+										{t("bcrypt.verifyHashLabel")}
 									</label>
 									{verifyHash && (
 										<span
@@ -420,7 +415,9 @@ export const Bcrypt = () => {
 												verifyHashValid ? "text-ok" : "text-err",
 											)}
 										>
-											{verifyHashValid ? "格式合法" : "格式非法"}
+											{verifyHashValid
+												? t("bcrypt.hashFormatValid")
+												: t("bcrypt.hashFormatInvalid")}
 										</span>
 									)}
 								</div>
@@ -439,7 +436,7 @@ export const Bcrypt = () => {
 										"focus:outline focus:outline-2 focus:outline-accent-line focus:-outline-offset-1 focus:border-accent",
 										!verifyHashValid && "border-err",
 									)}
-									aria-label="待校验 bcrypt 哈希"
+									aria-label={t("bcrypt.verifyHashLabel")}
 								/>
 							</div>
 
@@ -471,7 +468,7 @@ export const Bcrypt = () => {
 										strokeWidth={2}
 										className="mt-0.5 shrink-0"
 									/>
-									<span>密码与哈希匹配</span>
+									<span>{t("bcrypt.result.matched")}</span>
 								</div>
 							)}
 							{verifyResult === "err" && !verifyError && (
@@ -483,7 +480,7 @@ export const Bcrypt = () => {
 									)}
 								>
 									<X size={12} strokeWidth={2} className="mt-0.5 shrink-0" />
-									<span>密码与哈希不匹配</span>
+									<span>{t("bcrypt.result.notMatched")}</span>
 								</div>
 							)}
 						</div>

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Copy, CaseSensitive, Check } from "lucide-react";
 import {
 	ToolLayout,
@@ -46,6 +47,7 @@ const STYLE_OPTIONS: Array<{ label: string; value: CaseStyle; hint: string }> = 
 ];
 
 export const CaseConverter = () => {
+	const { t } = useTranslation();
 	const [input, setInput] = useState<string>(SAMPLE_INPUT);
 	const [style, setStyle] = useState<CaseStyle>("camel");
 	const [copied, setCopied] = useState(false);
@@ -73,16 +75,16 @@ export const CaseConverter = () => {
 
 	return (
 		<ToolLayout
-			title="大小写转换"
-			category="文本"
+			title={t("tools.case-converter.name")}
+			category={t("groups.text")}
 			icon={<CaseSensitive size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
 					<Button variant="default" size="sm" onClick={handleSample}>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button variant="default" size="sm" onClick={handleClear}>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button
 						variant="primary"
@@ -97,7 +99,7 @@ export const CaseConverter = () => {
 						onClick={handleCopy}
 						disabled={!output}
 					>
-						{copied ? "已复制" : "复制"}
+						{copied ? t("common.copied") : t("common.copy")}
 					</Button>
 				</>
 			}
@@ -110,7 +112,8 @@ export const CaseConverter = () => {
 						className="border-r border-border"
 						rightMeta={
 							<span className="font-mono text-[10.5px] text-fg-muted">
-								{inputStats.bytes} B · {tokens.length} 词
+								{inputStats.bytes} B · {tokens.length}{" "}
+								{t("caseConverter.wordsUnit", "词")}
 							</span>
 						}
 					>
@@ -119,8 +122,8 @@ export const CaseConverter = () => {
 								<CodeArea
 									value={input}
 									onChange={setInput}
-									placeholder="在此输入需要转换的字符串…"
-									aria-label="输入文本"
+									placeholder={t("caseConverter.inputPlaceholder")}
+									aria-label={t("caseConverter.inputAriaLabel", "输入文本")}
 								/>
 							</div>
 							{/* 拆词预览 */}
@@ -132,7 +135,7 @@ export const CaseConverter = () => {
 									)}
 								>
 									<div className="text-[10.5px] font-medium uppercase tracking-[0.06em] text-fg-muted mb-1.5">
-										拆词预览 ({tokens.length})
+										{t("caseConverter.tokenPreview", "拆词预览")} ({tokens.length})
 									</div>
 									<div className="flex flex-wrap gap-1">
 										{tokens.map((tok, i) => (
@@ -161,13 +164,15 @@ export const CaseConverter = () => {
 						rightMeta={
 							output ? (
 								<div className="flex items-center gap-1.5">
-									<StatusBadge state="ok">已转换</StatusBadge>
+									<StatusBadge state="ok">
+										{t("caseConverter.converted", "已转换")}
+									</StatusBadge>
 									<span className="font-mono text-[10.5px] text-fg-muted">
 										{outputStats.bytes} B
 									</span>
 								</div>
 							) : (
-								<StatusBadge state="idle">等待输入</StatusBadge>
+								<StatusBadge state="idle">{t("common.waitingInput")}</StatusBadge>
 							)
 						}
 					>
@@ -194,13 +199,19 @@ export const CaseConverter = () => {
 														? "border-accent bg-accent-soft text-accent"
 														: "border-border bg-bg-raised text-fg-muted hover:bg-bg-hover",
 												)}
-												title={opt.hint}
+												title={
+													opt.hint === "保留空白"
+														? t("caseConverter.keepWhitespace", "保留空白")
+														: opt.hint
+												}
 											>
 												<span className="font-mono text-[10.5px] font-medium">
 													{opt.label}
 												</span>
 												<span className="text-[9.5px] text-fg-faint truncate w-full">
-													{opt.hint}
+													{opt.hint === "保留空白"
+														? t("caseConverter.keepWhitespace", "保留空白")
+														: opt.hint}
 												</span>
 											</button>
 										);
@@ -213,7 +224,7 @@ export const CaseConverter = () => {
 								<CodeView
 									value={output}
 									whitespace="pre-wrap"
-									emptyText="(等待输入)"
+									emptyText={t("common.waitingInput")}
 								/>
 							</div>
 						</div>

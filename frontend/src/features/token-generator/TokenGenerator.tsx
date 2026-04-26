@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Copy, KeyRound, RefreshCw, Check } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import {
 	ToolLayout,
 	Panel,
@@ -37,6 +38,7 @@ const MIN_LENGTH = 1;
 const MAX_LENGTH = 128;
 
 export const TokenGenerator = () => {
+	const { t } = useTranslation();
 	const [opts, setOpts] = useState<TokenOpts>(DEFAULT_OPTS);
 	const [token, setToken] = useState<string>("");
 	const [error, setError] = useState<string>("");
@@ -53,9 +55,6 @@ export const TokenGenerator = () => {
 
 	/**
 	 * 重新生成 token
-	 *
-	 * 依赖 opts — 任何参数变化时调用方都会传入最新值, 这里
-	 * useCallback 仅为稳定引用 (供 useEffect 与按钮共享).
 	 */
 	const regenerate = useCallback(() => {
 		setError("");
@@ -83,7 +82,7 @@ export const TokenGenerator = () => {
 
 	const handleReset = () => setOpts(DEFAULT_OPTS);
 
-	/* 单字段更新 helper — 保持 opts 引用变化触发 useEffect */
+	/* 单字段更新 helper */
 	const updateOpt = <K extends keyof TokenOpts>(
 		key: K,
 		value: TokenOpts[K],
@@ -93,8 +92,8 @@ export const TokenGenerator = () => {
 
 	return (
 		<ToolLayout
-			title="Token 生成器"
-			category="加密"
+			title={t("tools.token-generator.name")}
+			category={t("groups.crypto")}
 			icon={<KeyRound size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -102,18 +101,18 @@ export const TokenGenerator = () => {
 						variant="default"
 						size="sm"
 						onClick={handleReset}
-						title="重置为默认参数"
+						title={t("common.reset")}
 					>
-						重置
+						{t("common.reset")}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={regenerate}
-						title="重新生成"
+						title={t("tokenGenerator.generateBtn")}
 					>
-						重新生成
+						{t("tokenGenerator.generateBtn")}
 					</Button>
 					<Button
 						variant="primary"
@@ -128,7 +127,7 @@ export const TokenGenerator = () => {
 						onClick={handleCopy}
 						disabled={!token}
 					>
-						{copied ? "已复制" : "复制"}
+						{copied ? t("common.copied") : t("common.copy")}
 					</Button>
 				</>
 			}
@@ -141,7 +140,7 @@ export const TokenGenerator = () => {
 					className="border-r border-border"
 					rightMeta={
 						<span className="font-mono text-[10.5px] text-fg-muted">
-							字符集 {alphabetSize}
+							{t("tokenGenerator.options.symbols", "字符集")} {alphabetSize}
 						</span>
 					}
 				>
@@ -154,7 +153,7 @@ export const TokenGenerator = () => {
 										htmlFor="token-length"
 										className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted"
 									>
-										长度
+										{t("tokenGenerator.options.length")}
 									</label>
 									<span className="font-mono text-[11px] text-fg">
 										{opts.length}{" "}
@@ -174,36 +173,36 @@ export const TokenGenerator = () => {
 										updateOpt("length", Number(e.target.value))
 									}
 									className="w-full accent-accent"
-									aria-label="token 长度"
+									aria-label={t("tokenGenerator.options.length")}
 								/>
 							</div>
 
 							{/* 字符集复选框 */}
 							<div className="flex flex-col gap-2">
 								<span className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted">
-									字符集
+									{t("tokenGenerator.options.symbols", "字符集")}
 								</span>
 								<div className="grid grid-cols-2 gap-1.5">
 									<CharsetCheckbox
-										label="小写 a-z"
+										label={t("tokenGenerator.options.lowercase") + " a-z"}
 										hint="26"
 										checked={!!opts.lower}
 										onChange={(v) => updateOpt("lower", v)}
 									/>
 									<CharsetCheckbox
-										label="大写 A-Z"
+										label={t("tokenGenerator.options.uppercase") + " A-Z"}
 										hint="26"
 										checked={!!opts.upper}
 										onChange={(v) => updateOpt("upper", v)}
 									/>
 									<CharsetCheckbox
-										label="数字 0-9"
+										label={t("tokenGenerator.options.numbers") + " 0-9"}
 										hint="10"
 										checked={!!opts.digits}
 										onChange={(v) => updateOpt("digits", v)}
 									/>
 									<CharsetCheckbox
-										label="符号 !..~"
+										label={t("tokenGenerator.options.symbols") + " !..~"}
 										hint="32"
 										checked={!!opts.symbols}
 										onChange={(v) => updateOpt("symbols", v)}
@@ -217,18 +216,29 @@ export const TokenGenerator = () => {
 									htmlFor="token-custom"
 									className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted"
 								>
-									自定义字符
+									{t("tokenGenerator.options.symbols", "自定义字符")}
 								</label>
 								<Input
 									id="token-custom"
 									value={opts.custom ?? ""}
 									onChange={(e) => updateOpt("custom", e.target.value)}
-									placeholder="额外追加的字符 (与上面字符集求并集, 自动去重)"
+									placeholder={t(
+										"tokenGenerator.customPlaceholder",
+										"额外追加的字符 (与上面字符集求并集, 自动去重)",
+									)}
 									mono
-									aria-label="自定义字符集"
+									aria-label={t("tokenGenerator.options.symbols", "自定义字符集")}
 								/>
 								<span className="text-[10.5px] text-fg-faint">
-									例如填入 <code className="font-mono">-_</code> 即可生成 URL 安全 token
+									{t(
+										"tokenGenerator.customHint",
+										"例如填入",
+									)}{" "}
+									<code className="font-mono">-_</code>{" "}
+									{t(
+										"tokenGenerator.customHint2",
+										"即可生成 URL 安全 token",
+									)}
 								</span>
 							</div>
 
@@ -253,11 +263,11 @@ export const TokenGenerator = () => {
 					lang={`${opts.length} chars`}
 					rightMeta={
 						token ? (
-							<StatusBadge state="ok">已生成</StatusBadge>
+							<StatusBadge state="ok">{t("common.generate", "已生成")}</StatusBadge>
 						) : error ? (
-							<StatusBadge state="err">参数错误</StatusBadge>
+							<StatusBadge state="err">{t("common.error")}</StatusBadge>
 						) : (
-							<StatusBadge state="idle">等待</StatusBadge>
+							<StatusBadge state="idle">{t("common.waitingInput")}</StatusBadge>
 						)
 					}
 				>
@@ -273,11 +283,13 @@ export const TokenGenerator = () => {
 									"break-all whitespace-pre-wrap",
 									"select-all",
 								)}
-								aria-label="生成的 token"
+								aria-label={t("tokenGenerator.outputPanel", "生成的 token")}
 							>
 								{token || (
 									<span className="text-fg-faint text-[13px]">
-										{error ? "(参数无效, 无法生成)" : "(生成中…)"}
+										{error
+											? t("tokenGenerator.invalidParams", "(参数无效, 无法生成)")
+											: t("common.loading", "(生成中…)")}
 									</span>
 								)}
 							</div>
@@ -292,15 +304,17 @@ export const TokenGenerator = () => {
 								)}
 							>
 								<span>
-									长度 <span className="text-fg">{token.length}</span>
+									{t("tokenGenerator.options.length")}{" "}
+									<span className="text-fg">{token.length}</span>
 								</span>
 								<span className="text-fg-faint">·</span>
 								<span>
-									字符集 <span className="text-fg">{alphabetSize}</span>
+									{t("tokenGenerator.options.symbols", "字符集")}{" "}
+									<span className="text-fg">{alphabetSize}</span>
 								</span>
 								<span className="text-fg-faint">·</span>
 								<span>
-									熵 ≈{" "}
+									{t("tokenGenerator.entropy", "熵")} ≈{" "}
 									<span className="text-fg">
 										{alphabetSize > 1
 											? (
@@ -334,8 +348,6 @@ interface CharsetCheckboxProps {
 
 /**
  * 字符集开关 — label 在左, 字符数 hint 在右, 复选框居前
- *
- * 视觉与 Section 内其它表单行对齐, 便于多行并排展示.
  */
 const CharsetCheckbox = ({
 	label,

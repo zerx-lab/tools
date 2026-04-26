@@ -1,6 +1,8 @@
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import "./styles/globals.css";
+// i18n 必须在任何使用 useTranslation 的组件渲染前初始化
+import "./i18n";
 
 /**
  * 应用入口

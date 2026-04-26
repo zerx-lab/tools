@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	ArrowLeftRight,
 	Check,
@@ -82,6 +83,7 @@ const runConvert = (
 };
 
 export const TextBinary = () => {
+	const { t } = useTranslation();
 	const [direction, setDirection] = useState<Direction>("encode");
 	const [sepPreset, setSepPreset] = useState<SepPreset>("space");
 	const [input, setInput] = useState<string>(SAMPLE_TEXT);
@@ -134,8 +136,8 @@ export const TextBinary = () => {
 
 	return (
 		<ToolLayout
-			title="文本 ↔ 二进制"
-			category="转换器"
+			title={t("tools.text-binary.name")}
+			category={t("groups.converter")}
 			icon={<Binary size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -153,27 +155,27 @@ export const TextBinary = () => {
 						size="sm"
 						leftIcon={<ArrowLeftRight size={11} strokeWidth={1.5} />}
 						onClick={handleSwap}
-						title="切换方向 (并把输出搬到输入侧)"
+						title={t("common.swap")}
 					>
-						互换
+						{t("common.swap")}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="加载示例数据"
+						title={t("common.sample")}
 					>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
-						title="清空输入"
+						title={t("common.clear")}
 					>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button
 						variant="primary"
@@ -188,7 +190,7 @@ export const TextBinary = () => {
 						onClick={handleCopy}
 						disabled={!result.ok || !result.output}
 					>
-						{copied ? "已复制" : "复制"}
+						{copied ? t("common.copied") : t("common.copy")}
 					</Button>
 				</>
 			}
@@ -201,7 +203,7 @@ export const TextBinary = () => {
 						className="border-r border-border"
 						rightMeta={
 							<span className="font-mono text-[10.5px] text-fg-muted">
-								{inputStats.bytes} B · {inputStats.lines} 行
+								{inputStats.bytes} B · {inputStats.lines} {t("common.lines")}
 							</span>
 						}
 					>
@@ -210,10 +212,10 @@ export const TextBinary = () => {
 							onChange={setInput}
 							placeholder={
 								direction === "encode"
-									? "在此输入需要编码的文本 (支持中文 / emoji)…"
-									: "在此粘贴 0/1 二进制串 (任意空白分隔, 或完全无分隔)…"
+									? t("textBinary.inputPlaceholder")
+									: t("textBinary.binaryPlaceholder")
 							}
-							aria-label="文本-二进制输入"
+							aria-label={t("textBinary.inputAriaLabel", "文本-二进制输入")}
 						/>
 					</Panel>
 				}
@@ -225,18 +227,18 @@ export const TextBinary = () => {
 							<div className="flex items-center gap-1.5">
 								{result.ok ? (
 									result.output ? (
-										<StatusBadge state="ok">有效</StatusBadge>
+										<StatusBadge state="ok">{t("common.valid")}</StatusBadge>
 									) : (
 										<Chip variant="default" size="sm">
-											等待输入
+											{t("common.waitingInput")}
 										</Chip>
 									)
 								) : (
-									<StatusBadge state="err">解析错误</StatusBadge>
+									<StatusBadge state="err">{t("common.error")}</StatusBadge>
 								)}
 								{result.ok && result.output && (
 									<span className="font-mono text-[10.5px] text-fg-muted">
-										{outputStats.bytes} B · {outputStats.lines} 行
+										{outputStats.bytes} B · {outputStats.lines} {t("common.lines")}
 									</span>
 								)}
 							</div>
@@ -246,10 +248,10 @@ export const TextBinary = () => {
 							<CodeView
 								value={result.output}
 								whitespace="pre-wrap"
-								emptyText="(等待输入)"
+								emptyText={t("common.empty")}
 							/>
 						) : (
-							<ErrorPane message={result.error ?? "未知错误"} />
+							<ErrorPane message={result.error ?? t("common.error")} />
 						)}
 					</Panel>
 				}
@@ -270,9 +272,10 @@ interface DirectionSwitchProps {
 }
 
 const DirectionSwitch = ({ value, onChange }: DirectionSwitchProps) => {
+	const { t } = useTranslation();
 	const options: { label: string; value: Direction }[] = [
-		{ label: "文本→二进制", value: "encode" },
-		{ label: "二进制→文本", value: "decode" },
+		{ label: t("textBinary.direction.encode"), value: "encode" },
+		{ label: t("textBinary.direction.decode"), value: "decode" },
 	];
 	return (
 		<div
@@ -312,10 +315,23 @@ interface SeparatorSwitchProps {
 }
 
 const SeparatorSwitch = ({ value, onChange }: SeparatorSwitchProps) => {
+	const { t } = useTranslation();
 	const options: { label: string; value: SepPreset; hint: string }[] = [
-		{ label: "空格", value: "space", hint: "每个字节用空格分隔 (推荐)" },
-		{ label: "无", value: "none", hint: "字节首尾相连, 无分隔" },
-		{ label: "-", value: "dash", hint: "用短横线 - 分隔" },
+		{
+			label: t("textBinary.sepSpace", "空格"),
+			value: "space",
+			hint: t("textBinary.sepSpaceHint", "每个字节用空格分隔（推荐）"),
+		},
+		{
+			label: t("textBinary.sepNone", "无"),
+			value: "none",
+			hint: t("textBinary.sepNoneHint", "字节首尾相连，无分隔"),
+		},
+		{
+			label: "-",
+			value: "dash",
+			hint: t("textBinary.sepDashHint", "用短横线 - 分隔"),
+		},
 	];
 	return (
 		<div
@@ -355,6 +371,7 @@ interface ErrorPaneProps {
 }
 
 const ErrorPane = ({ message }: ErrorPaneProps) => {
+	const { t } = useTranslation();
 	return (
 		<div className="flex h-full flex-col gap-3 overflow-auto bg-bg-code px-4 py-4 font-mono text-[12px] leading-[1.6]">
 			<div className="flex items-start gap-2 text-err">
@@ -364,19 +381,21 @@ const ErrorPane = ({ message }: ErrorPaneProps) => {
 					className="mt-0.5 shrink-0"
 				/>
 				<div className="flex flex-col gap-1">
-					<span className="font-medium">二进制解析失败</span>
+					<span className="font-medium">
+						{t("textBinary.parseErrorTitle", "二进制解析失败")}
+					</span>
 					<span className="text-fg-muted">{message}</span>
 				</div>
 			</div>
 			<div className="mt-2 rounded-sm border border-border bg-bg-surface px-3 py-2 text-fg-muted text-[11.5px]">
 				<div className="mb-1 font-sans text-fg-subtle text-[10px] uppercase tracking-[0.08em]">
-					常见问题
+					{t("textBinary.commonIssues", "常见问题")}
 				</div>
 				<ul className="list-disc pl-4 space-y-0.5">
-					<li>检查输入是否仅包含 0 和 1, 以及空白分隔字符</li>
-					<li>剥离空白后总长度必须是 8 的倍数 (按字节切分)</li>
-					<li>多字节字符 (中文 / emoji) 会展开为多组 8 位段</li>
-					<li>解码失败可能是字节序列不构成合法 UTF-8</li>
+					<li>{t("textBinary.errorIssue1", "检查输入是否仅包含 0 和 1，以及空白分隔字符")}</li>
+					<li>{t("textBinary.errorIssue2", "剥离空白后总长度必须是 8 的倍数（按字节切分）")}</li>
+					<li>{t("textBinary.errorIssue3", "多字节字符（中文 / emoji）会展开为多组 8 位段")}</li>
+					<li>{t("textBinary.errorIssue4", "解码失败可能是字节序列不构成合法 UTF-8")}</li>
 				</ul>
 			</div>
 		</div>

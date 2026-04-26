@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Copy, Hash, RotateCcw, Check } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import {
 	ToolLayout,
 	IOSplit,
@@ -50,6 +51,7 @@ const ENCODING_OPTIONS: Array<{ label: string; value: HashEncoding }> = [
 ];
 
 export const HashText = () => {
+	const { t } = useTranslation();
 	const [input, setInput] = useState<string>(SAMPLE_INPUT);
 	const [encoding, setEncoding] = useState<HashEncoding>("hex");
 	const [copiedAlgo, setCopiedAlgo] = useState<HashAlgo | null>(null);
@@ -82,8 +84,8 @@ export const HashText = () => {
 
 	return (
 		<ToolLayout
-			title="文本哈希"
-			category="加密"
+			title={t("tools.hash-text.name")}
+			category={t("groups.crypto")}
 			icon={<Hash size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -95,7 +97,7 @@ export const HashText = () => {
 							"p-0.5",
 						)}
 						role="tablist"
-						aria-label="输出编码"
+						aria-label={t("hashText.encodingAriaLabel")}
 					>
 						{ENCODING_OPTIONS.map((opt) => {
 							const active = opt.value === encoding;
@@ -127,12 +129,12 @@ export const HashText = () => {
 						size="sm"
 						leftIcon={<RotateCcw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="重置为示例文本"
+						title={t("hashText.sampleTitle")}
 					>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button variant="default" size="sm" onClick={handleClear}>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button
 						variant="primary"
@@ -141,7 +143,7 @@ export const HashText = () => {
 						onClick={handleCopyAll}
 						disabled={!input}
 					>
-						复制全部
+						{t("common.copyAll")}
 					</Button>
 				</>
 			}
@@ -161,8 +163,8 @@ export const HashText = () => {
 						<CodeArea
 							value={input}
 							onChange={setInput}
-							placeholder="在此输入待哈希的文本…"
-							aria-label="待哈希文本"
+							placeholder={t("hashText.inputPlaceholder")}
+							aria-label={t("hashText.inputAriaLabel")}
 						/>
 					</Panel>
 				}
@@ -173,10 +175,10 @@ export const HashText = () => {
 						rightMeta={
 							input ? (
 								<StatusBadge state="ok">
-									{HASH_ALGOS.length} 种算法
+									{t("hashText.algosCount", { count: HASH_ALGOS.length })}
 								</StatusBadge>
 							) : (
-								<StatusBadge state="idle">等待输入</StatusBadge>
+								<StatusBadge state="idle">{t("common.waitingInput")}</StatusBadge>
 							)
 						}
 					>
@@ -209,7 +211,7 @@ export const HashText = () => {
 												{/* 哈希值 */}
 												<td className="px-3 py-2 align-top text-fg break-all">
 													{value || (
-														<span className="text-fg-faint">(空)</span>
+														<span className="text-fg-faint">{t("common.empty")}</span>
 													)}
 												</td>
 												{/* 复制按钮 */}
@@ -219,8 +221,8 @@ export const HashText = () => {
 														size="icon-sm"
 														onClick={() => handleCopyOne(algo)}
 														disabled={!value}
-														title={`复制 ${ALGO_LABEL[algo]}`}
-														aria-label={`复制 ${ALGO_LABEL[algo]}`}
+														title={t("hashText.copyAlgo", { algo: ALGO_LABEL[algo] })}
+														aria-label={t("hashText.copyAlgo", { algo: ALGO_LABEL[algo] })}
 													>
 														{copied ? (
 															<Check

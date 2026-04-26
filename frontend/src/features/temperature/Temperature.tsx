@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Check,
 	Copy,
@@ -34,37 +35,6 @@ import {
  * - 越过物理下限 (绝对零度) 时给出 warn 状态徽章, 但仍计算返回
  * - 错误处理: 解析数字失败 / 非法单位 → 友好显示, 不让组件崩溃
  */
-
-/** 三种温度单位的展示配置 */
-const UNITS: ReadonlyArray<{
-	key: Unit;
-	label: string;
-	short: string;
-	symbol: string;
-	hint: string;
-}> = [
-	{
-		key: "C",
-		label: "摄氏度",
-		short: "Celsius",
-		symbol: "°C",
-		hint: "水的冰点 0°C / 沸点 100°C, 公制日常使用",
-	},
-	{
-		key: "F",
-		label: "华氏度",
-		short: "Fahrenheit",
-		symbol: "°F",
-		hint: "水的冰点 32°F / 沸点 212°F, 美制日常使用",
-	},
-	{
-		key: "K",
-		label: "开尔文",
-		short: "Kelvin",
-		symbol: "K",
-		hint: "绝对温标, 0 K = 绝对零度, 步长与摄氏度相同",
-	},
-];
 
 /** 默认示例: 室温 25°C */
 const SAMPLE_VALUE = "25";
@@ -129,6 +99,51 @@ const formatNumber = (n: number, maxFrac = 6): string => {
 };
 
 export const Temperature = () => {
+	const { t } = useTranslation();
+
+	/** 三种温度单位的展示配置 (依赖 t, 放在组件内) */
+	const UNITS: ReadonlyArray<{
+		key: Unit;
+		label: string;
+		short: string;
+		symbol: string;
+		hint: string;
+	}> = useMemo(
+		() => [
+			{
+				key: "C",
+				label: t("temperature.labels.celsius"),
+				short: "Celsius",
+				symbol: "°C",
+				hint: t(
+					"temperature.hintCelsius",
+					"水的冰点 0°C / 沸点 100°C，公制日常使用",
+				),
+			},
+			{
+				key: "F",
+				label: t("temperature.labels.fahrenheit"),
+				short: "Fahrenheit",
+				symbol: "°F",
+				hint: t(
+					"temperature.hintFahrenheit",
+					"水的冰点 32°F / 沸点 212°F，美制日常使用",
+				),
+			},
+			{
+				key: "K",
+				label: t("temperature.labels.kelvin"),
+				short: "Kelvin",
+				symbol: "K",
+				hint: t(
+					"temperature.hintKelvin",
+					"绝对温标，0 K = 绝对零度，步长与摄氏度相同",
+				),
+			},
+		],
+		[t],
+	);
+
 	const [from, setFrom] = useState<Unit>(SAMPLE_UNIT);
 	const [input, setInput] = useState<string>(SAMPLE_VALUE);
 	const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -156,7 +171,7 @@ export const Temperature = () => {
 				};
 			}
 		});
-	}, [parsed, from]);
+	}, [parsed, from, UNITS]);
 
 	/** 是否低于物理下限 (用于 warn 提示) */
 	const belowZero = useMemo(() => {
@@ -196,8 +211,8 @@ export const Temperature = () => {
 
 	return (
 		<ToolLayout
-			title="温度转换"
-			category="转换器"
+			title={t("tools.temperature.name")}
+			category={t("groups.converter")}
 			icon={<Thermometer size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -206,18 +221,18 @@ export const Temperature = () => {
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="加载示例数据 (室温 25°C)"
+						title={t("temperature.sampleTitle", "加载示例数据（室温 25°C）")}
 					>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
-						title="清空输入"
+						title={t("temperature.clearTitle", "清空输入")}
 					>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button
 						variant="primary"
@@ -232,13 +247,16 @@ export const Temperature = () => {
 						onClick={handleCopyAll}
 						disabled={!parsed.ok || parsed.value === undefined}
 					>
-						{copiedKey === "all" ? "已复制" : "复制全部"}
+						{copiedKey === "all" ? t("common.copied") : t("common.copyAll")}
 					</Button>
 				</>
 			}
 			footer={
 				<span>
-					绝对零度: 0 K = -273.15°C = -459.67°F · 同单位转换不引入浮点误差 · 越界仍计算
+					{t(
+						"temperature.footer",
+						"绝对零度: 0 K = -273.15°C = -459.67°F · 同单位转换不引入浮点误差 · 越界仍计算",
+					)}
 				</span>
 			}
 		>
@@ -253,17 +271,19 @@ export const Temperature = () => {
 								{parsed.ok ? (
 									parsed.value !== undefined ? (
 										belowZero ? (
-											<StatusBadge state="warn">低于绝对零度</StatusBadge>
+											<StatusBadge state="warn">
+												{t("temperature.belowAbsoluteZero", "低于绝对零度")}
+											</StatusBadge>
 										) : (
-											<StatusBadge state="ok">有效</StatusBadge>
+											<StatusBadge state="ok">{t("common.valid")}</StatusBadge>
 										)
 									) : (
 										<Chip variant="default" size="sm">
-											等待输入
+											{t("common.waitingInput")}
 										</Chip>
 									)
 								) : (
-									<StatusBadge state="err">解析错误</StatusBadge>
+									<StatusBadge state="err">{t("common.error")}</StatusBadge>
 								)}
 							</div>
 						}
@@ -272,15 +292,15 @@ export const Temperature = () => {
 							{/* 数值输入 */}
 							<label className="flex flex-col gap-1.5">
 								<span className="text-[11px] font-medium text-fg-muted uppercase tracking-[0.06em]">
-									数值
+									{t("temperature.valueLabel", "数值")}
 								</span>
 								<input
 									type="text"
 									inputMode="decimal"
 									value={input}
 									onChange={(e) => setInput(e.target.value)}
-									placeholder="例如 25 / -40 / 273.15"
-									aria-label="温度数值"
+									placeholder={t("temperature.inputPlaceholder")}
+									aria-label={t("temperature.inputAriaLabel", "温度数值")}
 									className="h-8 px-2.5 rounded-sm border border-border-strong bg-bg-raised text-fg font-mono text-[13px] outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-line focus-visible:outline-offset-1 placeholder:text-fg-faint"
 								/>
 							</label>
@@ -288,7 +308,7 @@ export const Temperature = () => {
 							{/* 单位选择 */}
 							<div className="flex flex-col gap-1.5">
 								<span className="text-[11px] font-medium text-fg-muted uppercase tracking-[0.06em]">
-									来源单位
+									{t("temperature.sourceUnitLabel", "来源单位")}
 								</span>
 								<div className="grid grid-cols-3 gap-1.5">
 									{UNITS.map((u) => {
@@ -318,12 +338,12 @@ export const Temperature = () => {
 							{/* 物理下限提示 */}
 							{belowZero && (
 								<div className="rounded-sm border border-warn-soft bg-warn-soft px-3 py-2 text-warn text-[11.5px]">
-									输入温度 {input.trim()} {from} 低于该单位下的绝对零度
-									{" "}
-									<span className="font-mono">
-										({ABSOLUTE_ZERO[from]} {from})
-									</span>
-									, 在物理上不可能实现, 转换结果仅供参考.
+									{t("temperature.belowZeroHint", {
+										input: input.trim(),
+										unit: from,
+										threshold: ABSOLUTE_ZERO[from],
+										defaultValue: `输入温度 ${input.trim()} ${from} 低于该单位下的绝对零度 ${ABSOLUTE_ZERO[from]} ${from}，在物理上不可能实现，转换结果仅供参考。`,
+									})}
 								</div>
 							)}
 
@@ -342,12 +362,27 @@ export const Temperature = () => {
 							{/* 解析说明 */}
 							<div className="mt-auto rounded-sm border border-border bg-bg-surface px-3 py-2 text-fg-muted text-[11px] leading-[1.6]">
 								<div className="mb-1 font-sans text-fg-subtle text-[10px] uppercase tracking-[0.08em]">
-									输入说明
+									{t("temperature.inputHintTitle", "输入说明")}
 								</div>
 								<ul className="list-disc pl-4 space-y-0.5">
-									<li>支持整数 / 小数 / 科学计数 (例如 1.5e2)</li>
-									<li>末尾的 °C / °F / K / ℃ / ℉ 会被自动剥离</li>
-									<li>支持千位分隔符 , 与 _ (例如 1,234.5)</li>
+									<li>
+										{t(
+											"temperature.inputHint1",
+											"支持整数 / 小数 / 科学计数（例如 1.5e2）",
+										)}
+									</li>
+									<li>
+										{t(
+											"temperature.inputHint2",
+											"末尾的 °C / °F / K / ℃ / ℉ 会被自动剥离",
+										)}
+									</li>
+									<li>
+										{t(
+											"temperature.inputHint3",
+											"支持千位分隔符 , 与 _（例如 1,234.5）",
+										)}
+									</li>
 								</ul>
 							</div>
 						</div>
@@ -359,7 +394,7 @@ export const Temperature = () => {
 						lang="ALL UNITS"
 						rightMeta={
 							!parsed.ok ? (
-								<StatusBadge state="err">解析错误</StatusBadge>
+								<StatusBadge state="err">{t("common.error")}</StatusBadge>
 							) : null
 						}
 					>
@@ -398,7 +433,9 @@ export const Temperature = () => {
 											className="mt-0.5 shrink-0"
 										/>
 										<div className="flex flex-col gap-1">
-											<span className="font-medium">温度解析失败</span>
+											<span className="font-medium">
+												{t("temperature.parseErrorTitle", "温度解析失败")}
+											</span>
 											<span className="text-fg-muted">{parsed.error}</span>
 										</div>
 									</div>
@@ -441,6 +478,7 @@ const UnitRow = ({
 	copied,
 	onCopy,
 }: UnitRowProps) => {
+	const { t } = useTranslation();
 	return (
 		<div className="flex flex-col gap-1.5 border-b border-border px-3 py-3 last:border-b-0">
 			<div className="flex items-center gap-2">
@@ -452,12 +490,12 @@ const UnitRow = ({
 				</Chip>
 				{isSource && (
 					<Chip variant="accent" size="sm">
-						源单位
+						{t("temperature.sourceUnit", "源单位")}
 					</Chip>
 				)}
 				{belowZero && (
 					<Chip variant="warn" size="sm" dot>
-						越界
+						{t("temperature.outOfRange", "越界")}
 					</Chip>
 				)}
 				<span className="flex-1" />
@@ -466,14 +504,14 @@ const UnitRow = ({
 					onClick={onCopy}
 					disabled={!text || text.startsWith("!")}
 					className="inline-flex items-center gap-1 h-[20px] px-1.5 rounded-xs text-fg-muted hover:text-fg hover:bg-bg-hover text-[10.5px] disabled:opacity-50 disabled:pointer-events-none transition-colors duration-100"
-					title={`复制 ${label}`}
+					title={t("temperature.copyUnit", { label, defaultValue: `复制 ${label}` })}
 				>
 					{copied ? (
 						<Check size={10} strokeWidth={2} />
 					) : (
 						<Copy size={10} strokeWidth={1.5} />
 					)}
-					{copied ? "已复制" : "复制"}
+					{copied ? t("common.copied") : t("common.copy")}
 				</button>
 			</div>
 			<div className="flex items-baseline gap-1.5" title={hint}>
@@ -497,7 +535,7 @@ const UnitRow = ({
 				) : (
 					<CodeView
 						value=""
-						emptyText="(等待输入)"
+						emptyText={t("common.empty")}
 						className="!h-auto !px-0 !py-0 bg-transparent"
 					/>
 				)}
@@ -516,12 +554,14 @@ interface MetaRowProps {
 }
 
 const MetaRow = ({ value, from }: MetaRowProps) => {
+	const { t } = useTranslation();
+
 	// 一些常见参考点 (统一以摄氏度为基准, 现场换算到当前源单位以做对比)
 	const refs: { label: string; c: number }[] = [
-		{ label: "绝对零度", c: -273.15 },
-		{ label: "水的冰点", c: 0 },
-		{ label: "人体体温", c: 37 },
-		{ label: "水的沸点", c: 100 },
+		{ label: t("temperature.refAbsZero", "绝对零度"), c: -273.15 },
+		{ label: t("temperature.refWaterFreeze", "水的冰点"), c: 0 },
+		{ label: t("temperature.refBodyTemp", "人体体温"), c: 37 },
+		{ label: t("temperature.refWaterBoil", "水的沸点"), c: 100 },
 	];
 	// 找到与当前值最接近的参考点 (在源单位坐标系里比较)
 	let closest = refs[0];
@@ -538,15 +578,15 @@ const MetaRow = ({ value, from }: MetaRowProps) => {
 	return (
 		<div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border bg-bg-surface px-3 py-2 text-[11px] text-fg-muted">
 			<span>
-				源单位:{" "}
+				{t("temperature.metaSourceUnit", "源单位")}:{" "}
 				<span className="font-mono text-fg">
 					{value} {from}
 				</span>
 			</span>
 			<span>
-				最接近:{" "}
+				{t("temperature.metaClosest", "最接近")}:{" "}
 				<span className="font-mono text-fg">
-					{closest.label} (差 {formatNumber(minDiff, 2)} {from})
+					{closest.label} ({t("temperature.metaDiff", { diff: formatNumber(minDiff, 2), unit: from, defaultValue: `差 ${formatNumber(minDiff, 2)} ${from}` })})
 				</span>
 			</span>
 		</div>

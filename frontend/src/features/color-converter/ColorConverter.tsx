@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Check,
 	Copy,
@@ -104,6 +105,7 @@ const pickFg = (rgb: ColorRgb): string => {
 };
 
 export const ColorConverter = () => {
+	const { t } = useTranslation();
 	const [input, setInput] = useState<string>(SAMPLE_INPUT);
 	const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
@@ -140,8 +142,8 @@ export const ColorConverter = () => {
 
 	return (
 		<ToolLayout
-			title="颜色转换"
-			category="转换器"
+			title={t("tools.color-converter.name")}
+			category={t("groups.converter")}
 			icon={<Palette size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -150,18 +152,18 @@ export const ColorConverter = () => {
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="加载示例颜色"
+						title={t("colorConverter.sampleTitle", "加载示例颜色")}
 					>
-						示例
+						{t("common.sample")}
 					</Button>
 					<Button
 						variant="default"
 						size="sm"
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
-						title="清空输入"
+						title={t("colorConverter.clearTitle", "清空输入")}
 					>
-						清空
+						{t("common.clear")}
 					</Button>
 					<Button
 						variant="primary"
@@ -176,13 +178,16 @@ export const ColorConverter = () => {
 						onClick={handleCopyAll}
 						disabled={!result.rgb}
 					>
-						{copiedKey === "all" ? "已复制" : "复制全部"}
+						{copiedKey === "all" ? t("common.copied") : t("common.copyAll")}
 					</Button>
 				</>
 			}
 			footer={
 				<span>
-					输入支持: 命名色 / #rgb / #rrggbb / #rrggbbaa / rgb() / rgba() / hsl() / hsv()
+					{t(
+						"colorConverter.footer",
+						"输入支持: 命名色 / #rgb / #rrggbb / #rrggbbaa / rgb() / rgba() / hsl() / hsv()",
+					)}
 				</span>
 			}
 		>
@@ -191,12 +196,14 @@ export const ColorConverter = () => {
 				lang={result.hex ?? "ANY"}
 				rightMeta={
 					hasError ? (
-						<StatusBadge state="err">解析错误</StatusBadge>
+						<StatusBadge state="err">{t("common.error")}</StatusBadge>
 					) : result.rgb ? (
-						<StatusBadge state="ok">已解析</StatusBadge>
+						<StatusBadge state="ok">
+							{t("colorConverter.parsedStatus", "已解析")}
+						</StatusBadge>
 					) : (
 						<Chip variant="default" size="sm">
-							等待输入
+							{t("common.waitingInput")}
 						</Chip>
 					)
 				}
@@ -208,24 +215,24 @@ export const ColorConverter = () => {
 							htmlFor="color-input"
 							className="text-[11px] font-medium text-fg-muted uppercase tracking-[0.06em] shrink-0"
 						>
-							颜色
+							{t("colorConverter.inputLabel", "颜色")}
 						</label>
 						<Input
 							id="color-input"
 							mono
 							value={input}
 							onChange={(e) => setInput(e.target.value)}
-							placeholder="例如 #3b82f6 或 rgb(59,130,246) 或 red"
+							placeholder={t("colorConverter.inputPlaceholder")}
 							className="flex-1 min-w-[200px]"
-							aria-label="颜色输入"
+							aria-label={t("colorConverter.inputAriaLabel", "颜色输入")}
 						/>
 						<input
 							type="color"
 							value={colorInputValue}
 							onChange={(e) => setInput(e.target.value)}
-							aria-label="颜色拾取器"
+							aria-label={t("colorConverter.pickerAriaLabel", "颜色拾取器")}
 							className="h-[26px] w-[36px] cursor-pointer rounded-sm border border-border-strong bg-bg-raised p-0.5"
-							title="使用系统颜色拾取器"
+							title={t("colorConverter.pickerTitle", "使用系统颜色拾取器")}
 						/>
 					</div>
 
@@ -251,7 +258,7 @@ export const ColorConverter = () => {
 								}}
 							>
 								<div className="text-[10px] font-medium uppercase tracking-[0.12em] opacity-80">
-									preview
+									{t("colorConverter.preview")}
 								</div>
 								<div className="mt-1 font-mono text-[28px] font-semibold leading-tight">
 									{result.hex}
@@ -265,15 +272,18 @@ export const ColorConverter = () => {
 							</div>
 
 							{/* 四进制并行展示 */}
-							<Section title="并行输出" className="lg:col-span-2">
+							<Section
+								title={t("colorConverter.outputSection", "并行输出")}
+								className="lg:col-span-2"
+							>
 								<OutputRow
-									label="HEX"
+									label={t("colorConverter.labels.hex")}
 									value={result.hex}
 									copied={copiedKey === "hex"}
 									onCopy={() => handleCopy("hex", result.hex ?? "")}
 								/>
 								<OutputRow
-									label="RGB"
+									label={t("colorConverter.labels.rgb")}
 									value={rgbCss(result.rgb)}
 									copied={copiedKey === "rgb"}
 									onCopy={() =>
@@ -281,7 +291,7 @@ export const ColorConverter = () => {
 									}
 								/>
 								<OutputRow
-									label="HSL"
+									label={t("colorConverter.labels.hsl")}
 									value={hslCss(result.hsl)}
 									copied={copiedKey === "hsl"}
 									onCopy={() =>
@@ -289,7 +299,7 @@ export const ColorConverter = () => {
 									}
 								/>
 								<OutputRow
-									label="HSV"
+									label={t("colorConverter.labels.hsv")}
 									value={hsvText(result.hsv)}
 									copied={copiedKey === "hsv"}
 									onCopy={() =>
@@ -336,11 +346,17 @@ export const ColorConverter = () => {
 
 					{isEmpty && (
 						<div className="rounded-md border border-border bg-bg-surface px-4 py-6 text-center text-fg-faint text-[12px]">
-							请输入颜色 (任意支持格式) 或使用上方颜色拾取器
+							{t(
+								"colorConverter.emptyHint",
+								"请输入颜色（任意支持格式）或使用上方颜色拾取器",
+							)}
 						</div>
 					)}
 
-					<Section title="命名色 (点击载入)" className="mt-3">
+					<Section
+						title={t("colorConverter.namedColorsTitle", "命名色（点击载入）")}
+						className="mt-3"
+					>
 						<div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5 lg:grid-cols-8">
 							{NAMED_PRESETS.map((p) => (
 								<button
@@ -348,7 +364,11 @@ export const ColorConverter = () => {
 									type="button"
 									onClick={() => setInput(p.name)}
 									className="flex flex-col items-stretch rounded-sm border border-border-soft hover:border-border-strong overflow-hidden transition-colors duration-100"
-									title={`载入 ${p.name} (${p.hex})`}
+									title={t("colorConverter.loadColor", {
+										name: p.name,
+										hex: p.hex,
+										defaultValue: `载入 ${p.name} (${p.hex})`,
+									})}
 								>
 									<span
 										className="block h-8 w-full"
@@ -382,6 +402,7 @@ interface OutputRowProps {
 }
 
 const OutputRow = ({ label, value, copied, onCopy }: OutputRowProps) => {
+	const { t } = useTranslation();
 	return (
 		<div className="flex items-center gap-2 border-b border-border-soft py-1.5 last:border-b-0">
 			<span className="text-[11px] text-fg-subtle uppercase tracking-[0.06em] shrink-0 w-12 font-mono">
@@ -394,14 +415,17 @@ const OutputRow = ({ label, value, copied, onCopy }: OutputRowProps) => {
 				type="button"
 				onClick={onCopy}
 				className="inline-flex items-center gap-1 h-[22px] px-2 rounded-xs text-fg-muted hover:text-fg hover:bg-bg-hover text-[11px] transition-colors duration-100"
-				title={`复制 ${label}`}
+				title={t("colorConverter.copyLabel", {
+					label,
+					defaultValue: `复制 ${label}`,
+				})}
 			>
 				{copied ? (
 					<Check size={11} strokeWidth={2} />
 				) : (
 					<Copy size={11} strokeWidth={1.5} />
 				)}
-				{copied ? "已复制" : "复制"}
+				{copied ? t("common.copied") : t("common.copy")}
 			</button>
 		</div>
 	);

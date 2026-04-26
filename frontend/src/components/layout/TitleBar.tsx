@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Minus, Square, X, Copy as CopyIcon, Moon, Sun } from "lucide-react";
 import { cn } from "../../lib/cn";
 import {
@@ -38,6 +39,7 @@ export const TitleBar = ({
 	subtitle,
 	className,
 }: TitleBarProps) => {
+	const { t } = useTranslation();
 	const theme = useThemeStore((s) => s.theme);
 	const toggleTheme = useThemeStore((s) => s.toggleTheme);
 	const [maximised, setMaximised] = useState(false);
@@ -107,13 +109,13 @@ export const TitleBar = ({
 				type="button"
 				onClick={toggleTheme}
 				className={cn(
-					"wails-no-drag",
-					"flex h-9 w-9 items-center justify-center",
-					"text-fg-muted hover:bg-bg-hover hover:text-fg",
-					"transition-colors duration-100",
-				)}
-				aria-label={theme === "dark" ? "切换到浅色主题" : "切换到深色主题"}
-				title={theme === "dark" ? "浅色模式" : "深色模式"}
+						"wails-no-drag",
+						"flex h-9 w-9 items-center justify-center",
+						"text-fg-muted hover:bg-bg-hover hover:text-fg",
+						"transition-colors duration-100",
+					)}
+					aria-label={theme === "dark" ? t("titlebar.switchToLight") : t("titlebar.switchToDark")}
+					title={theme === "dark" ? t("titlebar.lightMode") : t("titlebar.darkMode")}
 			>
 				{theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
 			</button>
@@ -129,8 +131,8 @@ export const TitleBar = ({
 						"text-fg-muted hover:bg-bg-hover hover:text-fg",
 						"transition-colors duration-100",
 					)}
-					aria-label="最小化"
-					title="最小化"
+						aria-label={t("titlebar.minimize")}
+						title={t("titlebar.minimize")}
 				>
 					<Minus size={14} strokeWidth={1.5} />
 				</button>
@@ -144,8 +146,8 @@ export const TitleBar = ({
 						"text-fg-muted hover:bg-bg-hover hover:text-fg",
 						"transition-colors duration-100",
 					)}
-					aria-label={maximised ? "向下还原" : "最大化"}
-					title={maximised ? "向下还原" : "最大化"}
+						aria-label={maximised ? t("titlebar.restore") : t("titlebar.maximize")}
+						title={maximised ? t("titlebar.restore") : t("titlebar.maximize")}
 				>
 					{maximised ? (
 						<CopyIcon size={12} strokeWidth={1.5} />
@@ -164,8 +166,8 @@ export const TitleBar = ({
 						"transition-colors duration-100",
 						"hover:bg-[#e81123] hover:text-white",
 					)}
-					aria-label="关闭"
-					title="关闭"
+						aria-label={t("titlebar.close")}
+						title={t("titlebar.close")}
 				>
 					<X size={14} strokeWidth={1.5} />
 				</button>

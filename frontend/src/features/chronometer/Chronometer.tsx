@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Check,
 	Copy,
@@ -46,6 +47,7 @@ const nowMs = (): number =>
 		: Date.now();
 
 export const Chronometer = () => {
+	const { t } = useTranslation();
 	/** 是否正在计时 */
 	const [running, setRunning] = useState<boolean>(false);
 	/** 已累计的毫秒数 (不含当前 running 段) */
@@ -140,8 +142,8 @@ export const Chronometer = () => {
 
 	return (
 		<ToolLayout
-			title="秒表"
-			category="计量"
+			title={t('tools.chronometer.name')}
+			category={t('groups.measure')}
 			icon={<Clock size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -150,10 +152,10 @@ export const Chronometer = () => {
 						size="sm"
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleReset}
-						title="重置秒表"
+						title={t('common.reset')}
 						disabled={!isStartedOrPaused && !hasLaps}
 					>
-						重置
+						{t('common.reset')}
 					</Button>
 					<Button
 						variant="primary"
@@ -168,7 +170,7 @@ export const Chronometer = () => {
 						onClick={() => handleCopy("all", lapTextAll)}
 						disabled={!hasLaps}
 					>
-						{copiedKey === "all" ? "已复制" : "复制圈速"}
+						{copiedKey === "all" ? t('common.copied') : t('chronometer.copyLaps', '复制圈速')}
 					</Button>
 				</>
 			}
@@ -182,16 +184,16 @@ export const Chronometer = () => {
 				title="chronometer"
 				lang={running ? "RUNNING" : isStartedOrPaused ? "PAUSED" : "IDLE"}
 				rightMeta={
-					running ? (
-						<StatusBadge state="ok">运行中</StatusBadge>
-					) : isStartedOrPaused ? (
-						<StatusBadge state="warn">已暂停</StatusBadge>
-					) : (
-						<Chip variant="default" size="sm">
-							空闲
-						</Chip>
-					)
-				}
+			running ? (
+				<StatusBadge state="ok">{t('common.ok', '运行中')}</StatusBadge>
+			) : isStartedOrPaused ? (
+				<StatusBadge state="warn">{t('chronometer.stopBtn', '已暂停')}</StatusBadge>
+			) : (
+				<Chip variant="default" size="sm">
+					{t('common.waitingInput', '空闲')}
+				</Chip>
+			)
+		}
 			>
 				<div className="scrollbar-thin h-full overflow-auto bg-bg-app px-4 py-4">
 					{/* ─── 主时间显示 ─── */}
@@ -217,7 +219,7 @@ export const Chronometer = () => {
 								leftIcon={<Play size={12} strokeWidth={1.5} />}
 								onClick={handleStart}
 							>
-								{accumulated > 0 ? "继续" : "开始"}
+								{accumulated > 0 ? t('chronometer.resumeBtn', '继续') : t('chronometer.startBtn')}
 							</Button>
 						) : (
 							<Button
@@ -226,7 +228,7 @@ export const Chronometer = () => {
 								leftIcon={<Pause size={12} strokeWidth={1.5} />}
 								onClick={handlePause}
 							>
-								暂停
+								{t('chronometer.stopBtn')}
 							</Button>
 						)}
 						<Button
@@ -235,9 +237,9 @@ export const Chronometer = () => {
 							leftIcon={<Flag size={12} strokeWidth={1.5} />}
 							onClick={handleLap}
 							disabled={!isStartedOrPaused}
-							title="记录一圈"
+							title={t('chronometer.lapBtn')}
 						>
-							记圈
+							{t('chronometer.lapBtn')}
 						</Button>
 						<Button
 							variant="default"
@@ -246,13 +248,13 @@ export const Chronometer = () => {
 							onClick={handleReset}
 							disabled={!isStartedOrPaused && !hasLaps}
 						>
-							归零
+							{t('chronometer.resetBtn')}
 						</Button>
 					</div>
 
 					{/* ─── 圈速列表 ─── */}
 					<Section
-						title={`圈速 (${lapEntries.length})`}
+						title={`${t('chronometer.lapsTitle')} (${lapEntries.length})`}
 						bodyClassName="gap-0"
 					>
 						{hasLaps ? (
@@ -260,9 +262,9 @@ export const Chronometer = () => {
 								{/* 表头 */}
 								<div className="flex items-center gap-2 border-b border-border-soft px-2 py-1.5 text-[10px] font-medium text-fg-subtle uppercase tracking-[0.06em]">
 									<span className="w-10 shrink-0">#</span>
-									<span className="flex-1">本圈</span>
-									<span className="flex-1">累计</span>
-									<span className="w-12 shrink-0 text-right">操作</span>
+									<span className="flex-1">{t('chronometer.lapTime')}</span>
+									<span className="flex-1">{t('chronometer.totalTime')}</span>
+									<span className="w-12 shrink-0 text-right">{t('common.copy', '操作')}</span>
 								</div>
 								{lapEntriesDesc.map((l) => {
 									const lapText = formatTime(l.lapMs);
@@ -288,7 +290,7 @@ export const Chronometer = () => {
 													handleCopy(`lap-${l.lap}`, copyText)
 												}
 												className="w-12 shrink-0 inline-flex items-center justify-end gap-1 h-[20px] px-1.5 rounded-xs text-fg-muted hover:text-fg hover:bg-bg-hover text-[10.5px] transition-colors duration-100"
-												title="复制本圈"
+												title={t('common.copy')}
 											>
 												{copiedKey === `lap-${l.lap}` ? (
 													<Check size={10} strokeWidth={2} />
@@ -302,7 +304,7 @@ export const Chronometer = () => {
 							</div>
 						) : (
 							<div className="px-2 py-3 text-fg-faint text-[11.5px]">
-								暂无圈速 — 计时启动后点击"记圈"添加
+								{t('chronometer.noLaps', '暂无圈速 — 计时启动后点击"记圈"添加')}
 							</div>
 						)}
 					</Section>

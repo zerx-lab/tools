@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
 	Check,
 	Copy,
@@ -74,6 +75,7 @@ const runConvert = (
 };
 
 export const SqlPrettify = () => {
+	const { t } = useTranslation();
 	const [input, setInput] = useState<string>(SAMPLE_SQL);
 	const [mode, setMode] = useState<ViewMode>("prettify");
 	const [indent, setIndent] = useState<IndentMode>(2);
@@ -100,16 +102,16 @@ export const SqlPrettify = () => {
 
 	return (
 		<ToolLayout
-			title="SQL 美化"
-			category="数据"
+			title={t('tools.sql-prettify.name')}
+			category={t('groups.data')}
 			icon={<SquareCode size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
 					{/* 模式切换 */}
 					<Segmented
 						options={[
-							{ label: "美化", value: "prettify" },
-							{ label: "压缩", value: "minify" },
+							{ label: t('sqlPrettify.prettifyMode', '美化'), value: "prettify" },
+							{ label: t('common.compress'), value: "minify" },
 						]}
 						value={mode}
 						onChange={(v) => setMode(v as ViewMode)}
@@ -135,7 +137,7 @@ export const SqlPrettify = () => {
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
 					>
-						示例
+						{t('common.sample')}
 					</Button>
 					<Button
 						variant="default"
@@ -143,7 +145,7 @@ export const SqlPrettify = () => {
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
 					>
-						清空
+						{t('common.clear')}
 					</Button>
 					<Button
 						variant="primary"
@@ -158,7 +160,7 @@ export const SqlPrettify = () => {
 						onClick={handleCopy}
 						disabled={!result.ok || !result.output}
 					>
-						{copied ? "已复制" : "复制"}
+						{copied ? t('common.copied') : t('common.copy')}
 					</Button>
 				</>
 			}
@@ -178,8 +180,8 @@ export const SqlPrettify = () => {
 						<CodeArea
 							value={input}
 							onChange={setInput}
-							placeholder="在此粘贴 SQL 语句…"
-							aria-label="SQL 输入"
+							placeholder={t('sqlPrettify.inputPlaceholder')}
+							aria-label={t('sqlPrettify.inputAriaLabel', 'SQL 输入')}
 							language="sql"
 						/>
 					</Panel>
@@ -192,14 +194,14 @@ export const SqlPrettify = () => {
 							<div className="flex items-center gap-1.5">
 								{result.ok ? (
 									result.output ? (
-										<StatusBadge state="ok">有效</StatusBadge>
+										<StatusBadge state="ok">{t('common.valid')}</StatusBadge>
 									) : (
 										<Chip variant="default" size="sm">
-											等待输入
+											{t('common.waitingInput')}
 										</Chip>
 									)
 								) : (
-									<StatusBadge state="err">解析错误</StatusBadge>
+									<StatusBadge state="err">{t('sqlPrettify.parseError', '解析错误')}</StatusBadge>
 								)}
 								{result.ok && result.output && (
 									<span className="font-mono text-[10.5px] text-fg-muted">
@@ -213,11 +215,11 @@ export const SqlPrettify = () => {
 							<CodeView
 								value={result.output}
 								whitespace={mode === "prettify" ? "pre" : "pre-wrap"}
-								emptyText="(等待输入)"
+								emptyText={t('common.waitingInput')}
 								language="sql"
 							/>
 						) : (
-							<ErrorPane message={result.error ?? "未知错误"} />
+							<ErrorPane message={result.error ?? t('common.unknown')} />
 						)}
 					</Panel>
 				}
@@ -282,6 +284,7 @@ interface ErrorPaneProps {
 }
 
 const ErrorPane = ({ message }: ErrorPaneProps) => {
+	const { t } = useTranslation();
 	return (
 		<div className="flex h-full flex-col gap-3 overflow-auto bg-bg-code px-4 py-4 font-mono text-[12px] leading-[1.6]">
 			<div className="flex items-start gap-2 text-err">
@@ -291,7 +294,7 @@ const ErrorPane = ({ message }: ErrorPaneProps) => {
 					className="mt-0.5 shrink-0"
 				/>
 				<div className="flex flex-col gap-1">
-					<span className="font-medium">SQL 处理失败</span>
+					<span className="font-medium">{t('sqlPrettify.parseError', 'SQL 处理失败')}</span>
 					<span className="text-fg-muted whitespace-pre-wrap">{message}</span>
 				</div>
 			</div>

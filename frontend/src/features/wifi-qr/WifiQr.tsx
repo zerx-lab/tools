@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Copy, Wifi, RefreshCw, Check, Download } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import {
 	ToolLayout,
 	Panel,
@@ -32,6 +33,7 @@ const AUTH_OPTIONS: Array<{ label: string; value: WifiAuth; hint: string }> = [
 ];
 
 export const WifiQr = () => {
+	const { t } = useTranslation();
 	const [ssid, setSsid] = useState<string>("MyNetwork");
 	const [password, setPassword] = useState<string>("p@ssw0rd");
 	const [auth, setAuth] = useState<WifiAuth>("WPA");
@@ -47,7 +49,7 @@ export const WifiQr = () => {
 		if (!ssid) {
 			setDataUrl("");
 			setWifiString("");
-			setError("SSID 不能为空");
+			setError(t("wifiQr.ssidRequired", "SSID 不能为空"));
 			return;
 		}
 		try {
@@ -66,7 +68,7 @@ export const WifiQr = () => {
 			setWifiString("");
 			setError(err instanceof Error ? err.message : String(err));
 		}
-	}, [ssid, password, auth, hidden]);
+	}, [ssid, password, auth, hidden, t]);
 
 	useEffect(() => {
 		void regenerate();
@@ -93,8 +95,8 @@ export const WifiQr = () => {
 
 	return (
 		<ToolLayout
-			title="WiFi QR"
-			category="生成器"
+			title={t("tools.wifi-qr.name")}
+			category={t("groups.generator")}
 			icon={<Wifi size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -103,9 +105,9 @@ export const WifiQr = () => {
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={() => void regenerate()}
-						title="重新生成"
+						title={t("common.generate")}
 					>
-						重新生成
+						{t("common.generate")}
 					</Button>
 					<Button
 						variant="primary"
@@ -120,7 +122,9 @@ export const WifiQr = () => {
 						onClick={handleCopy}
 						disabled={!wifiString}
 					>
-						{copied ? "已复制" : "复制 WIFI 字符串"}
+						{copied
+							? t("common.copied")
+							: t("wifiQr.copyWifiString", "复制 WIFI 字符串")}
 					</Button>
 				</>
 			}
@@ -135,18 +139,21 @@ export const WifiQr = () => {
 					<div className="scrollbar-thin h-full overflow-auto">
 						<div className="flex flex-col gap-5 px-4 py-4">
 							{/* SSID */}
-							<FormRow label="SSID" hint="网络名称">
+							<FormRow
+								label={t("wifiQr.ssidLabel")}
+								hint={t("wifiQr.ssidHint", "网络名称")}
+							>
 								<Input
 									value={ssid}
 									onChange={(e) => setSsid(e.target.value)}
-									placeholder="例如: MyHomeWifi"
+									placeholder={t("wifiQr.ssidPlaceholder")}
 									mono
 									aria-label="SSID"
 								/>
 							</FormRow>
 
 							{/* 认证类型 (segmented) */}
-							<FormRow label="认证类型">
+							<FormRow label={t("wifiQr.securityLabel")}>
 								<div className="grid grid-cols-3 gap-1.5">
 									{AUTH_OPTIONS.map((opt) => {
 										const active = opt.value === auth;
@@ -177,20 +184,20 @@ export const WifiQr = () => {
 
 							{/* 密码 — auth=nopass 时隐藏 */}
 							{auth !== "nopass" && (
-								<FormRow label="密码">
+								<FormRow label={t("wifiQr.passwordLabel")}>
 									<Input
 										type="text"
 										value={password}
 										onChange={(e) => setPassword(e.target.value)}
-										placeholder="WiFi 密码"
+										placeholder={t("wifiQr.passwordPlaceholder")}
 										mono
-										aria-label="WiFi 密码"
+										aria-label={t("wifiQr.passwordLabel")}
 									/>
 								</FormRow>
 							)}
 
 							{/* 隐藏网络 */}
-							<FormRow label="高级">
+							<FormRow label={t("wifiQr.hiddenAdvanced", "高级")}>
 								<label
 									className={cn(
 										"flex items-center gap-2 cursor-pointer select-none",
@@ -206,7 +213,7 @@ export const WifiQr = () => {
 										className="accent-accent"
 									/>
 									<span className="flex-1 text-[12px] text-fg">
-										隐藏网络
+										{t("wifiQr.hiddenLabel")}
 									</span>
 									<span className="font-mono text-[10.5px] text-fg-faint">
 										hidden
@@ -229,11 +236,14 @@ export const WifiQr = () => {
 							{/* 提示 */}
 							<div className="text-[11px] text-fg-faint leading-[1.6]">
 								<p>
-									扫码后, iOS 13+ / Android 10+ 等系统会弹出连接确认对话框.
+									{t(
+										"wifiQr.scanHint",
+										"扫码后, iOS 13+ / Android 10+ 等系统会弹出连接确认对话框.",
+									)}
 								</p>
 								<p className="mt-1">
-									SSID / 密码中的 <code className="font-mono">; , : " \</code>{" "}
-									会被自动转义.
+									{t("wifiQr.escapeHint", "SSID / 密码中的特殊字符会被自动转义.")}{" "}
+									<code className="font-mono">; , : " \</code>
 								</p>
 							</div>
 						</div>
@@ -246,11 +256,11 @@ export const WifiQr = () => {
 					lang="image/png"
 					rightMeta={
 						dataUrl ? (
-							<StatusBadge state="ok">已生成</StatusBadge>
+							<StatusBadge state="ok">{t("common.generate")}</StatusBadge>
 						) : error ? (
-							<StatusBadge state="err">参数错误</StatusBadge>
+							<StatusBadge state="err">{t("common.error")}</StatusBadge>
 						) : (
-							<StatusBadge state="idle">等待</StatusBadge>
+							<StatusBadge state="idle">{t("common.waitingInput")}</StatusBadge>
 						)
 					}
 				>
@@ -266,7 +276,7 @@ export const WifiQr = () => {
 									>
 										<img
 											src={dataUrl}
-											alt="WiFi QR 预览"
+											alt={t("wifiQr.previewAlt", "WiFi QR 预览")}
 											className="block"
 											style={{ width: 256 }}
 										/>
@@ -277,13 +287,13 @@ export const WifiQr = () => {
 										leftIcon={<Download size={11} strokeWidth={1.5} />}
 										onClick={handleDownloadPng}
 									>
-										下载 PNG
+										{t("qrCode.downloadBtn")} PNG
 									</Button>
 
 									{/* WiFi 字符串 — 复制粘贴友好 */}
 									<div className="w-full">
 										<div className="text-[11px] font-medium uppercase tracking-[0.06em] text-fg-muted mb-1.5">
-											WiFi 字符串
+											{t("wifiQr.wifiStringLabel", "WiFi 字符串")}
 										</div>
 										<div
 											className={cn(
@@ -298,7 +308,9 @@ export const WifiQr = () => {
 								</>
 							) : (
 								<div className="text-[12px] text-fg-faint pt-12">
-									{error ? "(参数错误, 无法生成)" : "(等待输入)"}
+									{error
+										? t("wifiQr.generateError", "(参数错误, 无法生成)")
+										: t("wifiQr.waitingInput", "(等待输入)")}
 								</div>
 							)}
 						</div>

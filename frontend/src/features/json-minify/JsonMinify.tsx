@@ -17,6 +17,7 @@ import {
 import { Button, Chip } from "../../components/ui";
 import { copyToClipboard, measure } from "../../lib/toolkit";
 import { tryMinifyJson } from "./lib";
+import { useTranslation } from "react-i18next";
 
 /**
  * JsonMinify — JSON 压缩页面
@@ -37,6 +38,7 @@ const SAMPLE_JSON = `{
 }`;
 
 export const JsonMinify = () => {
+	const { t } = useTranslation();
 	const [input, setInput] = useState<string>(SAMPLE_JSON);
 	const [copied, setCopied] = useState(false);
 
@@ -61,8 +63,8 @@ export const JsonMinify = () => {
 
 	return (
 		<ToolLayout
-			title="JSON 压缩"
-			category="数据"
+			title={t('tools.json-minify.name')}
+			category={t('groups.data')}
 			icon={<FileJson size={13} strokeWidth={1.5} />}
 			toolbar={
 				<>
@@ -71,9 +73,9 @@ export const JsonMinify = () => {
 						size="sm"
 						leftIcon={<RefreshCw size={11} strokeWidth={1.5} />}
 						onClick={handleSample}
-						title="加载示例数据"
+						title={t('common.sample')}
 					>
-						示例
+						{t('common.sample')}
 					</Button>
 					<Button
 						variant="default"
@@ -81,7 +83,7 @@ export const JsonMinify = () => {
 						leftIcon={<Trash2 size={11} strokeWidth={1.5} />}
 						onClick={handleClear}
 					>
-						清空
+						{t('common.clear')}
 					</Button>
 					<Button
 						variant="primary"
@@ -96,7 +98,7 @@ export const JsonMinify = () => {
 						onClick={handleCopy}
 						disabled={!result.ok || !result.output}
 					>
-						{copied ? "已复制" : "复制"}
+						{copied ? t('common.copied') : t('common.copy')}
 					</Button>
 				</>
 			}
@@ -116,8 +118,8 @@ export const JsonMinify = () => {
 						<CodeArea
 							value={input}
 							onChange={setInput}
-							placeholder="在此粘贴 JSON 数据…"
-							aria-label="JSON 输入"
+							placeholder={t('jsonMinify.inputPlaceholder')}
+							aria-label={t('jsonMinify.inputAriaLabel', 'JSON 输入')}
 							language="json"
 						/>
 					</Panel>
@@ -130,14 +132,14 @@ export const JsonMinify = () => {
 							<div className="flex items-center gap-1.5">
 								{result.ok ? (
 									result.output ? (
-										<StatusBadge state="ok">有效</StatusBadge>
+										<StatusBadge state="ok">{t('common.valid')}</StatusBadge>
 									) : (
 										<Chip variant="default" size="sm">
-											等待输入
+											{t('common.waitingInput')}
 										</Chip>
 									)
 								) : (
-									<StatusBadge state="err">解析错误</StatusBadge>
+									<StatusBadge state="err">{t('jsonFormatter.error.parse', '解析错误')}</StatusBadge>
 								)}
 								{result.ok && result.output && (
 									<span className="font-mono text-[10.5px] text-fg-muted">
@@ -151,12 +153,12 @@ export const JsonMinify = () => {
 							<CodeView
 								value={result.output ?? ""}
 								whitespace="pre-wrap"
-								emptyText="(等待输入)"
+								emptyText={t('common.waitingInput')}
 								language="json"
 							/>
 						) : (
 							<div className="flex h-full flex-col gap-2 overflow-auto bg-bg-code px-4 py-4 font-mono text-[12px] leading-[1.6] text-err">
-								<span className="font-medium">JSON 解析失败</span>
+								<span className="font-medium">{t('jsonFormatter.error.parse')}</span>
 								<span className="text-fg-muted">{result.error}</span>
 							</div>
 						)}
